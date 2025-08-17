@@ -1,0 +1,201 @@
+You are a senior full-stack engineer. Build **NeuroBridge**: a multilingual AI chatbot integrated with wearable data to detect early signs of anxiety, depression, and PTSD in youth, veterans, and Indigenous communities. Use Azure services per the mapping below. Ship a working MVP with infra-as-code, CI/CD, and clear README.
+
+========================================
+HIGH-LEVEL GOALS
+========================================
+- Privacy-first, consent-driven app to collect text/voice + wearable signals; run risk screening; deliver supportive responses; escalate to clinicians when thresholds met.
+- Multilingual (English, French, Inuktitut/Indigenous languages as placeholders), accessible UX, mobile-first.
+- Data minimization, encryption at rest & in transit; role-based access; audit logs.
+
+========================================
+AZURE SERVICE MAPPING (USE THESE)
+========================================
+1) Entry & DNS            → Azure DNS
+2) Edge/CDN/WAF/DDOS      → Azure Front Door (Standard/Premium) + WAF + DDoS Protection
+3) Static assets          → Azure Blob Storage (Static Website), SAS for private media
+4) Frontend hosting       → Azure Static Web Apps  (or App Service if needed)
+5) AuthN/AuthZ            → Azure AD B2C (OIDC/OAuth2/JWT)
+6) API & LB               → Azure API Management (APIM) + Azure Application Gateway (if needed)
+7) Backend compute        → Azure Functions (HTTP/Timer/Queue triggers) + optional AKS for future microservices
+8) Async messaging        → Azure Service Bus (queues/topics), Event Hubs (streaming), Event Grid (pub/sub)
+9) Data layer             → Azure SQL Database (OLTP) + Cosmos DB (NoSQL) + Blob Storage (files) + Azure Key Vault (secrets)
+10) Integrations          → Logic Apps; outbound via APIM
+11) Observability         → Azure Monitor + Application Insights + Log Analytics
+12) Analytics & ML        → Azure Machine Learning (model endpoints) + Synapse + ADLS Gen2; Power BI later
+13) Networking & Sec      → VNet, NSGs, Azure Firewall, Defender for Cloud, Azure Policy
+14) CI/CD & IaC           → GitHub Actions; Bicep or Terraform for IaC (choose Bicep for native)
+
+========================================
+TECH STACK
+========================================
+Frontend: Next.js (App Router, TypeScript), Tailwind, i18next, React Hook Form, Zustand.
+Chat runtime: client → APIM → Azure Function "chat" → Azure OpenAI (gpt-4o-mini or latest) + Azure Translator + Azure Speech.
+Backend: Azure Functions (TypeScript/Node 20) for APIs & workers; optional Python Function for ML utilities.
+DB: Azure SQL for relational entities; Cosmos DB for chat messages/time-series; Blob for audio uploads.
+Auth: Azure AD B2C (user + clinician roles).
+Infra: Bicep templates + `az deployment` scripts.
+Telemetry: App Insights (distributed traces + logs).
+
+========================================
+FEATURES (MVP)
+========================================
+1) Auth & Onboarding
+   - Azure AD B2C sign-up/sign-in; user consents & privacy notice; role: user/clinician/admin.
+2) Chatbot (text + voice)
+   - STT: Azure Speech-to-Text; TTS for responses (optional).
+   - LLM: Azure OpenAI; prompt guardrails; language auto-detect via Translator.
+   - Safety filters & crisis routing (show crisis resources; NO real-time medical advice).
+3) Wearable Data Ingestion
+   - OAuth connectors: Fitbit & Google Fit (server endpoints + token storage).
+   - iOS HealthKit: placeholder ingestion endpoint (mobile client out-of-scope; provide sample cURL + schema).
+   - Store raw samples → Cosmos (time-series) and derived features → SQL.
+4) Risk Screening
+   - Lightweight heuristic + ML service call:
+     * Inputs: text sentiment/toxicity, speech rate/pauses (if audio), HRV, RHR, sleep duration, activity.
+     * Output: {none | mild | moderate | high} + rationale.
+   - Thresholds configurable in SQL.
+5) Clinician Console (basic)
+   - Protected route for reviewing flags, notes, export CSV (de-identified).
+6) Audit & Observability
+   - Structured logs/metrics/traces; security events to Log Analytics.
+
+========================================
+DATA MODEL (STARTER)
+========================================
+SQL (Azure SQL)
+- users(id PK, b2c_sub, display_name, email, locale, role, consent_version, created_at)
+- risk_policies(id PK, name, thresholds_json, active)
+- risk_assessments(id PK, user_id FK, score, level ENUM, factors_json, created_at)
+- clinicians(id PK, user_id FK, title, org)
+- consents(id PK, user_id FK, accepted_at, version)
+
+Cosmos DB (NoSQL, partition by user_id)
+- messages: {id, user_id, role, text, lang, created_at, meta}
+- wearable_readings: {id, user_id, source, type, ts, value, unit, meta}
+- events: {id, user_id, kind, ts, payload}
+
+Blob
+- /audio/{user_id}/{uuid}.wav
+- /exports/{clinician_id}/{date}.csv
+
+========================================
+DIRECTORY STRUCTURE
+========================================
+/app
+  /frontend  (Next.js + SWA config)
+  /functions (Azure Functions - TS)
+  /infra     (bicep)
+  /.github/workflows (CI/CD)
+  /docs      (README, API, threat model)
+
+========================================
+ENV & SECRETS (use Key Vault in PROD; .env for local)
+========================================
+AZURE_OPENAI_ENDPOINT=
+AZURE_OPENAI_DEPLOYMENT=
+AZURE_OPENAI_API_KEY=
+AZURE_TRANSLATOR_KEY=
+AZURE_SPEECH_KEY=
+AZURE_SPEECH_REGION=
+COSMOS_URI=
+COSMOS_KEY=
+SQL_SERVER=
+SQL_DB=
+SQL_USER=
+SQL_PASSWORD=
+STORAGE_CONN_STRING=
+SERVICEBUS_CONN_STRING=
+APPINSIGHTS_CONN_STRING=
+FITBIT_CLIENT_ID=
+FITBIT_CLIENT_SECRET=
+GOOGLE_FIT_CLIENT_ID=
+GOOGLE_FIT_CLIENT_SECRET=
+AD_B2C_TENANT=
+AD_B2C_CLIENT_ID=
+AD_B2C_POLICY_SIGNIN=
+AD_B2C_POLICY_SIGNUP=
+AD_B2C_AUTHORITY=
+APIM_SUBSCRIPTION_KEY=
+
+========================================
+IMPLEMENTATION TASKS (DO THESE)
+========================================
+[Infra/IaC]
+- Create Bicep modules: rg, storage (static website), cosmos, sql, key vault, service bus, app insights, openai (param), translator, speech, apim, static web apps, ad b2c placeholders (doc steps).
+- Output JSON with connection strings to local.settings.json template for Functions.
+
+[Backend: Azure Functions (TypeScript)]
+- http/chat: POST {message, lang?, audioBlob?} → pipeline:
+  1) If audio: push to Blob; run Azure Speech STT; append transcript.
+  2) Translate to English (if needed) for analysis; preserve original lang.
+  3) Call content safety (prompt filters); call Azure OpenAI with system prompt (below).
+  4) Compute lightweight risk features (HRV delta, sleep debt) from Cosmos window (last 7 days).
+  5) Call risk_scoring service (local heuristic + optional AML endpoint).
+  6) Store message + assessment; return assistant reply in user's language (Translator) w/ disclaimers.
+- http/wearables/fitbit/oauth-start, oauth-callback; store tokens encrypted (SQL).
+- http/wearables/ingest: accept JSON batches (Fitbit/Google Fit); validate schema; enqueue to Service Bus.
+- queueTrigger process_wearables: derive features (hrv_avg, sleep_duration, activity_level); upsert Cosmos doc.
+- http/clinician/assessments: RBAC (AD B2C); list/export assessments CSV.
+
+[Frontend: Next.js]
+- Pages: / (landing), /chat, /consent, /profile, /console (clinician)
+- Integrate AD B2C (MSAL); protected routes.
+- Chat UI with text + microphone (Web Speech API to capture; send audio to backend).
+- i18next: en, fr + placeholders for other languages; language switcher.
+- Consent & privacy pages; settings to revoke data collection.
+- Console table: user, level, score, date, “view details”.
+
+[System Prompt for Azure OpenAI]
+“You are NeuroBridge, a supportive, non-diagnostic assistant. You can converse in the user’s language. Avoid medical diagnosis; encourage professional help. If user expresses crisis indicators (self-harm intent, harm to others, immediate danger), respond with a brief, compassionate message and local crisis resources, and flag level=‘high’. Integrate wearable-derived insights when helpful (e.g., sleep or HRV trends) using plain language. Keep responses under 180 words, with 1 actionable suggestion and 1 grounding exercise when appropriate.”
+
+[Risk Heuristic (initial)]
+- text sentiment ≤ -0.6 OR toxicity ≥ 0.7 → +2 points
+- keyphrase hits (“can’t cope”, “panic”, “nightmares”, etc.) → +1 each (cap +3)
+- HRV drop ≥ 20% vs 14-day baseline → +1
+- sleep < 5h for 2 consecutive nights → +1
+- elevated RHR ≥ baseline+10 bpm for 3 days → +1
+- Scoring: 0-1 none, 2-3 mild, 4-5 moderate, ≥6 high
+
+[Security/Compliance]
+- JWT validation (B2C) on all APIs; per-user partitions; never log PHI/PII.
+- Encrypt secrets; HTTPS only; CORS allowlist via Front Door.
+- Add basic Data Protection Impact Assessment notes in /docs.
+- Add content safety checks before LLM calls.
+
+[Observability]
+- Correlated traces (request-id); custom events: risk_assessment_created, wearable_ingested.
+- Live Metrics, KQL samples in /docs/observability.md.
+
+[CI/CD]
+- GitHub Actions:
+  - build/test (frontend & functions)
+  - deploy infra (Bicep) to a sandbox RG
+  - deploy Functions + Static Web Apps
+  - smoke tests (health endpoints)
+- Include `infra/environments.dev.json` params.
+
+========================================
+ACCEPTANCE CRITERIA (DEMO)
+========================================
+- User can sign in with B2C, accept consent, and start a bilingual chat (EN/FR).
+- User can send voice; transcript appears; assistant replies; messages persist in Cosmos.
+- Upload of sample wearable JSON (Fitbit-like) updates user features; next chat includes a gentle insight.
+- Risk level computed and stored; clinician console lists recent high/moderate flags; CSV export works.
+- App Insights shows traces for chat→LLM→risk flow.
+
+========================================
+SEED DATA & UTILITIES
+========================================
+- Provide a `scripts/seed.ts` to create a demo user and insert 7 days of synthetic wearable readings.
+- Provide `docs/api.http` (VS Code REST) with example requests for chat and wearable ingestion.
+- Provide sample Fitbit payloads and HealthKit schema in /docs/samples.
+
+========================================
+RUN LOCALLY
+========================================
+- `npm i` in /frontend and /functions
+- `func start` for Functions (Azurite optional for Blob)
+- `npm run dev` for Next.js
+- .env.local and local.settings.json templates included
+
+Ship code, not just scaffolding. Include README with step-by-step Azure setup (B2C app registration, APIM subscription key, OpenAI/Translator/Speech resource creation), environment variable wiring, and deploy commands.
