@@ -54,7 +54,7 @@ export async function assessRisk(
 
     // Analyze text sentiment and keywords
     if (chatMessage) {
-      riskFactors.textSentiment = chatMessage.sentiment || 0;
+      riskFactors.textSentiment = parseFloat(chatMessage.sentiment || "0");
       
       // Check for risk keywords
       const messageText = chatMessage.content.toLowerCase();

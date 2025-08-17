@@ -67,7 +67,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         role: "user",
         content: message,
         language,
-        sentiment: sentimentResult.sentiment,
+        sentiment: sentimentResult.sentiment.toString(),
         riskFactors: sentimentResult.riskFactors,
       });
 
