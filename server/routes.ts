@@ -1,0 +1,388 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { generateChatResponse, analyzeSentiment } from "./services/openai";
+import { assessRisk } from "./services/riskAssessment";
+import {
+  PHQ9_QUESTIONS,
+  GAD7_QUESTIONS,
+  PCPTSD5_QUESTIONS,
+  BDI2_QUESTIONS,
+  scorePHQ9,
+  scoreGAD7,
+  scorePCPTSD5,
+  scoreBDI2,
+} from "./services/assessments";
+import {
+  insertAssessmentSchema,
+  insertChatMessageSchema,
+  insertStressLevelSchema,
+  insertMeditationSessionSchema,
+  insertWearableDataSchema,
+} from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Chat routes
+  app.post('/api/chat/message', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { message, language = "en" } = req.body;
+
+      if (!message || typeof message !== 'string') {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      // Get recent chat history for context
+      const recentMessages = await storage.getChatMessagesByUserId(userId, 10);
+      const chatHistory = recentMessages.reverse().map(msg => ({
+        role: msg.role,
+        content: msg.content,
+      }));
+
+      // Generate AI response
+      const aiResponse = await generateChatResponse(message, chatHistory, language);
+
+      // Analyze sentiment
+      const sentimentResult = await analyzeSentiment(message);
+
+      // Save user message
+      const userMessage = await storage.createChatMessage({
+        userId,
+        role: "user",
+        content: message,
+        language,
+        sentiment: sentimentResult.sentiment,
+        riskFactors: sentimentResult.riskFactors,
+      });
+
+      // Save AI response
+      const assistantMessage = await storage.createChatMessage({
+        userId,
+        role: "assistant",
+        content: aiResponse.content,
+        language,
+        riskFactors: aiResponse.riskFactors,
+      });
+
+      // Perform risk assessment
+      const riskAssessment = await assessRisk(userId, userMessage);
+
+      // Save risk assessment if significant
+      if (riskAssessment.riskLevel !== "none") {
+        await storage.createRiskAssessment({
+          userId,
+          chatMessageId: userMessage.id,
+          riskLevel: riskAssessment.riskLevel,
+          riskFactors: riskAssessment.factors,
+          score: riskAssessment.score,
+          clinicianNotified: riskAssessment.requiresEscalation,
+        });
+      }
+
+      res.json({
+        message: assistantMessage,
+        riskAssessment: {
+          level: riskAssessment.riskLevel,
+          requiresEscalation: riskAssessment.requiresEscalation,
+        },
+      });
+    } catch (error) {
+      console.error("Chat error:", error);
+      res.status(500).json({ message: "Failed to process chat message" });
+    }
+  });
+
+  app.get('/api/chat/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const limit = parseInt(req.query.limit as string) || 50;
+      
+      const messages = await storage.getChatMessagesByUserId(userId, limit);
+      res.json(messages.reverse());
+    } catch (error) {
+      console.error("Error fetching chat history:", error);
+      res.status(500).json({ message: "Failed to fetch chat history" });
+    }
+  });
+
+  // Assessment routes
+  app.get('/api/assessments/questions/:type', isAuthenticated, async (req, res) => {
+    try {
+      const { type } = req.params;
+      
+      let questions;
+      switch (type.toLowerCase()) {
+        case 'phq-9':
+          questions = PHQ9_QUESTIONS;
+          break;
+        case 'gad-7':
+          questions = GAD7_QUESTIONS;
+          break;
+        case 'pc-ptsd-5':
+          questions = PCPTSD5_QUESTIONS;
+          break;
+        case 'bdi-ii':
+          questions = BDI2_QUESTIONS;
+          break;
+        default:
+          return res.status(400).json({ message: "Invalid assessment type" });
+      }
+      
+      res.json(questions);
+    } catch (error) {
+      console.error("Error fetching assessment questions:", error);
+      res.status(500).json({ message: "Failed to fetch assessment questions" });
+    }
+  });
+
+  app.post('/api/assessments', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const assessmentData = insertAssessmentSchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      // Score the assessment
+      let result;
+      switch (assessmentData.type.toLowerCase()) {
+        case 'phq-9':
+          result = scorePHQ9(assessmentData.responses as Record<string, number>);
+          break;
+        case 'gad-7':
+          result = scoreGAD7(assessmentData.responses as Record<string, number>);
+          break;
+        case 'pc-ptsd-5':
+          result = scorePCPTSD5(assessmentData.responses as Record<string, number>);
+          break;
+        case 'bdi-ii':
+          result = scoreBDI2(assessmentData.responses as Record<string, number>);
+          break;
+        default:
+          return res.status(400).json({ message: "Invalid assessment type" });
+      }
+
+      // Save assessment
+      const assessment = await storage.createAssessment({
+        ...assessmentData,
+        score: result.score,
+        riskLevel: result.riskLevel,
+      });
+
+      // Perform risk assessment
+      const riskAssessment = await assessRisk(userId, undefined, assessment);
+
+      // Save risk assessment if significant
+      if (riskAssessment.riskLevel !== "none") {
+        await storage.createRiskAssessment({
+          userId,
+          assessmentId: assessment.id,
+          riskLevel: riskAssessment.riskLevel,
+          riskFactors: riskAssessment.factors,
+          score: riskAssessment.score,
+          clinicianNotified: riskAssessment.requiresEscalation,
+        });
+      }
+
+      res.json({
+        assessment,
+        result,
+        riskAssessment: {
+          level: riskAssessment.riskLevel,
+          requiresEscalation: riskAssessment.requiresEscalation,
+        },
+      });
+    } catch (error) {
+      console.error("Assessment error:", error);
+      res.status(500).json({ message: "Failed to save assessment" });
+    }
+  });
+
+  app.get('/api/assessments', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const assessments = await storage.getAssessmentsByUserId(userId);
+      res.json(assessments);
+    } catch (error) {
+      console.error("Error fetching assessments:", error);
+      res.status(500).json({ message: "Failed to fetch assessments" });
+    }
+  });
+
+  // Stress tracking routes
+  app.post('/api/stress', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const stressData = insertStressLevelSchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      const stressLevel = await storage.createStressLevel(stressData);
+      res.json(stressLevel);
+    } catch (error) {
+      console.error("Stress tracking error:", error);
+      res.status(500).json({ message: "Failed to save stress level" });
+    }
+  });
+
+  app.get('/api/stress', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const days = parseInt(req.query.days as string) || 7;
+      
+      const stressLevels = await storage.getStressLevelsByUserId(userId, days);
+      res.json(stressLevels);
+    } catch (error) {
+      console.error("Error fetching stress levels:", error);
+      res.status(500).json({ message: "Failed to fetch stress levels" });
+    }
+  });
+
+  // Meditation routes
+  app.post('/api/meditation/session', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const sessionData = insertMeditationSessionSchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      const session = await storage.createMeditationSession(sessionData);
+      res.json(session);
+    } catch (error) {
+      console.error("Meditation session error:", error);
+      res.status(500).json({ message: "Failed to create meditation session" });
+    }
+  });
+
+  app.put('/api/meditation/session/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionId = parseInt(req.params.id);
+      const updates = req.body;
+
+      if (updates.completed) {
+        updates.completedAt = new Date();
+      }
+
+      const session = await storage.updateMeditationSession(sessionId, updates);
+      res.json(session);
+    } catch (error) {
+      console.error("Meditation session update error:", error);
+      res.status(500).json({ message: "Failed to update meditation session" });
+    }
+  });
+
+  app.get('/api/meditation/sessions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const sessions = await storage.getMeditationSessionsByUserId(userId);
+      res.json(sessions);
+    } catch (error) {
+      console.error("Error fetching meditation sessions:", error);
+      res.status(500).json({ message: "Failed to fetch meditation sessions" });
+    }
+  });
+
+  // Wearable data routes
+  app.post('/api/wearable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { data } = req.body;
+
+      if (!Array.isArray(data)) {
+        return res.status(400).json({ message: "Data must be an array" });
+      }
+
+      const results = [];
+      for (const item of data) {
+        const wearableData = insertWearableDataSchema.parse({
+          ...item,
+          userId,
+        });
+        
+        const saved = await storage.createWearableData(wearableData);
+        results.push(saved);
+      }
+
+      res.json(results);
+    } catch (error) {
+      console.error("Wearable data error:", error);
+      res.status(500).json({ message: "Failed to save wearable data" });
+    }
+  });
+
+  app.get('/api/wearable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const dataType = req.query.type as string;
+      const days = parseInt(req.query.days as string) || 30;
+      
+      const wearableData = await storage.getWearableDataByUserId(userId, dataType, days);
+      res.json(wearableData);
+    } catch (error) {
+      console.error("Error fetching wearable data:", error);
+      res.status(500).json({ message: "Failed to fetch wearable data" });
+    }
+  });
+
+  // Clinician dashboard routes
+  app.get('/api/clinician/risk-alerts', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const riskAlerts = await storage.getHighRiskAssessments();
+      res.json(riskAlerts);
+    } catch (error) {
+      console.error("Error fetching risk alerts:", error);
+      res.status(500).json({ message: "Failed to fetch risk alerts" });
+    }
+  });
+
+  app.get('/api/clinician/patient/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { userId } = req.params;
+      const patient = await storage.getUser(userId);
+      const assessments = await storage.getAssessmentsByUserId(userId);
+      const riskAssessments = await storage.getRiskAssessmentsByUserId(userId);
+      const recentMessages = await storage.getChatMessagesByUserId(userId, 10);
+
+      res.json({
+        patient,
+        assessments,
+        riskAssessments,
+        recentMessages,
+      });
+    } catch (error) {
+      console.error("Error fetching patient data:", error);
+      res.status(500).json({ message: "Failed to fetch patient data" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

@@ -1,0 +1,85 @@
+# NeuroBridge: Mental Health Support Platform
+
+## Overview
+
+NeuroBridge is a privacy-first, multilingual AI chatbot platform designed to detect early signs of anxiety, depression, and PTSD in youth, veterans, and Indigenous communities. The application integrates wearable data with conversational AI to provide supportive mental health interventions while maintaining strict privacy standards and enabling clinical oversight when necessary.
+
+The platform features standardized mental health assessments (PHQ-9, GAD-7, PC-PTSD-5, BDI-II), stress tracking, guided meditation sessions, and risk assessment capabilities. It supports multiple languages including English, French, and Inuktitut, with a mobile-first design approach.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript using Next.js App Router patterns
+- **Styling**: Tailwind CSS with shadcn/ui component library for consistent design
+- **State Management**: React Query (TanStack Query) for server state, local component state for UI
+- **Routing**: Wouter for client-side routing
+- **Internationalization**: Custom i18n implementation supporting English, French, and Inuktitut
+- **Build Tool**: Vite for development and production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **API Design**: RESTful endpoints with structured error handling
+- **Authentication**: Replit Auth integration with session-based authentication
+- **Session Storage**: PostgreSQL-backed session store using connect-pg-simple
+
+### Database Design
+- **Primary Database**: PostgreSQL via Neon serverless
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Schema Management**: Drizzle Kit for migrations and schema updates
+- **Key Tables**:
+  - Users (authentication and profile data)
+  - Assessments (PHQ-9, GAD-7, PC-PTSD-5, BDI-II results)
+  - Chat Messages (AI conversation history)
+  - Stress Levels (user-reported stress tracking)
+  - Meditation Sessions (guided meditation tracking)
+  - Wearable Data (fitness tracker integration placeholder)
+  - Risk Assessments (automated risk scoring results)
+
+### AI and ML Integration
+- **Conversational AI**: OpenAI GPT-4o integration for supportive chat responses
+- **Risk Assessment**: Custom algorithmic risk scoring based on:
+  - Text sentiment analysis
+  - Assessment scores and trends
+  - Behavioral pattern changes
+  - Wearable data indicators (when available)
+- **Safety Systems**: Built-in crisis detection and escalation protocols
+
+### Security Architecture
+- **Authentication**: Replit OIDC integration with session management
+- **Authorization**: Role-based access control (user, clinician, admin)
+- **Data Protection**: Server-side validation with Zod schemas
+- **Privacy**: Data minimization principles with user consent tracking
+
+## External Dependencies
+
+### Core Infrastructure
+- **Database**: Neon PostgreSQL serverless database
+- **Authentication**: Replit Auth (OIDC/OAuth2)
+- **Session Storage**: PostgreSQL via connect-pg-simple
+
+### AI and ML Services
+- **Language Model**: OpenAI API (GPT-4o) for conversational AI
+- **Future Azure Integration**: Planned migration to Azure OpenAI Service
+
+### Wearable Data Integration (Planned)
+- **Fitbit API**: OAuth-based health data integration
+- **Google Fit API**: Activity and health metrics
+- **Apple HealthKit**: iOS health data (mobile client implementation pending)
+
+### Development and Deployment
+- **Build System**: Vite for frontend, esbuild for backend bundling
+- **Type Checking**: TypeScript with strict configuration
+- **CSS Processing**: PostCSS with Tailwind CSS and Autoprefixer
+- **Development Tools**: Replit-specific development enhancements
+
+### Frontend UI Dependencies
+- **Component Library**: Radix UI primitives with shadcn/ui styling
+- **Icons**: Font Awesome for consistent iconography
+- **Form Handling**: React Hook Form with Zod validation
+- **Charts**: Custom chart components for stress tracking visualization
+- **Notifications**: Custom toast system for user feedback
