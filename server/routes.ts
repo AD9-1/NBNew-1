@@ -168,25 +168,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/assessments', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const assessmentData = insertAssessmentSchema.parse({
+      
+      // Validate only the required input fields (not computed fields)
+      const inputData = insertAssessmentSchema.pick({
+        userId: true,
+        type: true,
+        responses: true,
+      }).parse({
         ...req.body,
         userId,
       });
 
       // Score the assessment
       let result;
-      switch (assessmentData.type.toLowerCase()) {
+      switch (inputData.type.toLowerCase()) {
         case 'phq-9':
-          result = scorePHQ9(assessmentData.responses as Record<string, number>);
+          result = scorePHQ9(inputData.responses as Record<string, number>);
           break;
         case 'gad-7':
-          result = scoreGAD7(assessmentData.responses as Record<string, number>);
+          result = scoreGAD7(inputData.responses as Record<string, number>);
           break;
         case 'pc-ptsd-5':
-          result = scorePCPTSD5(assessmentData.responses as Record<string, number>);
+          result = scorePCPTSD5(inputData.responses as Record<string, number>);
           break;
         case 'bdi-ii':
-          result = scoreBDI2(assessmentData.responses as Record<string, number>);
+          result = scoreBDI2(inputData.responses as Record<string, number>);
           break;
         default:
           return res.status(400).json({ message: "Invalid assessment type" });
@@ -194,7 +200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Save assessment
       const assessment = await storage.createAssessment({
-        ...assessmentData,
+        ...inputData,
         score: result.score,
         riskLevel: result.riskLevel,
       });
