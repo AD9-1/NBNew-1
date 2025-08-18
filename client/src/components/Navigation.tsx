@@ -11,10 +11,14 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-4">
-            <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity" data-testid="link-neurobridge-home">
-              <i className="fas fa-brain text-primary text-2xl"></i>
-              <div className="flex flex-col">
-                <span className="text-xl font-bold text-gray-900">NeuroBridge</span>
+            <div className="flex items-center space-x-2">
+              <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity" data-testid="link-neurobridge-home">
+                <i className="fas fa-brain text-primary text-2xl"></i>
+                <div className="flex flex-col">
+                  <span className="text-xl font-bold text-gray-900">NeuroBridge</span>
+                </div>
+              </Link>
+              <div className="flex flex-col ml-2">
                 <span className="text-xs text-gray-500">
                   powered by{" "}
                   <a 
@@ -28,10 +32,17 @@ export default function Navigation() {
                   </a>
                 </span>
               </div>
-            </Link>
+            </div>
             <span className="hidden sm:inline-block text-sm text-gray-500 border-l pl-4 ml-4">
               Mental Health Support Platform
             </span>
+            
+            {/* Navigation Links */}
+            <div className="hidden md:flex items-center space-x-1 ml-4">
+              <Link href="/download" className="text-gray-700 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="link-download">
+                Download
+              </Link>
+            </div>
           </div>
           
           <div className="flex items-center space-x-4">

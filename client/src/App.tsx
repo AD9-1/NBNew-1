@@ -15,6 +15,7 @@ import ClinicalDashboard from "@/pages/clinicalDashboard";
 import EmergencyContactSetup from "@/pages/EmergencyContactSetup";
 import CrisisResources from "@/pages/crisis-resources";
 import WearableDevices from "@/pages/wearable-devices";
+import DownloadPage from "@/pages/download";
 import NotFound from "@/pages/not-found";
 import Layout from "@/components/Layout";
 
@@ -47,6 +48,7 @@ function Router() {
           <Route path="/clinical-dashboard" component={ClinicalDashboard} />
           <Route path="/crisis-resources" component={CrisisResources} />
           <Route path="/wearable-devices" component={WearableDevices} />
+          <Route path="/download" component={DownloadPage} />
         </Layout>
       )}
       <Route component={NotFound} />
