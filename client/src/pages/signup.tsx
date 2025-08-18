@@ -9,8 +9,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { AlertCircle, CheckCircle, ExternalLink } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const patientSignupSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -74,6 +76,8 @@ const relationships = [
 
 export default function Signup() {
   const [userType, setUserType] = useState<"patient" | "clinician">("patient");
+  const [licenseValidation, setLicenseValidation] = useState<any>(null);
+  const [showLicenseValidation, setShowLicenseValidation] = useState(false);
   const { toast } = useToast();
 
   const isPatient = userType === "patient";
@@ -100,6 +104,38 @@ export default function Signup() {
     }
   });
 
+  // License validation mutation
+  const licenseValidationMutation = useMutation({
+    mutationFn: async (data: { licenseNumber: string; province: string; practitionerType: string; firstName: string; lastName: string }) => {
+      return await apiRequest("/api/auth/validate-license", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: (data) => {
+      setLicenseValidation(data);
+      toast({
+        title: "License Validated",
+        description: "Your medical license has been validated successfully.",
+      });
+    },
+    onError: (error: any) => {
+      // Handle validation errors and show manual verification instructions
+      const errorData = error.response?.data || {};
+      setLicenseValidation(errorData);
+      
+      if (errorData.manualVerification) {
+        setShowLicenseValidation(true);
+      }
+      
+      toast({
+        title: "License Validation Required",
+        description: errorData.message || "Please complete manual license verification.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const signupMutation = useMutation({
     mutationFn: async (data: PatientSignupData | ClinicianSignupData) => {
       return await apiRequest("/api/auth/signup", {
@@ -107,24 +143,68 @@ export default function Signup() {
         body: JSON.stringify(data),
       });
     },
-    onSuccess: () => {
-      toast({
-        title: "Account Created",
-        description: "Your account has been created successfully. Please sign in to continue.",
-      });
+    onSuccess: (data) => {
+      if (data.requiresLicenseVerification) {
+        toast({
+          title: "Account Created - Verification Required",
+          description: "Your account has been created but requires medical license verification before full access.",
+        });
+      } else {
+        toast({
+          title: "Account Created",
+          description: "Your account has been created successfully. Please sign in to continue.",
+        });
+      }
       // Redirect to login
       window.location.href = "/api/login";
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      const errorData = error.response?.data || {};
+      
+      if (errorData.requiresManualReview) {
+        setLicenseValidation(errorData);
+        setShowLicenseValidation(true);
+      }
+      
       toast({
         title: "Signup Failed",
-        description: error.message || "Failed to create account. Please try again.",
+        description: errorData.message || "Failed to create account. Please try again.",
         variant: "destructive",
       });
     },
   });
 
+  const validateLicense = () => {
+    const formData = form.getValues();
+    
+    if (!formData.licenseNumber || !formData.province || !formData.firstName || !formData.lastName) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields before validating license.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    licenseValidationMutation.mutate({
+      licenseNumber: formData.licenseNumber,
+      province: formData.province,
+      practitionerType: formData.role,
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+    });
+  };
+
   const onSubmit = (data: any) => {
+    // For healthcare professionals, encourage license validation first
+    if (!isPatient && !licenseValidation?.validation?.isValid) {
+      toast({
+        title: "License Validation Recommended", 
+        description: "We recommend validating your license before creating your account.",
+        variant: "destructive",
+      });
+    }
+    
     signupMutation.mutate(data);
   };
 
@@ -231,15 +311,45 @@ export default function Signup() {
 
                   <div className="space-y-2">
                     <Label htmlFor="licenseNumber">License Number *</Label>
-                    <Input
-                      id="licenseNumber"
-                      data-testid="input-license-number"
-                      {...form.register("licenseNumber")}
-                      placeholder="Enter your professional license number"
-                      className={form.formState.errors.licenseNumber ? "border-red-500" : ""}
-                    />
+                    <div className="flex gap-2">
+                      <Input
+                        id="licenseNumber"
+                        data-testid="input-license-number"
+                        {...form.register("licenseNumber")}
+                        placeholder="Enter your professional license number"
+                        className={form.formState.errors.licenseNumber ? "border-red-500" : ""}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={validateLicense}
+                        disabled={licenseValidationMutation.isPending}
+                        data-testid="button-validate-license"
+                      >
+                        {licenseValidationMutation.isPending ? "Validating..." : "Validate"}
+                      </Button>
+                    </div>
                     {form.formState.errors.licenseNumber && (
                       <p className="text-sm text-red-500">{form.formState.errors.licenseNumber.message}</p>
+                    )}
+                    
+                    {/* License Validation Status */}
+                    {licenseValidation?.validation && (
+                      <Alert className={licenseValidation.validation.isValid ? "border-green-500 bg-green-50" : "border-yellow-500 bg-yellow-50"}>
+                        <div className="flex items-center gap-2">
+                          {licenseValidation.validation.isValid ? (
+                            <CheckCircle className="h-4 w-4 text-green-600" />
+                          ) : (
+                            <AlertCircle className="h-4 w-4 text-yellow-600" />
+                          )}
+                          <AlertDescription>
+                            {licenseValidation.validation.isValid 
+                              ? `License validated: ${licenseValidation.validation.licenseStatus}`
+                              : `License validation required: ${licenseValidation.validation.licenseStatus}`
+                            }
+                          </AlertDescription>
+                        </div>
+                      </Alert>
                     )}
                   </div>
                 </>
@@ -414,6 +524,38 @@ export default function Signup() {
                   You can withdraw consent at any time through your account settings.
                 </div>
               </div>
+
+              {/* License Validation Instructions */}
+              {showLicenseValidation && licenseValidation?.manualVerification && (
+                <Alert className="border-blue-500 bg-blue-50">
+                  <AlertCircle className="h-4 w-4 text-blue-600" />
+                  <AlertDescription>
+                    <div className="space-y-2">
+                      <p className="font-semibold">Manual License Verification Required</p>
+                      <p className="text-sm">
+                        Please verify your license with {licenseValidation.manualVerification.authority}:
+                      </p>
+                      <div className="space-y-1 text-sm">
+                        {licenseValidation.manualVerification.instructions.map((instruction: string, index: number) => (
+                          <p key={index}>• {instruction}</p>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-2 mt-2">
+                        <a
+                          href={licenseValidation.manualVerification.verificationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-blue-600 hover:underline"
+                          data-testid="link-license-verification"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          Verify License Online
+                        </a>
+                      </div>
+                    </div>
+                  </AlertDescription>
+                </Alert>
+              )}
 
               <Button 
                 type="submit" 

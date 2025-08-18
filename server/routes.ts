@@ -42,6 +42,7 @@ import { PrivacyComplianceService } from "./services/encryption";
 import prescriptionsRouter from "./routes/prescriptions";
 import { generateChatResponse, analyzeSentiment } from "./services/openai";
 import { assessRisk } from "./services/riskAssessment";
+import { medicalLicenseValidator } from "./services/medicalLicenseValidation";
 import {
   PHQ9_QUESTIONS,
   GAD7_QUESTIONS,
@@ -67,6 +68,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
+  // License validation route for healthcare professionals
+  app.post('/api/auth/validate-license', async (req: any, res) => {
+    try {
+      const { licenseNumber, province, practitionerType, firstName, lastName } = req.body;
+      
+      if (!licenseNumber || !province || !practitionerType) {
+        return res.status(400).json({ 
+          message: "License number, province, and practitioner type are required" 
+        });
+      }
+
+      // Validate with provincial medical authority
+      const validationResult = await medicalLicenseValidator.validateMedicalLicense(
+        licenseNumber,
+        province,
+        practitionerType,
+        firstName,
+        lastName
+      );
+
+      if (!validationResult.isValid) {
+        // Get manual verification instructions
+        const instructions = medicalLicenseValidator.getManualVerificationInstructions(
+          province,
+          practitionerType
+        );
+
+        return res.status(422).json({
+          message: "License validation required",
+          validation: validationResult,
+          manualVerification: instructions
+        });
+      }
+
+      res.json({
+        message: "License validated successfully",
+        validation: validationResult
+      });
+    } catch (error) {
+      console.error("License validation error:", error);
+      res.status(500).json({ message: "License validation service error" });
+    }
+  });
+
+  // Get license validation requirements
+  app.get('/api/auth/license-requirements/:province/:type', async (req: any, res) => {
+    try {
+      const { province, type } = req.params;
+      
+      const requirements = medicalLicenseValidator.getValidationRequirements(
+        province,
+        type as 'doctor' | 'practitioner' | 'clinician'
+      );
+
+      res.json(requirements);
+    } catch (error) {
+      console.error("Requirements error:", error);
+      res.status(500).json({ message: "Failed to get license requirements" });
+    }
+  });
+
   // Signup route for new users
   app.post('/api/auth/signup', async (req: any, res) => {
     try {
@@ -79,10 +141,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(400).json({ message: "Emergency contact information is required for patients" });
         }
       } else if (['clinician', 'doctor', 'practitioner', 'admin'].includes(userData.role)) {
-        // Healthcare professional signup - require license
+        // Healthcare professional signup - require license validation
         if (!userData.licenseNumber) {
           return res.status(400).json({ message: "License number is required for healthcare professionals" });
         }
+
+        // Validate medical license with provincial authority
+        const licenseValidation = await medicalLicenseValidator.validateMedicalLicense(
+          userData.licenseNumber,
+          userData.province,
+          userData.role === 'admin' ? 'doctor' : userData.role, // Treat admin as doctor for license validation
+          userData.firstName,
+          userData.lastName
+        );
+
+        // For now, we'll accept if format is valid and provide manual verification instructions
+        // In production, this would require full integration with provincial medical databases
+        if (!licenseValidation.isValid && licenseValidation.licenseStatus === 'not_found') {
+          const instructions = medicalLicenseValidator.getManualVerificationInstructions(
+            userData.province,
+            userData.role === 'admin' ? 'doctor' : userData.role
+          );
+
+          return res.status(422).json({
+            message: "Medical license verification required",
+            licenseValidation,
+            manualVerification: instructions,
+            requiresManualReview: true
+          });
+        }
+
+        // Store license validation status
+        userData.licenseValidated = licenseValidation.isValid;
+        userData.licenseValidationDate = new Date();
+        userData.licenseStatus = licenseValidation.licenseStatus;
       }
 
       // Initialize baseline period for patients
@@ -97,7 +189,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ 
         message: "Account created successfully",
         userId: user.id,
-        role: user.role 
+        role: user.role,
+        requiresLicenseVerification: userData.role !== 'user' && !userData.licenseValidated
       });
     } catch (error) {
       console.error("Signup error:", error);

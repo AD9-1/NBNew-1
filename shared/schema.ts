@@ -34,6 +34,9 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").default("user"), // user, clinician, admin
   licenseNumber: varchar("license_number"), // for practitioners
+  licenseValidated: boolean("license_validated").default(false), // license verification status
+  licenseValidationDate: timestamp("license_validation_date"), // when license was validated
+  licenseStatus: varchar("license_status"), // active, inactive, suspended, revoked
   language: varchar("language").default("en"),
   province: varchar("province", { length: 2 }), // Province/Territory code (AB, BC, ON, etc.)
   hasExistingPhysician: boolean("has_existing_physician").default(false),
