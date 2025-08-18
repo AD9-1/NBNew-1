@@ -13,7 +13,21 @@ export default function Navigation() {
           <div className="flex items-center space-x-4">
             <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity" data-testid="link-neurobridge-home">
               <i className="fas fa-brain text-primary text-2xl"></i>
-              <span className="text-xl font-bold text-gray-900">NeuroBridge</span>
+              <div className="flex flex-col">
+                <span className="text-xl font-bold text-gray-900">NeuroBridge</span>
+                <span className="text-xs text-gray-500">
+                  powered by{" "}
+                  <a 
+                    href="https://www.innovia-technologies.com" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-primary hover:text-teal-700 underline"
+                    data-testid="link-innovia-technologies"
+                  >
+                    InnovIA Technologies
+                  </a>
+                </span>
+              </div>
             </Link>
             <span className="hidden sm:inline-block text-sm text-gray-500 border-l pl-4 ml-4">
               Mental Health Support Platform
