@@ -4,12 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import AssessmentModal from "@/components/assessments/AssessmentModal";
+import AssessmentDetailsModal from "@/components/assessments/AssessmentDetailsModal";
 import { useAuth } from "@/hooks/useAuth";
 import type { Assessment } from "@shared/schema";
 
 export default function Assessments() {
   const { user } = useAuth();
   const [selectedAssessment, setSelectedAssessment] = useState<string | null>(null);
+  const [viewingAssessment, setViewingAssessment] = useState<Assessment | null>(null);
 
   const { data: assessments = [], isLoading } = useQuery<Assessment[]>({
     queryKey: ['/api/assessments'],
@@ -161,7 +163,12 @@ export default function Assessments() {
                     <Badge className={getRiskLevelColor(assessment.riskLevel)}>
                       {assessment.riskLevel}
                     </Badge>
-                    <Button variant="outline" size="sm" data-testid={`button-view-${assessment.id}`}>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setViewingAssessment(assessment)}
+                      data-testid={`button-view-${assessment.id}`}
+                    >
                       View Details
                     </Button>
                   </div>
@@ -177,6 +184,14 @@ export default function Assessments() {
         <AssessmentModal
           assessmentType={selectedAssessment}
           onClose={() => setSelectedAssessment(null)}
+        />
+      )}
+
+      {/* Assessment Details Modal */}
+      {viewingAssessment && (
+        <AssessmentDetailsModal
+          assessment={viewingAssessment}
+          onClose={() => setViewingAssessment(null)}
         />
       )}
     </div>
