@@ -4,7 +4,7 @@
 
 NeuroBridge is a privacy-first, multilingual AI chatbot platform designed to detect early signs of anxiety, depression, and PTSD in youth, veterans, and Indigenous communities. The application integrates wearable data with conversational AI to provide supportive mental health interventions while maintaining strict privacy standards and enabling clinical oversight when necessary.
 
-The platform features standardized mental health assessments (PHQ-9, GAD-7, PC-PTSD-5, BDI-II), stress tracking, guided meditation sessions, and risk assessment capabilities. It supports multiple languages including English, French, and Inuktitut, with a mobile-first design approach.
+The platform features standardized mental health assessments (PHQ-9, GAD-7, PC-PTSD-5, BDI-II), stress tracking, guided meditation sessions, risk assessment capabilities, and provincial mental health resource integration. It supports multiple languages including English, French, and Inuktitut, with a mobile-first design approach and location-based Canadian provincial mental health resources.
 
 ## User Preferences
 
@@ -32,13 +32,14 @@ Preferred communication style: Simple, everyday language.
 - **ORM**: Drizzle ORM for type-safe database operations
 - **Schema Management**: Drizzle Kit for migrations and schema updates
 - **Key Tables**:
-  - Users (authentication and profile data)
+  - Users (authentication, profile data, and province/territory location)
   - Assessments (PHQ-9, GAD-7, PC-PTSD-5, BDI-II results)
   - Chat Messages (AI conversation history)
-  - Stress Levels (user-reported stress tracking)
+  - Stress Levels (user-reported stress tracking with trend analysis)
   - Meditation Sessions (guided meditation tracking)
   - Wearable Data (fitness tracker integration placeholder)
   - Risk Assessments (automated risk scoring results)
+  - Provincial Resources (location-based crisis and support services)
 
 ### AI and ML Integration
 - **Conversational AI**: OpenAI GPT-4o integration for supportive chat responses
@@ -83,3 +84,13 @@ Preferred communication style: Simple, everyday language.
 - **Form Handling**: React Hook Form with Zod validation
 - **Charts**: Custom chart components for stress tracking visualization
 - **Notifications**: Custom toast system for user feedback
+- **Location Services**: Provincial resource integration based on user location
+
+## Recent Updates (January 18, 2025)
+### Provincial Mental Health Resources Integration
+- **Added comprehensive provincial/territorial resource database** covering all Canadian provinces and territories
+- **Implemented location-based resource filtering** showing crisis lines, health services, and community support
+- **Created dedicated Crisis Resources page** with emergency contacts and provincial-specific services
+- **Enhanced user schema** to include province/territory field for personalized resource delivery
+- **Fixed stress tracking functionality** with proper TypeScript types and API integration
+- **Improved assessment details display** with comprehensive scoring interpretations and recommendations

@@ -34,6 +34,7 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").default("user"), // user, clinician, admin
   language: varchar("language").default("en"),
+  province: varchar("province", { length: 2 }), // Province/Territory code (AB, BC, ON, etc.)
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
