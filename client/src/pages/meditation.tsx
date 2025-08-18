@@ -94,16 +94,18 @@ export default function Meditation() {
         { 
           name: "Morning Practice (20 min)", 
           duration: 1200, 
-          description: "Body Scan Meditation (15-20 min): Lie down, scan from toes to head, notice sensations without judgment. Set daily intention.",
+          description: "Body Scan Meditation (15-20 min): 1) Lie comfortably, close eyes 2) Start at toes, notice warmth/coolness/tingling 3) Slowly move up legs, torso, arms, neck, head 4) Don't try to change sensations, just observe 5) Set one mindful intention for today",
           practices: ["Body scan meditation", "Set one mindful intention for the day"],
-          tips: "Notice each step while walking - break autopilot patterns"
+          tips: "Notice each step while walking - break autopilot patterns",
+          exercises: "1. Body scan: Toes→feet→calves→thighs→hips→belly→chest→shoulders→arms→hands→neck→face→head (2-3 min each area). 2. Intention setting: Choose one daily activity to do mindfully (brushing teeth, walking, eating)"
         },
         { 
           name: "Evening Practice (10 min)", 
           duration: 600, 
-          description: "Reflective Journaling: Note moments you were on 'autopilot' vs. fully present today.",
+          description: "Reflective Journaling: 1) Write down 3 moments you were on 'autopilot' today 2) Write 3 moments you were fully present 3) Notice the difference in how each felt",
           practices: ["Reflective journaling", "Autopilot vs. present moment awareness"],
-          tips: "No judgment - simply observe when you were present vs. automatic"
+          tips: "No judgment - simply observe when you were present vs. automatic",
+          exercises: "1. Autopilot moments: When did you act automatically? (driving, eating, scrolling phone). 2. Present moments: When were you fully aware? (conversation, nature, activity). 3. Reflection: What made the difference?"
         },
       ],
     },
@@ -117,16 +119,18 @@ export default function Meditation() {
         { 
           name: "Morning Practice (20 min)", 
           duration: 1200, 
-          description: "Mindful Breathing (10 min) + Mindful Eating (10 min): Focus on natural breath, then eat slowly noticing texture and taste.",
+          description: "Mindful Breathing (10 min): 1) Sit comfortably, spine straight 2) Focus on natural breath at nostrils 3) Count breaths 1-10, repeat 4) When mind wanders, gently return. Mindful Eating (10 min): 1) Choose small food item 2) Look, smell, touch before eating 3) Chew slowly, taste fully 4) Notice texture, temperature, flavors",
           practices: ["Mindful breathing (10 min)", "Mindful eating breakfast/snack (10 min)"],
-          tips: "Notice when attention drifts during breathing - gently return focus"
+          tips: "Notice when attention drifts during breathing - gently return focus",
+          exercises: "1. Breathing: Sit→breathe naturally→count 1-10→notice wandering→return to breath. 2. Eating: Choose raisin/nut→examine with all senses→chew 20+ times→swallow mindfully. 3. Integration: Eat one meal today completely mindfully"
         },
         { 
           name: "Evening Practice (10 min)", 
           duration: 600, 
-          description: "Gratitude Awareness: Identify 2-3 present-moment experiences you appreciated today.",
+          description: "Gratitude Awareness: 1) Recall 3 specific moments from today 2) Focus on sensory details (what you saw, heard, felt) 3) Notice appreciation in your body 4) Write them down",
           practices: ["Gratitude reflection", "Present-moment appreciation"],
-          tips: "Focus on specific sensory details of grateful experiences"
+          tips: "Focus on specific sensory details of grateful experiences",
+          exercises: "1. Moment 1: What did you see/hear/feel? How did gratitude feel in your body? 2. Moment 2: Focus on textures, sounds, colors that brought joy. 3. Moment 3: Notice warmth, lightness, or expansion from appreciation"
         },
       ],
     },
@@ -140,16 +144,18 @@ export default function Meditation() {
         { 
           name: "Morning Practice (20-25 min)", 
           duration: 1500, 
-          description: "Sitting Meditation (15 min) + Mindful Walking (5-10 min): Focus on breath, notice wandering thoughts, walk slowly observing movement.",
+          description: "Sitting Meditation (15 min): 1) Sit upright, eyes closed 2) Focus on breath at belly 3) When thoughts arise, note 'thinking' 4) Return to breath without judgment. Mindful Walking (5-10 min): 1) Walk very slowly 2) Feel each foot lifting, moving, placing 3) Notice balance, weight shifts 4) Coordinate with breathing",
           practices: ["Sitting meditation (15 min)", "Mindful walking (5-10 min)"],
-          tips: "When mind wanders, gently return to breath - no self-criticism"
+          tips: "When mind wanders, gently return to breath - no self-criticism",
+          exercises: "1. Sitting: Breath→thoughts arise→label 'thinking'→return to breath (repeat cycle). 2. Walking: Lift foot→move forward→place down→feel weight shift→repeat slowly. 3. Integration: Take 3 mindful breaths before each new activity today"
         },
         { 
           name: "Evening Practice (10 min)", 
           duration: 600, 
-          description: "Thought Observation Journal: Note recurring or distracting thoughts without judging them.",
+          description: "Thought Observation Journal: 1) List 5 recurring thoughts from today 2) Notice if they were past/future focused 3) Rate emotional intensity 1-10 4) Practice seeing thoughts as mental events, not facts",
           practices: ["Thought observation journaling", "Non-judgmental awareness"],
-          tips: "Observe thoughts like clouds passing - don't engage with content"
+          tips: "Observe thoughts like clouds passing - don't engage with content",
+          exercises: "1. Thought log: 'I'm behind on work' (future, intensity 7). 2. Pattern notice: Are thoughts mostly worry/regret/planning? 3. Practice: 'I'm having the thought that...' before each thought. 4. Perspective: Thoughts are mental weather, not reality"
         },
       ],
     },
@@ -163,16 +169,18 @@ export default function Meditation() {
         { 
           name: "Morning Practice (20-25 min)", 
           duration: 1500, 
-          description: "Mindful Movement/Gentle Yoga (15-20 min) + Breath Awareness (5 min): Focus on body sensations during stretches.",
+          description: "Mindful Movement (15-20 min): 1) Gentle neck rolls→shoulder rolls→arm circles 2) Cat-cow stretches→child's pose 3) Notice resistance/ease in each movement 4) Breathe into tight areas. Breath Awareness (5 min): 1) Notice how breath changed during movement 2) Feel breath in different body parts 3) Practice breathing into discomfort",
           practices: ["Mindful yoga/movement (15-20 min)", "Breath awareness (5 min)"],
-          tips: "Notice how breath changes with movement - stay present with sensations"
+          tips: "Notice how breath changes with movement - stay present with sensations",
+          exercises: "1. Movement sequence: Neck→shoulders→spine→hips (2-3 min each). 2. Discomfort practice: When you feel tension, breathe into that area for 30 seconds. 3. Integration: Notice body tension 3x today, breathe into it instead of avoiding"
         },
         { 
           name: "Evening Practice (10-15 min)", 
           duration: 900, 
-          description: "Discomfort Reflection: Identify moments of discomfort today and how you responded.",
+          description: "Discomfort Reflection: 1) Recall 3 uncomfortable moments today (physical/emotional) 2) Notice your automatic response (avoid/resist/fix) 3) Practice accepting discomfort for 2 minutes 4) Journal insights about your patterns",
           practices: ["Discomfort awareness reflection", "Response pattern observation"],
-          tips: "Notice automatic reactions to discomfort - physical and emotional"
+          tips: "Notice automatic reactions to discomfort - physical and emotional",
+          exercises: "1. Physical discomfort: Hunger, tired eyes, sore back - how did you react? 2. Emotional discomfort: Frustration, sadness, anxiety - what was your first impulse? 3. Practice: Sit with discomfort for 2 min without fixing. 4. Insight: What patterns do you notice?"
         },
       ],
     },
@@ -186,16 +194,18 @@ export default function Meditation() {
         { 
           name: "Morning Practice (20-25 min)", 
           duration: 1500, 
-          description: "Sitting Meditation (15-20 min) + Brief Mindful Pause (5 min): Observe thoughts/emotions, practice non-reactivity.",
+          description: "Non-Reactive Meditation (15-20 min): 1) Sit and breathe normally 2) When emotions arise, don't push away 3) Say 'I notice anger/sadness/fear' 4) Let emotions be present like guests. Mindful Pause (5 min): 1) Before 3 activities today, pause 2) Take 3 breaths 3) Set intention for the activity",
           practices: ["Non-reactive sitting meditation (15-20 min)", "Mindful pause before activities"],
-          tips: "Allow difficult emotions to be present without trying to fix them"
+          tips: "Allow difficult emotions to be present without trying to fix them",
+          exercises: "1. Emotion practice: Feel emotion→name it→breathe with it→don't fix or feed it. 2. RAIN technique: Recognize→Allow→Investigate kindly→Non-attachment. 3. Pauses: Before meals, calls, tasks - pause, breathe, set intention"
         },
         { 
           name: "Evening Practice (10 min)", 
           duration: 600, 
-          description: "Compassion Practice: Send kind thoughts to yourself for any difficult experiences today.",
+          description: "Self-Compassion Practice: 1) Recall a difficult moment from today 2) Place hand on heart 3) Say 'This was a moment of suffering' 4) Say 'Suffering is part of life' 5) Say 'May I be kind to myself' 6) Offer yourself words of comfort",
           practices: ["Self-compassion meditation", "Loving-kindness to self"],
-          tips: "Treat yourself as you would a good friend facing difficulties"
+          tips: "Treat yourself as you would a good friend facing difficulties",
+          exercises: "1. Difficult moment: What happened that was hard? 2. Self-compassion phrases: 'This is difficult. I'm not alone. May I be gentle with myself.' 3. Friend practice: What would you say to a friend in this situation? Say it to yourself. 4. Body compassion: Send warmth to areas holding tension"
         },
       ],
     },
@@ -209,16 +219,18 @@ export default function Meditation() {
         { 
           name: "Morning Practice (20-25 min)", 
           duration: 1500, 
-          description: "Thought Awareness Exercise (15 min) + Mindful Breathing (5-10 min): Note negative thoughts as 'mental events,' not facts.",
+          description: "Thought Awareness (15 min): 1) Sit quietly, observe thoughts 2) When negative thought arises, say 'I'm having the thought that...' 3) Notice: Is this helpful? 4) Return to breath. Mindful Breathing (5-10 min): 1) Focus on breath 2) If negative thoughts come, acknowledge and release 3) Use breath as anchor to present moment",
           practices: ["Thought awareness exercise (15 min)", "Mindful breathing (5-10 min)"],
-          tips: "Label thoughts as 'thinking' rather than believing them as truth"
+          tips: "Label thoughts as 'thinking' rather than believing them as truth",
+          exercises: "1. Thought labeling: 'I'm having the thought that I'm not good enough' vs 'I'm not good enough'. 2. Helpful question: 'Is this thought helping me right now?' 3. Distance technique: Imagine thoughts as leaves floating down a stream. 4. Present anchor: Return to breath when caught in thought spirals"
         },
         { 
           name: "Evening Practice (10 min)", 
           duration: 600, 
-          description: "Cognitive Reflection Journal: Write down one distorted thought and a mindful reframe.",
+          description: "Cognitive Reframing: 1) Write one negative thought from today 2) Identify the thinking pattern (all-or-nothing, catastrophizing, etc.) 3) Write a more balanced, compassionate perspective 4) Practice the new thought with your breath",
           practices: ["Cognitive reframing exercise", "Mindful thought examination"],
-          tips: "Ask: 'Is this thought helpful?' rather than 'Is it true?'"
+          tips: "Ask: 'Is this thought helpful?' rather than 'Is it true?'",
+          exercises: "1. Negative thought: 'I always mess things up'. 2. Pattern recognition: All-or-nothing thinking. 3. Balanced reframe: 'I made a mistake, and I can learn from it. Everyone makes mistakes.' 4. Integration: Breathe in new perspective, breathe out old pattern"
         },
       ],
     },
@@ -232,16 +244,18 @@ export default function Meditation() {
         { 
           name: "Morning Practice (20 min)", 
           duration: 1200, 
-          description: "3-Minute Breathing Space (practice 3x daily) + Mindful Movement/Stretching (10-15 min).",
+          description: "3-Minute Breathing Space (3x daily): 1) STOP - Notice what's happening now 2) BREATHE - Focus on 3 deep breaths 3) PROCEED - Continue with awareness. Mindful Stretching (10-15 min): 1) Gentle neck stretches 2) Shoulder blade squeezes 3) Spinal twists 4) Hip circles 5) Breathe into each stretch",
           practices: ["3-minute breathing space (3x daily)", "Mindful stretching (10-15 min)"],
-          tips: "Use breathing space during stressful moments throughout the day"
+          tips: "Use breathing space during stressful moments throughout the day",
+          exercises: "1. Breathing space triggers: Set 3 phone alarms for breathing space practice. 2. Stress moments: Before difficult conversations, during overwhelm, when body is tense. 3. Stretching sequence: Neck→shoulders→spine→hips (2-3 min each). 4. Integration: Use breathing space instead of reactive habits"
         },
         { 
           name: "Evening Practice (10-15 min)", 
           duration: 900, 
-          description: "Self-Care Planning: Identify one action for tomorrow to reduce stress or enhance well-being.",
+          description: "Self-Care Planning: 1) Rate today's stress level 1-10 2) Identify 3 stress triggers 3) Choose 1 self-care action for tomorrow 4) Plan when and how you'll do it 5) Set a realistic intention",
           practices: ["Self-care action planning", "Stress reduction strategies"],
-          tips: "Choose realistic, specific self-care actions you can actually do"
+          tips: "Choose realistic, specific self-care actions you can actually do",
+          exercises: "1. Stress assessment: What contributed to stress today? 2. Self-care menu: 5-min walk, hot bath, call friend, listen to music, journal. 3. Specific plan: 'Tomorrow at 2pm I will take a 10-min walk outside.' 4. Obstacles: What might prevent this? How will I adapt?"
         },
       ],
     },
@@ -255,16 +269,18 @@ export default function Meditation() {
         { 
           name: "Morning Practice (20-25 min)", 
           duration: 1500, 
-          description: "Combined Practice: Body scan (10 min) + Sitting meditation (10-15 min). Plan one way to bring mindfulness into daily activities.",
+          description: "Combined Practice: Body Scan (10 min): Full body awareness from toes to head. Sitting Meditation (10-15 min): Focus on breath, allow all thoughts/emotions. Integration Planning: Choose 1 daily activity to make mindful (commuting, cooking, cleaning). Set specific mindfulness reminders.",
           practices: ["Combined body scan + sitting (20-25 min)", "Daily mindfulness integration planning"],
-          tips: "Choose specific daily activities to practice mindfulness (washing dishes, walking)"
+          tips: "Choose specific daily activities to practice mindfulness (washing dishes, walking)",
+          exercises: "1. Body scan: Notice tension, tingling, warmth - don't change, just observe. 2. Sitting: Breath awareness with complete acceptance of whatever arises. 3. Integration choice: Pick 1 routine activity to transform into mindfulness practice. 4. Reminders: Set phone notes or visual cues for mindful moments"
         },
         { 
           name: "Evening Practice (10-15 min)", 
           duration: 900, 
-          description: "Reflective Journaling: Review 8-week progress, note lessons learned, set intention for continuing practice.",
+          description: "8-Week Reflection: 1) What has changed in how you relate to thoughts/emotions? 2) Which practices were most helpful? 3) What will you continue? 4) How will you maintain practice? 5) Set 3-month mindfulness intention",
           practices: ["Progress reflection journaling", "Future practice intention setting"],
-          tips: "Celebrate small changes - transformation happens gradually"
+          tips: "Celebrate small changes - transformation happens gradually",
+          exercises: "1. Changes noticed: Less reactive to thoughts? More self-compassion? Better stress management? 2. Favorite practices: Which weeks/exercises helped most? 3. Maintenance plan: Daily 10-min practice? Weekly longer session? 4. Support: Apps, groups, books to continue learning?"
         },
       ],
     },
@@ -428,6 +444,11 @@ export default function Meditation() {
                     {(session as any).practices && (
                       <div className="text-xs text-gray-500 ml-2">
                         {(session as any).practices.slice(0, 2).join(" • ")}
+                      </div>
+                    )}
+                    {(session as any).exercises && index === 0 && (
+                      <div className="text-xs text-green-600 ml-2 italic mt-1">
+                        <strong>Exercise:</strong> {(session as any).exercises.split('.')[0]}...
                       </div>
                     )}
                     {(session as any).tips && index === 0 && (
