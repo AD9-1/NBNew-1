@@ -11,7 +11,7 @@ export default function Assessments() {
   const { user } = useAuth();
   const [selectedAssessment, setSelectedAssessment] = useState<string | null>(null);
 
-  const { data: assessments = [], isLoading } = useQuery({
+  const { data: assessments = [], isLoading } = useQuery<Assessment[]>({
     queryKey: ['/api/assessments'],
     retry: false,
   });
@@ -128,7 +128,7 @@ export default function Assessments() {
           <CardTitle>Assessment History</CardTitle>
         </CardHeader>
         <CardContent>
-          {assessments.length === 0 ? (
+          {assessments && assessments.length === 0 ? (
             <div className="text-center py-8">
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i className="fas fa-clipboard-list text-gray-400 text-xl"></i>
@@ -140,7 +140,7 @@ export default function Assessments() {
             </div>
           ) : (
             <div className="space-y-4">
-              {(assessments as Assessment[]).map((assessment) => (
+              {assessments?.map((assessment) => (
                 <div
                   key={assessment.id}
                   className="flex items-center justify-between p-4 border border-gray-200 rounded-lg"
@@ -153,7 +153,7 @@ export default function Assessments() {
                     <div>
                       <p className="font-medium text-gray-900">{assessment.type}</p>
                       <p className="text-sm text-gray-500">
-                        {new Date(assessment.completedAt).toLocaleDateString()} • Score: {assessment.score}
+                        {assessment.completedAt ? new Date(assessment.completedAt).toLocaleDateString() : 'No date'} • Score: {assessment.score}
                       </p>
                     </div>
                   </div>
