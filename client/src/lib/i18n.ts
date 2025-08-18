@@ -121,6 +121,15 @@ export interface Translations {
   'success.account_created': string;
   'success.license_validated': string;
   'success.data_saved': string;
+  
+  // Text-to-Speech
+  'tts.pageReader': string;
+  'tts.readPage': string;
+  'tts.pause': string;
+  'tts.resume': string;
+  'tts.stop': string;
+  'tts.speaking': string;
+  'tts.paused': string;
 }
 
 // English translations (default)
@@ -226,6 +235,15 @@ const EN_TRANSLATIONS: Translations = {
   'success.account_created': 'Your account has been created successfully',
   'success.license_validated': 'Your medical license has been validated successfully',
   'success.data_saved': 'Your data has been saved successfully',
+  
+  // Text-to-Speech
+  'tts.pageReader': 'Page Reader',
+  'tts.readPage': 'Read Page',
+  'tts.pause': 'Pause',
+  'tts.resume': 'Resume',
+  'tts.stop': 'Stop',
+  'tts.speaking': 'Speaking...',
+  'tts.paused': 'Paused',
 };
 
 // French translations
@@ -331,6 +349,15 @@ const FR_TRANSLATIONS: Translations = {
   'success.account_created': 'Votre compte a été créé avec succès',
   'success.license_validated': 'Votre licence médicale a été validée avec succès',
   'success.data_saved': 'Vos données ont été sauvegardées avec succès',
+  
+  // Text-to-Speech
+  'tts.pageReader': 'Lecteur de Page',
+  'tts.readPage': 'Lire la Page',
+  'tts.pause': 'Pause',
+  'tts.resume': 'Reprendre',
+  'tts.stop': 'Arrêter',
+  'tts.speaking': 'En train de parler...',
+  'tts.paused': 'En pause',
 };
 
 // Inuktitut translations
@@ -436,6 +463,15 @@ const IU_TRANSLATIONS: Translations = {
   'success.account_created': 'ᐱᓕᕆᔾᔪᑎᒃᓯ ᓴᓇᔭᐅᓯᒪᔪᖅ ᐱᔪᓐᓇᐅᑎᓕᒃ',
   'success.license_validated': 'ᐋᓐᓂᐊᖃᕐᓇᓐᓂᓕᕆᔨᒃᑯᑦ ᐱᔪᓐᓇᐅᑎᒃᓯ ᖃᐅᔨᓴᖅᑕᐅᓯᒪᔪᖅ ᐱᔪᓐᓇᐅᑎᓕᒃ',
   'success.data_saved': 'ᑐᓴᕈᑎᒋᔭᐃᑦ ᓇᓗᓇᐃᒃᑯᑕᐅᓯᒪᔪᑦ ᐱᔪᓐᓇᐅᑎᓕᒃ',
+  
+  // Text-to-Speech
+  'tts.pageReader': 'ᐊᓪᓚᖅᑐᖅ ᐅᖃᐅᓯᖅᑐᖅ',
+  'tts.readPage': 'ᐊᓪᓚᖅᑐᖅ ᐅᖃᐅᓯᖃᖅᐳᖅ',
+  'tts.pause': 'ᓄᖅᑲᖅᑎᒃ',
+  'tts.resume': 'ᐱᒋᐊᖅᑐᖅ',
+  'tts.stop': 'ᓄᖅᑲᖅᑎᒃ',
+  'tts.speaking': 'ᐅᖃᐅᓯᖃᖅᐳᖅ...',
+  'tts.paused': 'ᓄᖅᑲᖅᑕᐅᓯᒪᔪᖅ',
 };
 
 // Create translations map

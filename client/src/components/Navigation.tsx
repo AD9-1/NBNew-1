@@ -5,17 +5,36 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
+import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 
 export default function Navigation() {
   const { user } = useAuth();
   const { t, currentLanguage, setLanguage, languages } = useTranslation();
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false);
   const [selectedFlag, setSelectedFlag] = useState(languages[currentLanguage]?.flag || '🇺🇸');
+  const { speak, isSpeaking, isPaused, pause, resume, stop, isSupported } = useTextToSpeech();
 
   // Update flag when language changes
   useEffect(() => {
     setSelectedFlag(languages[currentLanguage]?.flag || '🇺🇸');
   }, [currentLanguage, languages]);
+
+  const handleLanguageSelect = (code: LanguageCode, lang: any) => {
+    setLanguage(code);
+    setSelectedFlag(lang.flag);
+    setIsLanguageMenuOpen(false);
+    
+    // Speak the language name in the selected language
+    if (isSupported) {
+      speak(lang.nativeName, code);
+    }
+  };
+
+  const speakLanguageName = (langName: string, langCode: string) => {
+    if (isSupported) {
+      speak(langName, langCode);
+    }
+  };
 
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
@@ -117,6 +136,15 @@ export default function Navigation() {
                     {languages[currentLanguage]?.nativeName}
                   </span>
                   
+                  {/* Speech indicator */}
+                  {isSpeaking && (
+                    <motion.i 
+                      className="fas fa-volume-up text-primary text-xs ml-1"
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 0.5, repeat: Infinity }}
+                    />
+                  )}
+                  
                   <motion.i 
                     className="fas fa-chevron-down text-xs text-gray-500"
                     animate={{ rotate: isLanguageMenuOpen ? 180 : 0 }}
@@ -139,11 +167,7 @@ export default function Navigation() {
                       {Object.entries(languages).map(([code, lang], index) => (
                         <motion.button
                           key={code}
-                          onClick={() => {
-                            setLanguage(code as LanguageCode);
-                            setSelectedFlag(lang.flag);
-                            setIsLanguageMenuOpen(false);
-                          }}
+                          onClick={() => handleLanguageSelect(code as LanguageCode, lang)}
                           className={`w-full flex items-center space-x-3 px-4 py-2 text-sm hover:bg-primary hover:text-white transition-all duration-200 relative group ${
                             currentLanguage === code ? 'bg-primary/10 text-primary font-medium' : 'text-gray-700'
                           }`}
@@ -151,9 +175,10 @@ export default function Navigation() {
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: index * 0.05 }}
                           whileHover={{ 
-                            x: 5,
-                            backgroundColor: 'var(--primary)',
-                            color: 'white'
+                            x: 5
+                          }}
+                          style={{
+                            backgroundColor: currentLanguage === code ? 'hsl(173, 84%, 23%, 0.1)' : 'transparent'
                           }}
                           whileTap={{ scale: 0.98 }}
                           data-testid={`button-language-${code}`}
@@ -190,14 +215,34 @@ export default function Navigation() {
                             />
                           </motion.span>
                           
-                          <div className="flex flex-col items-start relative z-10">
+                          <div className="flex flex-col items-start relative z-10 flex-1">
                             <span className="font-medium">{lang.nativeName}</span>
                             <span className="text-xs opacity-75">{lang.name}</span>
                           </div>
                           
+                          {/* Speech button */}
+                          {isSupported && (
+                            <motion.button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                speakLanguageName(lang.nativeName, code);
+                              }}
+                              className="ml-2 p-1 rounded-full hover:bg-primary hover:text-white transition-colors relative z-10 group"
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              data-testid={`button-speak-${code}`}
+                            >
+                              <motion.i 
+                                className="fas fa-volume-up text-xs"
+                                animate={isSpeaking ? { scale: [1, 1.2, 1] } : {}}
+                                transition={{ duration: 0.5, repeat: isSpeaking ? Infinity : 0 }}
+                              />
+                            </motion.button>
+                          )}
+                          
                           {currentLanguage === code && (
                             <motion.i 
-                              className="fas fa-check ml-auto text-primary relative z-10"
+                              className="fas fa-check ml-2 text-primary relative z-10"
                               initial={{ scale: 0, opacity: 0, rotate: -180 }}
                               animate={{ scale: 1, opacity: 1, rotate: 0 }}
                               transition={{ 
@@ -240,6 +285,31 @@ export default function Navigation() {
                 />
               )}
             </div>
+
+            {/* Global TTS Controls */}
+            {isSupported && isSpeaking && (
+              <div className="flex items-center space-x-2">
+                <motion.button
+                  onClick={isPaused ? resume : pause}
+                  className="p-2 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors"
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  data-testid="button-tts-pause-resume"
+                >
+                  <i className={`fas ${isPaused ? 'fa-play' : 'fa-pause'} text-xs`} />
+                </motion.button>
+                
+                <motion.button
+                  onClick={stop}
+                  className="p-2 rounded-full bg-red-100 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  data-testid="button-tts-stop"
+                >
+                  <i className="fas fa-stop text-xs" />
+                </motion.button>
+              </div>
+            )}
             
             {/* User Menu */}
             <div className="flex items-center space-x-3">

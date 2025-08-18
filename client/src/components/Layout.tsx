@@ -1,7 +1,9 @@
 import { ReactNode } from "react";
 import Navigation from "./Navigation";
+import TTSFloatingButton from "./TTSFloatingButton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/useAuth";
+import { Toaster } from "@/components/ui/toaster";
 
 interface LayoutProps {
   children: ReactNode;
@@ -91,6 +93,12 @@ export default function Layout({ children }: LayoutProps) {
           </nav>
         </div>
       )}
+      
+      {/* Text-to-Speech Floating Button */}
+      <TTSFloatingButton />
+      
+      {/* Toast notifications */}
+      <Toaster />
     </div>
   );
 }
