@@ -83,12 +83,21 @@ export const chatMessages = pgTable("chat_messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Stress level tracking
+// Stress level tracking with wearable integration
 export const stressLevels = pgTable("stress_levels", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
   level: integer("level").notNull(), // 1-10
   note: text("note"),
+  source: varchar("source").default("manual"), // manual, fitbit, apple_watch, google_fit, samsung_health, garmin, polar
+  heartRate: integer("heart_rate"), // BPM from wearable
+  heartRateVariability: integer("heart_rate_variability"), // HRV in milliseconds
+  stepsCount: integer("steps_count"), // Daily steps from wearable
+  sleepHours: decimal("sleep_hours", { precision: 4, scale: 2 }), // Sleep duration from wearable
+  activityLevel: varchar("activity_level"), // sedentary, light, moderate, vigorous
+  skinTemperature: decimal("skin_temperature", { precision: 4, scale: 2 }), // From advanced wearables
+  oxygenSaturation: integer("oxygen_saturation"), // SpO2 percentage
+  respiratoryRate: integer("respiratory_rate"), // Breaths per minute
   recordedAt: timestamp("recorded_at").defaultNow(),
 });
 
@@ -105,13 +114,54 @@ export const meditationSessions = pgTable("meditation_sessions", {
   completedAt: timestamp("completed_at"),
 });
 
-// Wearable data (mock for MVP)
+// Wearable device connections
+export const wearableDevices = pgTable("wearable_devices", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  deviceType: varchar("device_type").notNull(), // fitbit, apple_watch, google_fit, samsung_health, garmin, polar
+  deviceId: varchar("device_id"), // Device-specific identifier
+  deviceName: varchar("device_name"), // User-friendly device name
+  accessToken: text("access_token"), // OAuth token (encrypted)
+  refreshToken: text("refresh_token"), // OAuth refresh token (encrypted)
+  tokenExpiry: timestamp("token_expiry"), // When token expires
+  isActive: boolean("is_active").default(true),
+  lastSync: timestamp("last_sync"), // Last successful data sync
+  syncFrequency: integer("sync_frequency").default(15), // Minutes between syncs
+  permissionsGranted: text("permissions_granted").array(), // Array of granted permissions
+  syncStatus: varchar("sync_status").default("connected"), // connected, syncing, error, disconnected
+  batteryLevel: integer("battery_level"), // Device battery percentage
+  firmwareVersion: varchar("firmware_version"), // Device firmware version
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Wearable data sync logs
+export const wearableDataSync = pgTable("wearable_data_sync", {
+  id: serial("id").primaryKey(),
+  deviceId: integer("device_id").notNull().references(() => wearableDevices.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  syncType: varchar("sync_type").notNull(), // heart_rate, steps, sleep, stress, activity
+  dataType: varchar("data_type"), // intraday, daily, weekly
+  recordsProcessed: integer("records_processed").default(0),
+  recordsSuccess: integer("records_success").default(0),
+  recordsErrors: integer("records_errors").default(0),
+  errors: text("errors"),
+  syncStatus: varchar("sync_status").notNull().default("pending"), // pending, completed, failed, partial
+  apiCallsUsed: integer("api_calls_used").default(0), // Track API usage
+  syncStarted: timestamp("sync_started").defaultNow().notNull(),
+  syncCompleted: timestamp("sync_completed"),
+});
+
+// Enhanced wearable data storage
 export const wearableData = pgTable("wearable_data", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
-  dataType: varchar("data_type").notNull(), // hrv, rhr, sleep, activity
+  deviceId: integer("device_id").references(() => wearableDevices.id),
+  dataType: varchar("data_type").notNull(), // hrv, rhr, sleep, activity, stress, temperature, spo2
   value: decimal("value", { precision: 10, scale: 3 }).notNull(),
   unit: varchar("unit").notNull(),
+  confidence: decimal("confidence", { precision: 3, scale: 2 }), // Data accuracy confidence (0-1)
+  metadata: jsonb("metadata"), // Additional device-specific data
   recordedAt: timestamp("recorded_at").defaultNow(),
 });
 
@@ -174,6 +224,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   stressLevels: many(stressLevels),
   meditationSessions: many(meditationSessions),
   wearableData: many(wearableData),
+  wearableDevices: many(wearableDevices),
+  wearableDataSync: many(wearableDataSync),
   riskAssessments: many(riskAssessments),
   prescriptions: many(prescriptions, { relationName: "PatientPrescriptions" }),
   prescriptionsAsClinician: many(prescriptions, { relationName: "ClinicianPrescriptions" }),
@@ -201,6 +253,18 @@ export const meditationSessionsRelations = relations(meditationSessions, ({ one 
 
 export const wearableDataRelations = relations(wearableData, ({ one }) => ({
   user: one(users, { fields: [wearableData.userId], references: [users.id] }),
+  device: one(wearableDevices, { fields: [wearableData.deviceId], references: [wearableDevices.id] }),
+}));
+
+export const wearableDevicesRelations = relations(wearableDevices, ({ one, many }) => ({
+  user: one(users, { fields: [wearableDevices.userId], references: [users.id] }),
+  wearableData: many(wearableData),
+  syncLogs: many(wearableDataSync),
+}));
+
+export const wearableDataSyncRelations = relations(wearableDataSync, ({ one }) => ({
+  user: one(users, { fields: [wearableDataSync.userId], references: [users.id] }),
+  device: one(wearableDevices, { fields: [wearableDataSync.deviceId], references: [wearableDevices.id] }),
 }));
 
 export const riskAssessmentsRelations = relations(riskAssessments, ({ one }) => ({
@@ -255,6 +319,17 @@ export const insertWearableDataSchema = createInsertSchema(wearableData).omit({
   recordedAt: true,
 });
 
+export const insertWearableDeviceSchema = createInsertSchema(wearableDevices).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertWearableDataSyncSchema = createInsertSchema(wearableDataSync).omit({
+  id: true,
+  syncStarted: true,
+});
+
 export const insertRiskAssessmentSchema = createInsertSchema(riskAssessments).omit({
   id: true,
   createdAt: true,
@@ -285,6 +360,10 @@ export type MeditationSession = typeof meditationSessions.$inferSelect;
 export type InsertMeditationSession = z.infer<typeof insertMeditationSessionSchema>;
 export type WearableData = typeof wearableData.$inferSelect;
 export type InsertWearableData = z.infer<typeof insertWearableDataSchema>;
+export type WearableDevice = typeof wearableDevices.$inferSelect;
+export type InsertWearableDevice = z.infer<typeof insertWearableDeviceSchema>;
+export type WearableDataSync = typeof wearableDataSync.$inferSelect;
+export type InsertWearableDataSync = z.infer<typeof insertWearableDataSyncSchema>;
 export type RiskAssessment = typeof riskAssessments.$inferSelect;
 export type InsertRiskAssessment = z.infer<typeof insertRiskAssessmentSchema>;
 export type Prescription = typeof prescriptions.$inferSelect;

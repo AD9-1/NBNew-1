@@ -29,6 +29,9 @@ export default function Layout({ children }: LayoutProps) {
                 <SidebarLink href="/stress-tracking" icon="fas fa-chart-line">
                   Stress Tracking
                 </SidebarLink>
+                <SidebarLink href="/wearable-devices" icon="fas fa-watch">
+                  Wearable Devices
+                </SidebarLink>
                 <SidebarLink href="/meditation" icon="fas fa-leaf">
                   Guided Meditation
                 </SidebarLink>
@@ -67,6 +70,7 @@ export default function Layout({ children }: LayoutProps) {
             <MobileNavLink href="/chat" icon="fas fa-comments" label="Chat" />
             <MobileNavLink href="/assessments" icon="fas fa-clipboard-list" label="Assess" />
             <MobileNavLink href="/stress-tracking" icon="fas fa-chart-line" label="Track" />
+            <MobileNavLink href="/wearable-devices" icon="fas fa-watch" label="Devices" />
             <MobileNavLink href="/meditation" icon="fas fa-leaf" label="Meditate" />
             <MobileNavLink href="/clinical-dashboard" icon="fas fa-shield-alt" label="Clinical" />
           </nav>

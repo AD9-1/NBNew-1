@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { registerWearableRoutes } from "./routes/wearable";
 import { 
   requireRole, 
   clinicalRateLimit, 
@@ -685,6 +686,9 @@ You are not alone. Professional help is on the way.`,
 
   // AWS Comprehend Medical prescription analysis routes
   app.use('/api/prescriptions', prescriptionsRouter);
+
+  // Wearable device integration routes
+  registerWearableRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
