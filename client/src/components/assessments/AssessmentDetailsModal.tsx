@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import MeditationRecommendations from "@/components/meditation/MeditationRecommendations";
 import type { Assessment } from "@shared/schema";
 
 interface AssessmentDetailsModalProps {
@@ -22,30 +23,34 @@ export default function AssessmentDetailsModal({ assessment, onClose }: Assessme
   const getScoreInterpretation = (type: string, score: number) => {
     switch (type.toLowerCase()) {
       case 'phq-9':
-        if (score <= 4) return { level: 'Minimal', description: 'Minimal depression symptoms' };
-        if (score <= 9) return { level: 'Mild', description: 'Mild depression symptoms' };
-        if (score <= 14) return { level: 'Moderate', description: 'Moderate depression symptoms' };
-        if (score <= 19) return { level: 'Moderately Severe', description: 'Moderately severe depression symptoms' };
-        return { level: 'Severe', description: 'Severe depression symptoms' };
+        if (score >= 0 && score <= 4) return { level: 'Minimal', description: 'Minimal depression symptoms', meditationRole: 'Daily mindfulness practice for wellness' };
+        if (score >= 5 && score <= 9) return { level: 'Mild', description: 'Mild depression symptoms', meditationRole: 'MBCT as prevention & mood regulation' };
+        if (score >= 10 && score <= 14) return { level: 'Moderate', description: 'Moderate depression symptoms', meditationRole: 'MBCT to enhance therapy outcomes' };
+        if (score >= 15 && score <= 19) return { level: 'Moderately Severe', description: 'Moderately severe depression symptoms', meditationRole: 'Adjunct only' };
+        if (score >= 20 && score <= 27) return { level: 'Severe', description: 'Severe depression symptoms', meditationRole: 'Supportive only, not standalone' };
+        return { level: 'Severe', description: 'Severe depression symptoms', meditationRole: 'Supportive only, not standalone' };
       
       case 'gad-7':
-        if (score <= 4) return { level: 'Minimal', description: 'Minimal anxiety symptoms' };
-        if (score <= 9) return { level: 'Mild', description: 'Mild anxiety symptoms' };
-        if (score <= 14) return { level: 'Moderate', description: 'Moderate anxiety symptoms' };
-        return { level: 'Severe', description: 'Severe anxiety symptoms' };
+        if (score >= 0 && score <= 4) return { level: 'Minimal', description: 'Minimal anxiety symptoms', meditationRole: 'General mindfulness, relaxation' };
+        if (score >= 5 && score <= 9) return { level: 'Mild', description: 'Mild anxiety symptoms', meditationRole: 'MBSR highly effective' };
+        if (score >= 10 && score <= 14) return { level: 'Moderate', description: 'Moderate anxiety symptoms', meditationRole: 'MBSR as adjunct' };
+        if (score >= 15 && score <= 21) return { level: 'Severe', description: 'Severe anxiety symptoms', meditationRole: 'Adjunct only' };
+        return { level: 'Severe', description: 'Severe anxiety symptoms', meditationRole: 'Adjunct only' };
       
       case 'pc-ptsd-5':
-        if (score <= 2) return { level: 'Low Risk', description: 'Low risk for PTSD' };
-        return { level: 'Positive Screen', description: 'Positive screen for PTSD, further evaluation recommended' };
+        if (score >= 0 && score <= 2) return { level: 'Negative', description: 'Low risk for PTSD', meditationRole: 'General mindfulness for stress' };
+        if (score >= 3) return { level: 'Positive Screen', description: 'Positive screen for PTSD, further evaluation recommended', meditationRole: 'Trauma-sensitive mindfulness as adjunct (never standalone)' };
+        return { level: 'Positive Screen', description: 'Positive screen for PTSD, further evaluation recommended', meditationRole: 'Trauma-sensitive mindfulness as adjunct (never standalone)' };
       
       case 'bdi-ii':
-        if (score <= 13) return { level: 'Minimal', description: 'Minimal depression symptoms' };
-        if (score <= 19) return { level: 'Mild', description: 'Mild depression symptoms' };
-        if (score <= 28) return { level: 'Moderate', description: 'Moderate depression symptoms' };
-        return { level: 'Severe', description: 'Severe depression symptoms' };
+        if (score >= 0 && score <= 13) return { level: 'Minimal', description: 'Minimal depression symptoms', meditationRole: 'Wellness meditation' };
+        if (score >= 14 && score <= 19) return { level: 'Mild', description: 'Mild depression symptoms', meditationRole: 'MBCT helpful' };
+        if (score >= 20 && score <= 28) return { level: 'Moderate', description: 'Moderate depression symptoms', meditationRole: 'MBCT as relapse prevention' };
+        if (score >= 29 && score <= 63) return { level: 'Severe', description: 'Severe depression symptoms', meditationRole: 'Supportive only' };
+        return { level: 'Severe', description: 'Severe depression symptoms', meditationRole: 'Supportive only' };
       
       default:
-        return { level: 'Unknown', description: 'Score interpretation not available' };
+        return { level: 'Unknown', description: 'Score interpretation not available', meditationRole: 'Consult with healthcare provider' };
     }
   };
 
@@ -57,6 +62,72 @@ export default function AssessmentDetailsModal({ assessment, onClose }: Assessme
       case 'bdi-ii': return 'Beck Depression Inventory-II';
       default: return type;
     }
+  };
+
+  const getClinicialRecommendations = (type: string, score: number, level: string) => {
+    const recommendations = [];
+    
+    switch (type.toLowerCase()) {
+      case 'phq-9':
+        if (score >= 15) {
+          recommendations.push("Consider immediate psychiatric evaluation");
+          recommendations.push("Monitor for suicidal ideation");
+        }
+        if (score >= 10) {
+          recommendations.push("Consider psychotherapy and/or medication");
+          recommendations.push("Regular follow-up appointments recommended");
+        }
+        if (score >= 5) {
+          recommendations.push("Lifestyle interventions and counseling may be beneficial");
+        }
+        break;
+      
+      case 'gad-7':
+        if (score >= 15) {
+          recommendations.push("Consider specialized anxiety treatment");
+          recommendations.push("May require medication management");
+        }
+        if (score >= 10) {
+          recommendations.push("Cognitive behavioral therapy recommended");
+          recommendations.push("Consider relaxation techniques and stress management");
+        }
+        if (score >= 5) {
+          recommendations.push("Mindfulness-based stress reduction (MBSR) highly effective");
+        }
+        break;
+      
+      case 'pc-ptsd-5':
+        if (score >= 3) {
+          recommendations.push("Full PTSD clinical assessment recommended");
+          recommendations.push("Refer to trauma-informed mental health specialist");
+          recommendations.push("Consider trauma-focused therapies (EMDR, CPT, PE)");
+          recommendations.push("Use only trauma-sensitive mindfulness approaches");
+        }
+        break;
+      
+      case 'bdi-ii':
+        if (score >= 29) {
+          recommendations.push("Immediate psychiatric evaluation recommended");
+          recommendations.push("Monitor for self-harm risk");
+        }
+        if (score >= 20) {
+          recommendations.push("Consider antidepressant medication");
+          recommendations.push("Structured psychotherapy recommended");
+        }
+        if (score >= 14) {
+          recommendations.push("Mindfulness-Based Cognitive Therapy (MBCT) helpful");
+        }
+        break;
+    }
+    
+    if (recommendations.length === 0) {
+      recommendations.push("Continue current wellness practices");
+      recommendations.push("Regular mental health check-ins beneficial");
+    }
+    
+    return recommendations.map((rec, index) => (
+      <p key={index}>• {rec}</p>
+    ));
   };
 
   const interpretation = getScoreInterpretation(assessment.type, assessment.score);
@@ -110,13 +181,40 @@ export default function AssessmentDetailsModal({ assessment, onClose }: Assessme
             <CardHeader>
               <CardTitle className="text-lg">Score Interpretation</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <p className="font-medium text-blue-900">{interpretation.level}</p>
                 <p className="text-blue-800 text-sm mt-1">{interpretation.description}</p>
               </div>
+              
+              {/* Meditation & Mindfulness Recommendations */}
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <div className="flex items-center mb-2">
+                  <i className="fas fa-leaf text-green-600 mr-2"></i>
+                  <p className="font-medium text-green-900">Role of Mindfulness/Meditation</p>
+                </div>
+                <p className="text-green-800 text-sm">{interpretation.meditationRole}</p>
+              </div>
+
+              {/* Clinical Notes */}
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <div className="flex items-center mb-2">
+                  <i className="fas fa-info-circle text-amber-600 mr-2"></i>
+                  <p className="font-medium text-amber-900">Clinical Recommendations</p>
+                </div>
+                <div className="text-amber-800 text-sm space-y-1">
+                  {getClinicialRecommendations(assessment.type, assessment.score, interpretation.level)}
+                </div>
+              </div>
             </CardContent>
           </Card>
+
+          {/* Meditation Recommendations */}
+          <MeditationRecommendations 
+            assessmentType={assessment.type}
+            score={assessment.score}
+            severityLevel={interpretation.level}
+          />
 
           {/* Detailed Responses */}
           <Card>

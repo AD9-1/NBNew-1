@@ -94,3 +94,23 @@ Preferred communication style: Simple, everyday language.
 - **Enhanced user schema** to include province/territory field for personalized resource delivery
 - **Fixed stress tracking functionality** with proper TypeScript types and API integration
 - **Improved assessment details display** with comprehensive scoring interpretations and recommendations
+
+### Enhanced Clinical Dashboard with Prescription & Consultation Management
+- **Built comprehensive prescription management system** with medication tracking, dosage, frequency, and status updates
+- **Implemented consultation note manager** for documenting patient sessions with assessment notes, treatment plans, and risk levels
+- **Added database schema for clinical records** including prescriptions and consultation notes with proper relations
+- **Created secure API routes** with clinician/admin role validation for clinical data operations
+- **Enhanced clinical dashboard** with tabbed interface for Overview, Risk Alerts, Prescriptions, and Notes management
+
+### Updated Mental Health Assessment Severity Cut-offs & Meditation Integration
+- **Updated assessment severity thresholds** based on clinical reference standards:
+  - PHQ-9: 0-4 (Minimal), 5-9 (Mild), 10-14 (Moderate), 15-19 (Moderately Severe), 20-27 (Severe)
+  - GAD-7: 0-4 (Minimal), 5-9 (Mild), 10-14 (Moderate), 15-21 (Severe)
+  - PC-PTSD-5: 0-2 (Negative), ≥3 (Positive Screen)
+  - BDI-II: 0-13 (Minimal), 14-19 (Mild), 20-28 (Moderate), 29-63 (Severe)
+- **Implemented meditation role recommendations** for each severity level:
+  - Evidence-based meditation approaches (MBCT, MBSR, trauma-sensitive mindfulness)
+  - Clear guidance on when meditation is standalone vs. adjunct therapy
+  - Safety warnings for severe cases requiring professional treatment
+- **Created comprehensive meditation recommendation system** with personalized practices based on assessment scores
+- **Added clinical recommendations** for each severity level with appropriate treatment pathways
