@@ -43,6 +43,8 @@ export const users = pgTable("users", {
   emergencyContactEmail: varchar("emergency_contact_email"),
   emergencyContactRelationship: varchar("emergency_contact_relationship"),
   emergencyContactConsent: boolean("emergency_contact_consent").default(false),
+  baselinePeriodStart: timestamp("baseline_period_start"), // Start of 3-week baseline collection
+  baselinePeriodCompleted: boolean("baseline_period_completed").default(false), // Has baseline been established
   // Privacy & Compliance Fields
   encryptedData: text("encrypted_data"), // encrypted PII storage
   dataProcessingConsent: boolean("data_processing_consent").default(false),
@@ -98,6 +100,13 @@ export const stressLevels = pgTable("stress_levels", {
   skinTemperature: decimal("skin_temperature", { precision: 4, scale: 2 }), // From advanced wearables
   oxygenSaturation: integer("oxygen_saturation"), // SpO2 percentage
   respiratoryRate: integer("respiratory_rate"), // Breaths per minute
+  galvanicSkinResponse: decimal("galvanic_skin_response", { precision: 6, scale: 4 }), // EDA from smartwatch
+  phoneUsageMinutes: integer("phone_usage_minutes"), // Screen time correlation
+  stressScore: decimal("stress_score", { precision: 5, scale: 2 }), // AI-calculated score (0-100)
+  baselineDeviation: decimal("baseline_deviation", { precision: 5, scale: 2 }), // Deviation from baseline
+  isBaselinePeriod: boolean("is_baseline_period").default(false), // During 3-week cooling period
+  breathingPattern: varchar("breathing_pattern"), // normal, shallow, rapid, irregular
+  movementPatterns: jsonb("movement_patterns"), // Fidgeting, restlessness detection
   recordedAt: timestamp("recorded_at").defaultNow(),
 });
 

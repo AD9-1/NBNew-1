@@ -11,11 +11,9 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-4">
-            <Link href="/">
-              <a className="flex items-center space-x-2 hover:opacity-80 transition-opacity" data-testid="link-neurobridge-home">
-                <i className="fas fa-brain text-primary text-2xl"></i>
-                <span className="text-xl font-bold text-gray-900">NeuroBridge</span>
-              </a>
+            <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity" data-testid="link-neurobridge-home">
+              <i className="fas fa-brain text-primary text-2xl"></i>
+              <span className="text-xl font-bold text-gray-900">NeuroBridge</span>
             </Link>
             <span className="hidden sm:inline-block text-sm text-gray-500 border-l pl-4 ml-4">
               Mental Health Support Platform

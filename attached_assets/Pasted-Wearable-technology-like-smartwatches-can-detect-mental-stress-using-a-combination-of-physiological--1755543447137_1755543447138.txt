@@ -1,0 +1,67 @@
+Wearable technology like smartwatches can detect mental stress using a combination of physiological signals, behavioral patterns, and AI algorithms. Here’s a breakdown of how this works:
+
+1. Physiological Signals
+
+Stress often triggers changes in the body that wearables can measure:
+
+Heart Rate & Heart Rate Variability (HRV)
+
+Stress typically increases heart rate and reduces HRV (variation in time between heartbeats).
+
+Wearables use photoplethysmography (PPG) sensors to track these metrics.
+
+Galvanic Skin Response (GSR) / Electrodermal Activity (EDA)
+
+Stress causes sweat gland activity to increase, changing the skin’s electrical conductance.
+
+Smartwatches or fitness bands can measure this to estimate stress levels.
+
+Respiration Rate & Breathing Patterns
+
+Stress often leads to shallow, rapid, or irregular breathing.
+
+Some wearables track breathing using chest motion sensors or pulse-based estimates.
+
+Sleep Patterns
+
+Stress affects sleep quality and duration.
+
+Wearables monitor sleep stages to infer stress-related disruptions.
+
+Temperature & Blood Pressure Changes
+
+Some advanced wearables measure skin temperature or approximate blood pressure, which can fluctuate with stress.
+
+2. Behavioral and Contextual Signals
+
+Stress isn’t just physiological—it often appears in behavior:
+
+Activity Levels
+
+Lower physical activity or irregular patterns may indicate mental strain.
+
+Movement Patterns / Tremors
+
+Fidgeting or restlessness may be detected via accelerometers.
+
+Phone/Device Usage
+
+Changes in texting, calls, or app usage can signal stress, often tracked through companion apps.
+
+3. Data Analysis Using AI
+
+Wearables collect streams of these physiological and behavioral data.
+
+Machine learning models analyze patterns to detect deviations from the user’s baseline, which can indicate stress.
+
+Some devices provide a stress score or alert, sometimes coupled with guided breathing exercises or mindfulness prompts.
+
+4. Limitations
+
+Accuracy depends on sensor quality, placement, and individual variability.
+
+Stress detection is probabilistic, not diagnostic; wearables indicate likelihood rather than confirming mental disorders.
+
+External factors like caffeine, exercise, or illness can affect readings.
+
+In short, smartwatches detect stress by monitoring body signals and behavioral patterns, then interpreting these with AI algorithms to provide real-time feedback.

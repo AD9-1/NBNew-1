@@ -100,6 +100,29 @@ Preferred communication style: Simple, everyday language.
 - **Removed standalone prescription analysis page** - all prescription functionality now consolidated within the high-security clinical environment
 
 ## Recent Updates (January 18, 2025)
+
+### Enhanced Stress Tracking with 3-Week Cooling Period & Advanced Wearable Integration (January 18, 2025)
+- **Implemented 3-week baseline period for new patients** requiring comprehensive data collection before personalized stress insights are provided
+- **Added baseline period tracking fields** to user schema (baselinePeriodStart, baselinePeriodCompleted) with automated initialization
+- **Enhanced stress levels table** with advanced physiological monitoring capabilities:
+  - Galvanic Skin Response (EDA) for stress detection through sweat gland activity
+  - Respiratory rate and breathing pattern analysis (normal, shallow, rapid, irregular)
+  - Skin temperature monitoring with baseline deviation tracking
+  - Phone usage correlation for behavioral stress indicators
+  - Movement pattern analysis for fidgeting and restlessness detection
+  - AI-calculated stress scores (0-100) with personal baseline comparison
+- **Built comprehensive StressAnalysisService** with multi-factor stress calculation using:
+  - Heart Rate & HRV analysis (55% weight in algorithm)
+  - Galvanic skin response baseline deviation tracking
+  - Sleep quality impact assessment
+  - Activity level correlation analysis
+  - Phone usage behavioral patterns
+  - Advanced movement pattern detection for anxiety indicators
+- **Created enhanced stress tracking UI** with baseline period alerts, progress tracking, and comprehensive insights dashboard
+- **Added stress insights API** providing personalized correlations and recommendations only after baseline completion
+- **Implemented wearable data processing endpoint** for real-time stress analysis from smartwatch physiological signals
+- **Enhanced stress tracking page** with conditional UI showing baseline progress vs. full analytics dashboard with correlations and personalized recommendations
+
 ### Provincial Mental Health Resources Integration
 - **Added comprehensive provincial/territorial resource database** covering all Canadian provinces and territories
 - **Implemented location-based resource filtering** showing crisis lines, health services, and community support

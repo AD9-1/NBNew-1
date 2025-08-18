@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { registerWearableRoutes } from "./routes/wearable";
+import { stressAnalysis } from "./services/stressAnalysis";
 import { 
   requireRole, 
   clinicalRateLimit, 
@@ -438,11 +439,57 @@ You are not alone. Professional help is on the way.`,
       const userId = req.user.claims.sub;
       const days = parseInt(req.query.days as string) || 7;
       
+      // Check if user needs baseline period initialization
+      const isBaseline = await stressAnalysis.isInBaselinePeriod(userId);
+      if (!isBaseline) {
+        const user = await storage.getUser(userId);
+        if (!user?.baselinePeriodStart) {
+          await stressAnalysis.startBaselinePeriod(userId);
+        }
+      }
+      
       const stressLevels = await storage.getStressLevelsByUserId(userId, days);
       res.json(stressLevels);
     } catch (error) {
       console.error("Error fetching stress levels:", error);
       res.status(500).json({ message: "Failed to fetch stress levels" });
+    }
+  });
+
+  // Get stress insights with baseline period status
+  app.get('/api/stress/insights', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const days = parseInt(req.query.days as string) || 7;
+      
+      const insights = await stressAnalysis.getStressInsights(userId, days);
+      res.json(insights);
+    } catch (error) {
+      console.error("Error fetching stress insights:", error);
+      res.status(500).json({ message: "Failed to fetch stress insights" });
+    }
+  });
+
+  // Process wearable data for stress analysis
+  app.post('/api/stress/wearable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const wearableData = req.body;
+
+      // Validate required wearable data
+      if (!wearableData.source) {
+        return res.status(400).json({ message: "Wearable data source is required" });
+      }
+
+      await stressAnalysis.processWearableDataForStress(userId, wearableData);
+      
+      res.json({ 
+        message: "Wearable data processed successfully",
+        stressAnalyzed: true 
+      });
+    } catch (error) {
+      console.error("Error processing wearable data:", error);
+      res.status(500).json({ message: "Failed to process wearable data" });
     }
   });
 
