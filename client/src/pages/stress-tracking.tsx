@@ -17,8 +17,18 @@ export default function StressTracking() {
   const [note, setNote] = useState("");
   const [timeFilter, setTimeFilter] = useState("7d");
 
-  const { data: stressLevels = [], isLoading } = useQuery({
-    queryKey: ['/api/stress', { days: timeFilter === "7d" ? 7 : timeFilter === "30d" ? 30 : 90 }],
+  const { data: stressLevels = [], isLoading } = useQuery<StressLevel[]>({
+    queryKey: ['/api/stress', timeFilter],
+    queryFn: async () => {
+      const days = timeFilter === "7d" ? 7 : timeFilter === "30d" ? 30 : 90;
+      const response = await fetch(`/api/stress?days=${days}`, {
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    },
     retry: false,
   });
 
@@ -34,6 +44,7 @@ export default function StressTracking() {
       setNote("");
       setCurrentStressLevel([5]);
       queryClient.invalidateQueries({ queryKey: ['/api/stress'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stress', timeFilter] });
       toast({
         title: "Stress Level Recorded",
         description: "Your stress level has been saved successfully.",
@@ -60,9 +71,9 @@ export default function StressTracking() {
   });
 
   const getStressLevelColor = (level: number) => {
-    if (level <= 3) return "text-success";
-    if (level <= 6) return "text-warning";
-    return "text-error";
+    if (level <= 3) return "text-green-600";
+    if (level <= 6) return "text-yellow-600";
+    return "text-red-600";
   };
 
   const getStressLevelLabel = (level: number) => {
@@ -72,7 +83,7 @@ export default function StressTracking() {
   };
 
   const getInsights = () => {
-    if (stressLevels.length < 2) return [];
+    if (!stressLevels || stressLevels.length < 2) return [];
     
     const recent = stressLevels.slice(0, 7);
     const average = recent.reduce((sum: number, level: StressLevel) => sum + level.level, 0) / recent.length;
@@ -82,13 +93,13 @@ export default function StressTracking() {
     const insights = [];
     if (trend < -0.5) {
       insights.push({
-        icon: "fas fa-chart-line text-success",
+        icon: "fas fa-chart-line text-green-600",
         text: "Stress levels are improving",
         subtext: "Great progress this week!"
       });
     } else if (trend > 0.5) {
       insights.push({
-        icon: "fas fa-exclamation-triangle text-warning",
+        icon: "fas fa-exclamation-triangle text-yellow-600",
         text: "Stress levels are increasing",
         subtext: "Consider stress management techniques"
       });
@@ -96,7 +107,7 @@ export default function StressTracking() {
 
     if (average > 7) {
       insights.push({
-        icon: "fas fa-heart text-primary",
+        icon: "fas fa-heart text-blue-600",
         text: "Consider professional support",
         subtext: "High stress levels detected"
       });
@@ -121,7 +132,7 @@ export default function StressTracking() {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6 min-h-full pb-20 md:pb-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Stress Level Tracking</h1>
         <p className="text-gray-600">Monitor your stress patterns and identify trends over time</p>
@@ -244,7 +255,7 @@ export default function StressTracking() {
               <div className="space-y-4">
                 {getInsights().map((insight, index) => (
                   <div key={index} className="flex items-start space-x-3">
-                    <i className={`${insight.icon} mt-1`}></i>
+                    <i className={`${insight.icon} mt-1 text-base`}></i>
                     <div>
                       <p className="text-sm font-medium text-gray-900">{insight.text}</p>
                       <p className="text-xs text-gray-600">{insight.subtext}</p>
@@ -290,6 +301,21 @@ export default function StressTracking() {
                   data-testid="button-take-assessment"
                 >
                   <a href="/assessments">Take Assessment</a>
+                </Button>
+              </div>
+              <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
+                <div className="flex items-center space-x-2 mb-2">
+                  <i className="fas fa-comments text-purple-600"></i>
+                  <span className="text-sm font-medium text-purple-900">AI Support Chat</span>
+                </div>
+                <p className="text-xs text-purple-700 mb-2">Get personalized support and coping strategies</p>
+                <Button
+                  size="sm"
+                  className="text-xs bg-purple-600 hover:bg-purple-700 text-white"
+                  asChild
+                  data-testid="button-start-chat"
+                >
+                  <a href="/chat">Start Chat</a>
                 </Button>
               </div>
             </div>
