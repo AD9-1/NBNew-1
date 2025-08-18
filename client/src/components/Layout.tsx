@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import Navigation from "./Navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useAuth } from "@/hooks/useAuth";
 
 interface LayoutProps {
   children: ReactNode;
@@ -8,6 +9,15 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
   const isMobile = useIsMobile();
+  const { user } = useAuth();
+  
+  // Check if user has clinical privileges (doctor, practitioner, clinician, admin)
+  const hasClinicianAccess = user && (
+    user.role === 'clinician' || 
+    user.role === 'doctor' || 
+    user.role === 'practitioner' || 
+    user.role === 'admin'
+  );
 
   return (
     <div className="h-full bg-gray-50">
@@ -37,14 +47,17 @@ export default function Layout({ children }: LayoutProps) {
                 </SidebarLink>
               </div>
               
-              <div className="space-y-1 pt-4 border-t border-gray-200">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                  Clinical Tools
-                </h3>
-                <SidebarLink href="/clinical-dashboard" icon="fas fa-shield-alt">
-                  Clinical Dashboard
-                </SidebarLink>
-              </div>
+              {/* Clinical Tools - Only for Clinicians */}
+              {hasClinicianAccess && (
+                <div className="space-y-1 pt-4 border-t border-gray-200">
+                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
+                    Clinical Tools
+                  </h3>
+                  <SidebarLink href="/clinical-dashboard" icon="fas fa-shield-alt">
+                    Clinical Dashboard
+                  </SidebarLink>
+                </div>
+              )}
 
               <div className="space-y-1 pt-4 border-t border-gray-200">
                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
@@ -72,7 +85,9 @@ export default function Layout({ children }: LayoutProps) {
             <MobileNavLink href="/stress-tracking" icon="fas fa-chart-line" label="Track" />
             <MobileNavLink href="/wearable-devices" icon="fas fa-watch" label="Devices" />
             <MobileNavLink href="/meditation" icon="fas fa-leaf" label="Meditate" />
-            <MobileNavLink href="/clinical-dashboard" icon="fas fa-shield-alt" label="Clinical" />
+            {hasClinicianAccess && (
+              <MobileNavLink href="/clinical-dashboard" icon="fas fa-shield-alt" label="Clinical" />
+            )}
           </nav>
         </div>
       )}

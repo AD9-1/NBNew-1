@@ -30,6 +30,14 @@ function Router() {
     !user.emergencyContactConsent
   );
 
+  // Check if user has clinical privileges (doctor, practitioner, clinician, admin)
+  const hasClinicianAccess = user && (
+    user.role === 'clinician' || 
+    user.role === 'doctor' || 
+    user.role === 'practitioner' || 
+    user.role === 'admin'
+  );
+
   return (
     <Switch>
       {isLoading || !isAuthenticated ? (
@@ -44,11 +52,17 @@ function Router() {
           <Route path="/assessments" component={Assessments} />
           <Route path="/stress-tracking" component={StressTracking} />
           <Route path="/meditation" component={Meditation} />
-          <Route path="/clinician-dashboard" component={ClinicianDashboard} />
-          <Route path="/clinical-dashboard" component={ClinicalDashboard} />
           <Route path="/crisis-resources" component={CrisisResources} />
           <Route path="/wearable-devices" component={WearableDevices} />
           <Route path="/download" component={DownloadPage} />
+          
+          {/* Clinical Dashboard Routes - Only for Clinicians/Doctors/Practitioners */}
+          {hasClinicianAccess && (
+            <>
+              <Route path="/clinician-dashboard" component={ClinicianDashboard} />
+              <Route path="/clinical-dashboard" component={ClinicalDashboard} />
+            </>
+          )}
         </Layout>
       )}
       <Route component={NotFound} />

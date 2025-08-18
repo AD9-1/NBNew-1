@@ -2,6 +2,30 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+
+// Middleware to check if user has clinical privileges
+const isClinicianAuthenticated = async (req: any, res: any, next: any) => {
+  // First check if user is authenticated
+  await new Promise((resolve, reject) => {
+    isAuthenticated(req, res, (error) => {
+      if (error) reject(error);
+      else resolve(undefined);
+    });
+  });
+
+  // Then check if user has clinical role
+  const userId = req.user?.claims?.sub;
+  if (!userId) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const user = await storage.getUser(userId);
+  if (!user || !['clinician', 'doctor', 'practitioner', 'admin'].includes(user.role || '')) {
+    return res.status(403).json({ message: "Access denied. Clinical privileges required." });
+  }
+
+  next();
+};
 import { registerWearableRoutes } from "./routes/wearable";
 import { stressAnalysis } from "./services/stressAnalysis";
 import { 
@@ -624,12 +648,8 @@ You are not alone. Professional help is on the way.`,
     });
 
   // Prescription routes
-  app.post('/api/clinician/prescriptions', isAuthenticated, async (req: any, res) => {
+  app.post('/api/clinician/prescriptions', isClinicianAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
-      if (user?.role !== 'clinician' && user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const prescriptionData = {
         ...req.body,
@@ -644,12 +664,8 @@ You are not alone. Professional help is on the way.`,
     }
   });
 
-  app.get('/api/clinician/prescriptions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/clinician/prescriptions', isClinicianAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
-      if (user?.role !== 'clinician' && user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const prescriptions = await storage.getPrescriptionsByClinicianId(req.user.claims.sub);
       res.json(prescriptions);
@@ -659,12 +675,8 @@ You are not alone. Professional help is on the way.`,
     }
   });
 
-  app.put('/api/clinician/prescriptions/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/clinician/prescriptions/:id', isClinicianAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
-      if (user?.role !== 'clinician' && user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const { id } = req.params;
       const updates = req.body;
@@ -678,12 +690,8 @@ You are not alone. Professional help is on the way.`,
   });
 
   // Consultation note routes
-  app.post('/api/clinician/consultation-notes', isAuthenticated, async (req: any, res) => {
+  app.post('/api/clinician/consultation-notes', isClinicianAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
-      if (user?.role !== 'clinician' && user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const noteData = {
         ...req.body,
@@ -698,12 +706,8 @@ You are not alone. Professional help is on the way.`,
     }
   });
 
-  app.get('/api/clinician/consultation-notes', isAuthenticated, async (req: any, res) => {
+  app.get('/api/clinician/consultation-notes', isClinicianAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
-      if (user?.role !== 'clinician' && user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const consultationNotes = await storage.getConsultationNotesByClinicianId(req.user.claims.sub);
       res.json(consultationNotes);
@@ -713,12 +717,8 @@ You are not alone. Professional help is on the way.`,
     }
   });
 
-  app.put('/api/clinician/consultation-notes/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/clinician/consultation-notes/:id', isClinicianAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
-      if (user?.role !== 'clinician' && user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
-      }
 
       const { id } = req.params;
       const updates = req.body;
