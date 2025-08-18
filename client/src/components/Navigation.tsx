@@ -62,20 +62,29 @@ export default function Navigation() {
             <div className="flex items-center space-x-3">
               <div className="hidden sm:block text-right">
                 <p className="text-sm font-medium text-gray-900" data-testid="text-user-name">
-                  {user?.firstName || 'User'} {user?.lastName || ''}
+                  {(user as any)?.firstName || 'User'} {(user as any)?.lastName || ''}
                 </p>
                 <p className="text-xs text-gray-500" data-testid="text-user-role">
-                  {user?.role === 'clinician' ? 'Clinician' : 
-                   user?.role === 'doctor' ? 'Doctor' : 
-                   user?.role === 'practitioner' ? 'Practitioner' : 
-                   user?.role === 'admin' ? 'Administrator' : 'Patient'}
+                  {(user as any)?.role === 'clinician' ? 'Clinician' : 
+                   (user as any)?.role === 'doctor' ? 'Doctor' : 
+                   (user as any)?.role === 'practitioner' ? 'Practitioner' : 
+                   (user as any)?.role === 'admin' ? 'Administrator' : 'Patient'}
                 </p>
               </div>
               <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center">
                 <span className="text-sm font-medium" data-testid="text-user-initials">
-                  {user?.firstName?.charAt(0) || 'U'}{user?.lastName?.charAt(0) || ''}
+                  {(user as any)?.firstName?.charAt(0) || 'U'}{(user as any)?.lastName?.charAt(0) || ''}
                 </span>
               </div>
+              
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => window.location.href = '/api/logout'}
+                data-testid="button-logout"
+              >
+                Sign Out
+              </Button>
               <Button 
                 variant="ghost" 
                 size="sm"

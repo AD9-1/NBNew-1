@@ -25,23 +25,30 @@ function Router() {
 
   // Check if user needs to complete emergency contact setup
   const needsEmergencyContactSetup = isAuthenticated && user && (
-    !user.emergencyContact || 
-    !user.emergencyContactEmail || 
-    !user.emergencyContactPhone || 
-    !user.emergencyContactConsent
+    !(user as any).emergencyContact || 
+    !(user as any).emergencyContactEmail || 
+    !(user as any).emergencyContactPhone || 
+    !(user as any).emergencyContactConsent
   );
 
   // Check if user has clinical privileges (doctor, practitioner, clinician, admin)
   const hasClinicianAccess = user && (
-    user.role === 'clinician' || 
-    user.role === 'doctor' || 
-    user.role === 'practitioner' || 
-    user.role === 'admin'
+    (user as any).role === 'clinician' || 
+    (user as any).role === 'doctor' || 
+    (user as any).role === 'practitioner' || 
+    (user as any).role === 'admin'
   );
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
+      {isLoading ? (
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+            <p className="mt-4 text-gray-600">Loading...</p>
+          </div>
+        </div>
+      ) : !isAuthenticated ? (
         <>
           <Route path="/" component={Landing} />
           <Route path="/signup" component={Signup} />
