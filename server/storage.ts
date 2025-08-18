@@ -6,6 +6,8 @@ import {
   meditationSessions,
   wearableData,
   riskAssessments,
+  prescriptions,
+  consultationNotes,
   type User,
   type UpsertUser,
   type Assessment,
@@ -20,6 +22,10 @@ import {
   type InsertWearableData,
   type RiskAssessment,
   type InsertRiskAssessment,
+  type Prescription,
+  type InsertPrescription,
+  type ConsultationNote,
+  type InsertConsultationNote,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, sql } from "drizzle-orm";
@@ -55,6 +61,18 @@ export interface IStorage {
   createRiskAssessment(riskAssessment: InsertRiskAssessment): Promise<RiskAssessment>;
   getRiskAssessmentsByUserId(userId: string): Promise<RiskAssessment[]>;
   getHighRiskAssessments(): Promise<(RiskAssessment & { user: User })[]>;
+
+  // Prescription operations
+  createPrescription(prescription: InsertPrescription): Promise<Prescription>;
+  getPrescriptionsByUserId(userId: string): Promise<Prescription[]>;
+  getPrescriptionsByClinicianId(clinicianId: string): Promise<(Prescription & { user: User })[]>;
+  updatePrescription(id: number, updates: Partial<Prescription>): Promise<Prescription>;
+
+  // Consultation note operations
+  createConsultationNote(note: InsertConsultationNote): Promise<ConsultationNote>;
+  getConsultationNotesByUserId(userId: string): Promise<ConsultationNote[]>;
+  getConsultationNotesByClinicianId(clinicianId: string): Promise<(ConsultationNote & { user: User })[]>;
+  updateConsultationNote(id: number, updates: Partial<ConsultationNote>): Promise<ConsultationNote>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -237,6 +255,105 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(users, eq(riskAssessments.userId, users.id))
       .where(sql`${riskAssessments.riskLevel} IN ('moderate', 'high')`)
       .orderBy(desc(riskAssessments.createdAt));
+  }
+
+  // Prescription operations
+  async createPrescription(prescription: InsertPrescription): Promise<Prescription> {
+    const [newPrescription] = await db
+      .insert(prescriptions)
+      .values(prescription)
+      .returning();
+    return newPrescription;
+  }
+
+  async getPrescriptionsByUserId(userId: string): Promise<Prescription[]> {
+    return await db
+      .select()
+      .from(prescriptions)
+      .where(eq(prescriptions.userId, userId))
+      .orderBy(desc(prescriptions.createdAt));
+  }
+
+  async getPrescriptionsByClinicianId(clinicianId: string): Promise<(Prescription & { user: User })[]> {
+    return await db
+      .select({
+        id: prescriptions.id,
+        userId: prescriptions.userId,
+        clinicianId: prescriptions.clinicianId,
+        medicationName: prescriptions.medicationName,
+        dosage: prescriptions.dosage,
+        frequency: prescriptions.frequency,
+        instructions: prescriptions.instructions,
+        startDate: prescriptions.startDate,
+        endDate: prescriptions.endDate,
+        status: prescriptions.status,
+        createdAt: prescriptions.createdAt,
+        updatedAt: prescriptions.updatedAt,
+        user: users,
+      })
+      .from(prescriptions)
+      .innerJoin(users, eq(prescriptions.userId, users.id))
+      .where(eq(prescriptions.clinicianId, clinicianId))
+      .orderBy(desc(prescriptions.createdAt));
+  }
+
+  async updatePrescription(id: number, updates: Partial<Prescription>): Promise<Prescription> {
+    const [updatedPrescription] = await db
+      .update(prescriptions)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(prescriptions.id, id))
+      .returning();
+    return updatedPrescription;
+  }
+
+  // Consultation note operations
+  async createConsultationNote(note: InsertConsultationNote): Promise<ConsultationNote> {
+    const [newNote] = await db
+      .insert(consultationNotes)
+      .values(note)
+      .returning();
+    return newNote;
+  }
+
+  async getConsultationNotesByUserId(userId: string): Promise<ConsultationNote[]> {
+    return await db
+      .select()
+      .from(consultationNotes)
+      .where(eq(consultationNotes.userId, userId))
+      .orderBy(desc(consultationNotes.sessionDate));
+  }
+
+  async getConsultationNotesByClinicianId(clinicianId: string): Promise<(ConsultationNote & { user: User })[]> {
+    return await db
+      .select({
+        id: consultationNotes.id,
+        userId: consultationNotes.userId,
+        clinicianId: consultationNotes.clinicianId,
+        sessionType: consultationNotes.sessionType,
+        chiefComplaint: consultationNotes.chiefComplaint,
+        assessmentNotes: consultationNotes.assessmentNotes,
+        treatmentPlan: consultationNotes.treatmentPlan,
+        nextSteps: consultationNotes.nextSteps,
+        riskLevel: consultationNotes.riskLevel,
+        followUpDate: consultationNotes.followUpDate,
+        sessionDate: consultationNotes.sessionDate,
+        createdAt: consultationNotes.createdAt,
+        updatedAt: consultationNotes.updatedAt,
+        user: users,
+      })
+      .from(consultationNotes)
+      .innerJoin(users, eq(consultationNotes.userId, users.id))
+      .where(eq(consultationNotes.clinicianId, clinicianId))
+      .orderBy(desc(consultationNotes.sessionDate));
+  }
+
+  async updateConsultationNote(id: number, updates: Partial<ConsultationNote>): Promise<ConsultationNote> {
+    const [updatedNote] = await db
+      .update(consultationNotes)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(consultationNotes.id, id))
+      .returning();
+    return updatedNote;
   }
 }
 

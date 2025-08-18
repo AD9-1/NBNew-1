@@ -107,6 +107,39 @@ export const riskAssessments = pgTable("risk_assessments", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Clinical prescriptions
+export const prescriptions = pgTable("prescriptions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  clinicianId: varchar("clinician_id").references(() => users.id).notNull(),
+  medicationName: varchar("medication_name").notNull(),
+  dosage: varchar("dosage").notNull(),
+  frequency: varchar("frequency").notNull(),
+  instructions: text("instructions"),
+  startDate: timestamp("start_date").defaultNow(),
+  endDate: timestamp("end_date"),
+  status: varchar("status").default("active"), // active, discontinued, completed
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Clinical consultation notes
+export const consultationNotes = pgTable("consultation_notes", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  clinicianId: varchar("clinician_id").references(() => users.id).notNull(),
+  sessionType: varchar("session_type").notNull(), // initial, follow_up, crisis, assessment_review
+  chiefComplaint: text("chief_complaint"),
+  assessmentNotes: text("assessment_notes"),
+  treatmentPlan: text("treatment_plan"),
+  nextSteps: text("next_steps"),
+  riskLevel: varchar("risk_level"), // none, low, moderate, high, critical
+  followUpDate: timestamp("follow_up_date"),
+  sessionDate: timestamp("session_date").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   assessments: many(assessments),
@@ -115,6 +148,10 @@ export const usersRelations = relations(users, ({ many }) => ({
   meditationSessions: many(meditationSessions),
   wearableData: many(wearableData),
   riskAssessments: many(riskAssessments),
+  prescriptions: many(prescriptions, { relationName: "PatientPrescriptions" }),
+  prescriptionsAsClinician: many(prescriptions, { relationName: "ClinicianPrescriptions" }),
+  consultationNotes: many(consultationNotes, { relationName: "PatientConsultations" }),
+  consultationNotesAsClinician: many(consultationNotes, { relationName: "ClinicianConsultations" }),
 }));
 
 export const assessmentsRelations = relations(assessments, ({ one, many }) => ({
@@ -143,6 +180,16 @@ export const riskAssessmentsRelations = relations(riskAssessments, ({ one }) => 
   user: one(users, { fields: [riskAssessments.userId], references: [users.id] }),
   assessment: one(assessments, { fields: [riskAssessments.assessmentId], references: [assessments.id] }),
   chatMessage: one(chatMessages, { fields: [riskAssessments.chatMessageId], references: [chatMessages.id] }),
+}));
+
+export const prescriptionsRelations = relations(prescriptions, ({ one }) => ({
+  user: one(users, { fields: [prescriptions.userId], references: [users.id], relationName: "PatientPrescriptions" }),
+  clinician: one(users, { fields: [prescriptions.clinicianId], references: [users.id], relationName: "ClinicianPrescriptions" }),
+}));
+
+export const consultationNotesRelations = relations(consultationNotes, ({ one }) => ({
+  user: one(users, { fields: [consultationNotes.userId], references: [users.id], relationName: "PatientConsultations" }),
+  clinician: one(users, { fields: [consultationNotes.clinicianId], references: [users.id], relationName: "ClinicianConsultations" }),
 }));
 
 // Insert schemas
@@ -186,6 +233,18 @@ export const insertRiskAssessmentSchema = createInsertSchema(riskAssessments).om
   createdAt: true,
 });
 
+export const insertPrescriptionSchema = createInsertSchema(prescriptions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertConsultationNoteSchema = createInsertSchema(consultationNotes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -201,3 +260,7 @@ export type WearableData = typeof wearableData.$inferSelect;
 export type InsertWearableData = z.infer<typeof insertWearableDataSchema>;
 export type RiskAssessment = typeof riskAssessments.$inferSelect;
 export type InsertRiskAssessment = z.infer<typeof insertRiskAssessmentSchema>;
+export type Prescription = typeof prescriptions.$inferSelect;
+export type InsertPrescription = z.infer<typeof insertPrescriptionSchema>;
+export type ConsultationNote = typeof consultationNotes.$inferSelect;
+export type InsertConsultationNote = z.infer<typeof insertConsultationNoteSchema>;

@@ -403,6 +403,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Prescription routes
+  app.post('/api/clinician/prescriptions', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const prescriptionData = {
+        ...req.body,
+        clinicianId: req.user.claims.sub,
+      };
+
+      const prescription = await storage.createPrescription(prescriptionData);
+      res.json(prescription);
+    } catch (error) {
+      console.error("Error creating prescription:", error);
+      res.status(500).json({ message: "Failed to create prescription" });
+    }
+  });
+
+  app.get('/api/clinician/prescriptions', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const prescriptions = await storage.getPrescriptionsByClinicianId(req.user.claims.sub);
+      res.json(prescriptions);
+    } catch (error) {
+      console.error("Error fetching prescriptions:", error);
+      res.status(500).json({ message: "Failed to fetch prescriptions" });
+    }
+  });
+
+  app.put('/api/clinician/prescriptions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const prescription = await storage.updatePrescription(parseInt(id), updates);
+      res.json(prescription);
+    } catch (error) {
+      console.error("Error updating prescription:", error);
+      res.status(500).json({ message: "Failed to update prescription" });
+    }
+  });
+
+  // Consultation note routes
+  app.post('/api/clinician/consultation-notes', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const noteData = {
+        ...req.body,
+        clinicianId: req.user.claims.sub,
+      };
+
+      const consultationNote = await storage.createConsultationNote(noteData);
+      res.json(consultationNote);
+    } catch (error) {
+      console.error("Error creating consultation note:", error);
+      res.status(500).json({ message: "Failed to create consultation note" });
+    }
+  });
+
+  app.get('/api/clinician/consultation-notes', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const consultationNotes = await storage.getConsultationNotesByClinicianId(req.user.claims.sub);
+      res.json(consultationNotes);
+    } catch (error) {
+      console.error("Error fetching consultation notes:", error);
+      res.status(500).json({ message: "Failed to fetch consultation notes" });
+    }
+  });
+
+  app.put('/api/clinician/consultation-notes/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const consultationNote = await storage.updateConsultationNote(parseInt(id), updates);
+      res.json(consultationNote);
+    } catch (error) {
+      console.error("Error updating consultation note:", error);
+      res.status(500).json({ message: "Failed to update consultation note" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
