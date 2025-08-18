@@ -1,0 +1,439 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+
+const patientSignupSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Valid email is required"),
+  role: z.literal("user"),
+  province: z.string().min(2, "Province is required"),
+  language: z.string().default("en"),
+  emergencyContact: z.string().min(1, "Emergency contact name is required"),
+  emergencyContactPhone: z.string().min(10, "Emergency contact phone is required"),
+  emergencyContactEmail: z.string().email("Valid emergency contact email is required"),
+  emergencyContactRelationship: z.string().min(1, "Relationship is required"),
+  emergencyContactConsent: z.boolean().refine(val => val === true, "Emergency contact consent is required"),
+  dataProcessingConsent: z.boolean().refine(val => val === true, "Data processing consent is required"),
+  gdprConsent: z.boolean().refine(val => val === true, "GDPR consent is required"),
+  quebecLaw25Consent: z.boolean().refine(val => val === true, "Quebec Law 25 consent is required"),
+});
+
+const clinicianSignupSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Valid email is required"),
+  role: z.enum(["clinician", "doctor", "practitioner", "admin"]),
+  licenseNumber: z.string().min(1, "License number is required for healthcare professionals"),
+  province: z.string().min(2, "Province is required"),
+  language: z.string().default("en"),
+  dataProcessingConsent: z.boolean().refine(val => val === true, "Data processing consent is required"),
+  gdprConsent: z.boolean().refine(val => val === true, "GDPR consent is required"),
+  quebecLaw25Consent: z.boolean().refine(val => val === true, "Quebec Law 25 consent is required"),
+});
+
+type PatientSignupData = z.infer<typeof patientSignupSchema>;
+type ClinicianSignupData = z.infer<typeof clinicianSignupSchema>;
+
+const provinces = [
+  { value: "AB", label: "Alberta" },
+  { value: "BC", label: "British Columbia" },
+  { value: "MB", label: "Manitoba" },
+  { value: "NB", label: "New Brunswick" },
+  { value: "NL", label: "Newfoundland and Labrador" },
+  { value: "NS", label: "Nova Scotia" },
+  { value: "ON", label: "Ontario" },
+  { value: "PE", label: "Prince Edward Island" },
+  { value: "QC", label: "Quebec" },
+  { value: "SK", label: "Saskatchewan" },
+  { value: "NT", label: "Northwest Territories" },
+  { value: "NU", label: "Nunavut" },
+  { value: "YT", label: "Yukon" },
+];
+
+const relationships = [
+  "Spouse/Partner",
+  "Parent",
+  "Child",
+  "Sibling",
+  "Friend",
+  "Other Family Member",
+  "Guardian",
+  "Other"
+];
+
+export default function Signup() {
+  const [userType, setUserType] = useState<"patient" | "clinician">("patient");
+  const { toast } = useToast();
+
+  const isPatient = userType === "patient";
+  const schema = isPatient ? patientSignupSchema : clinicianSignupSchema;
+
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      role: isPatient ? "user" : "clinician",
+      licenseNumber: "",
+      province: "",
+      language: "en",
+      emergencyContact: "",
+      emergencyContactPhone: "",
+      emergencyContactEmail: "",
+      emergencyContactRelationship: "",
+      emergencyContactConsent: false,
+      dataProcessingConsent: false,
+      gdprConsent: false,
+      quebecLaw25Consent: false,
+    }
+  });
+
+  const signupMutation = useMutation({
+    mutationFn: async (data: PatientSignupData | ClinicianSignupData) => {
+      return await apiRequest("/api/auth/signup", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Account Created",
+        description: "Your account has been created successfully. Please sign in to continue.",
+      });
+      // Redirect to login
+      window.location.href = "/api/login";
+    },
+    onError: (error) => {
+      toast({
+        title: "Signup Failed",
+        description: error.message || "Failed to create account. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: any) => {
+    signupMutation.mutate(data);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+      <div className="w-full max-w-2xl">
+        <Card>
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-bold text-gray-900">
+              Join NeuroBridge
+            </CardTitle>
+            <CardDescription>
+              Create your account to access mental health support and resources
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* User Type Selection */}
+            <div className="space-y-4">
+              <Label className="text-base font-semibold">I am a:</Label>
+              <div className="grid grid-cols-2 gap-4">
+                <Card 
+                  className={`cursor-pointer transition-all ${userType === "patient" ? "ring-2 ring-blue-500 bg-blue-50" : "hover:bg-gray-50"}`}
+                  onClick={() => setUserType("patient")}
+                  data-testid="card-user-type-patient"
+                >
+                  <CardContent className="p-4 text-center">
+                    <div className="text-lg font-semibold">Patient</div>
+                    <div className="text-sm text-gray-600">Seeking mental health support</div>
+                  </CardContent>
+                </Card>
+                <Card 
+                  className={`cursor-pointer transition-all ${userType === "clinician" ? "ring-2 ring-blue-500 bg-blue-50" : "hover:bg-gray-50"}`}
+                  onClick={() => setUserType("clinician")}
+                  data-testid="card-user-type-clinician"
+                >
+                  <CardContent className="p-4 text-center">
+                    <div className="text-lg font-semibold">Healthcare Professional</div>
+                    <div className="text-sm text-gray-600">Doctor, Practitioner, or Admin</div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              {/* Basic Information */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="firstName">First Name *</Label>
+                  <Input
+                    id="firstName"
+                    data-testid="input-first-name"
+                    {...form.register("firstName")}
+                    className={form.formState.errors.firstName ? "border-red-500" : ""}
+                  />
+                  {form.formState.errors.firstName && (
+                    <p className="text-sm text-red-500">{form.formState.errors.firstName.message}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Input
+                    id="lastName"
+                    data-testid="input-last-name"
+                    {...form.register("lastName")}
+                    className={form.formState.errors.lastName ? "border-red-500" : ""}
+                  />
+                  {form.formState.errors.lastName && (
+                    <p className="text-sm text-red-500">{form.formState.errors.lastName.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address *</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  data-testid="input-email"
+                  {...form.register("email")}
+                  className={form.formState.errors.email ? "border-red-500" : ""}
+                />
+                {form.formState.errors.email && (
+                  <p className="text-sm text-red-500">{form.formState.errors.email.message}</p>
+                )}
+              </div>
+
+              {/* Professional Information for Clinicians */}
+              {!isPatient && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="role">Professional Role *</Label>
+                    <Select onValueChange={(value) => form.setValue("role", value as any)} defaultValue="clinician">
+                      <SelectTrigger data-testid="select-role">
+                        <SelectValue placeholder="Select your role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="doctor">Doctor</SelectItem>
+                        <SelectItem value="practitioner">Practitioner</SelectItem>
+                        <SelectItem value="clinician">Clinician</SelectItem>
+                        <SelectItem value="admin">Administrator</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="licenseNumber">License Number *</Label>
+                    <Input
+                      id="licenseNumber"
+                      data-testid="input-license-number"
+                      {...form.register("licenseNumber")}
+                      placeholder="Enter your professional license number"
+                      className={form.formState.errors.licenseNumber ? "border-red-500" : ""}
+                    />
+                    {form.formState.errors.licenseNumber && (
+                      <p className="text-sm text-red-500">{form.formState.errors.licenseNumber.message}</p>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {/* Location and Language */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="province">Province/Territory *</Label>
+                  <Select onValueChange={(value) => form.setValue("province", value)}>
+                    <SelectTrigger data-testid="select-province">
+                      <SelectValue placeholder="Select province" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {provinces.map((province) => (
+                        <SelectItem key={province.value} value={province.value}>
+                          {province.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {form.formState.errors.province && (
+                    <p className="text-sm text-red-500">{form.formState.errors.province.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="language">Preferred Language</Label>
+                  <Select onValueChange={(value) => form.setValue("language", value)} defaultValue="en">
+                    <SelectTrigger data-testid="select-language">
+                      <SelectValue placeholder="Select language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="en">English</SelectItem>
+                      <SelectItem value="fr">Français</SelectItem>
+                      <SelectItem value="iu">ᐃᓄᒃᑎᑐᑦ (Inuktitut)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Emergency Contact Information (Patients Only) */}
+              {isPatient && (
+                <div className="space-y-4 p-4 bg-yellow-50 rounded-lg border">
+                  <h3 className="font-semibold text-gray-900">Emergency Contact Information *</h3>
+                  <p className="text-sm text-gray-600">
+                    This information is required for crisis intervention and emergency notifications.
+                  </p>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="emergencyContact">Emergency Contact Name *</Label>
+                    <Input
+                      id="emergencyContact"
+                      data-testid="input-emergency-contact"
+                      {...form.register("emergencyContact")}
+                      className={form.formState.errors.emergencyContact ? "border-red-500" : ""}
+                    />
+                    {form.formState.errors.emergencyContact && (
+                      <p className="text-sm text-red-500">{form.formState.errors.emergencyContact.message}</p>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="emergencyContactPhone">Phone Number *</Label>
+                      <Input
+                        id="emergencyContactPhone"
+                        data-testid="input-emergency-phone"
+                        {...form.register("emergencyContactPhone")}
+                        placeholder="(555) 123-4567"
+                        className={form.formState.errors.emergencyContactPhone ? "border-red-500" : ""}
+                      />
+                      {form.formState.errors.emergencyContactPhone && (
+                        <p className="text-sm text-red-500">{form.formState.errors.emergencyContactPhone.message}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="emergencyContactEmail">Email Address *</Label>
+                      <Input
+                        id="emergencyContactEmail"
+                        type="email"
+                        data-testid="input-emergency-email"
+                        {...form.register("emergencyContactEmail")}
+                        className={form.formState.errors.emergencyContactEmail ? "border-red-500" : ""}
+                      />
+                      {form.formState.errors.emergencyContactEmail && (
+                        <p className="text-sm text-red-500">{form.formState.errors.emergencyContactEmail.message}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="emergencyContactRelationship">Relationship *</Label>
+                    <Select onValueChange={(value) => form.setValue("emergencyContactRelationship", value)}>
+                      <SelectTrigger data-testid="select-emergency-relationship">
+                        <SelectValue placeholder="Select relationship" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {relationships.map((relationship) => (
+                          <SelectItem key={relationship} value={relationship}>
+                            {relationship}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {form.formState.errors.emergencyContactRelationship && (
+                      <p className="text-sm text-red-500">{form.formState.errors.emergencyContactRelationship.message}</p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="emergencyContactConsent"
+                      data-testid="checkbox-emergency-consent"
+                      checked={form.watch("emergencyContactConsent")}
+                      onCheckedChange={(checked) => form.setValue("emergencyContactConsent", !!checked)}
+                    />
+                    <Label htmlFor="emergencyContactConsent" className="text-sm">
+                      I authorize NeuroBridge to contact my emergency contact in case of crisis or emergency situations *
+                    </Label>
+                  </div>
+                  {form.formState.errors.emergencyContactConsent && (
+                    <p className="text-sm text-red-500">{form.formState.errors.emergencyContactConsent.message}</p>
+                  )}
+                </div>
+              )}
+
+              {/* Privacy Consents */}
+              <div className="space-y-4 p-4 bg-blue-50 rounded-lg border">
+                <h3 className="font-semibold text-gray-900">Privacy and Data Consent *</h3>
+                
+                <div className="space-y-3">
+                  <div className="flex items-start space-x-2">
+                    <Checkbox
+                      id="dataProcessingConsent"
+                      data-testid="checkbox-data-processing"
+                      checked={form.watch("dataProcessingConsent")}
+                      onCheckedChange={(checked) => form.setValue("dataProcessingConsent", !!checked)}
+                    />
+                    <Label htmlFor="dataProcessingConsent" className="text-sm">
+                      I consent to the processing of my personal data for mental health support services
+                    </Label>
+                  </div>
+
+                  <div className="flex items-start space-x-2">
+                    <Checkbox
+                      id="gdprConsent"
+                      data-testid="checkbox-gdpr"
+                      checked={form.watch("gdprConsent")}
+                      onCheckedChange={(checked) => form.setValue("gdprConsent", !!checked)}
+                    />
+                    <Label htmlFor="gdprConsent" className="text-sm">
+                      I acknowledge and consent to GDPR data protection regulations
+                    </Label>
+                  </div>
+
+                  <div className="flex items-start space-x-2">
+                    <Checkbox
+                      id="quebecLaw25Consent"
+                      data-testid="checkbox-quebec-law25"
+                      checked={form.watch("quebecLaw25Consent")}
+                      onCheckedChange={(checked) => form.setValue("quebecLaw25Consent", !!checked)}
+                    />
+                    <Label htmlFor="quebecLaw25Consent" className="text-sm">
+                      I acknowledge and consent to Quebec Law 25 privacy protection requirements
+                    </Label>
+                  </div>
+                </div>
+
+                <div className="text-xs text-gray-600">
+                  Your data is encrypted and protected according to healthcare privacy standards. 
+                  You can withdraw consent at any time through your account settings.
+                </div>
+              </div>
+
+              <Button 
+                type="submit" 
+                className="w-full" 
+                disabled={signupMutation.isPending}
+                data-testid="button-create-account"
+              >
+                {signupMutation.isPending ? "Creating Account..." : "Create Account"}
+              </Button>
+            </form>
+
+            <div className="text-center text-sm text-gray-600">
+              Already have an account?{" "}
+              <a href="/api/login" className="text-blue-600 hover:underline" data-testid="link-sign-in">
+                Sign in here
+              </a>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

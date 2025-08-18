@@ -67,6 +67,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
+  // Signup route for new users
+  app.post('/api/auth/signup', async (req: any, res) => {
+    try {
+      const userData = req.body;
+      
+      // Validate required fields based on role
+      if (userData.role === 'user') {
+        // Patient signup - require emergency contact
+        if (!userData.emergencyContact || !userData.emergencyContactEmail || !userData.emergencyContactPhone) {
+          return res.status(400).json({ message: "Emergency contact information is required for patients" });
+        }
+      } else if (['clinician', 'doctor', 'practitioner', 'admin'].includes(userData.role)) {
+        // Healthcare professional signup - require license
+        if (!userData.licenseNumber) {
+          return res.status(400).json({ message: "License number is required for healthcare professionals" });
+        }
+      }
+
+      // Initialize baseline period for patients
+      if (userData.role === 'user') {
+        userData.baselinePeriodStart = new Date();
+        userData.baselinePeriodCompleted = false;
+      }
+
+      // Create user (this will be handled by the authentication system)
+      const user = await storage.createUser(userData);
+      
+      res.json({ 
+        message: "Account created successfully",
+        userId: user.id,
+        role: user.role 
+      });
+    } catch (error) {
+      console.error("Signup error:", error);
+      res.status(500).json({ message: "Failed to create account" });
+    }
+  });
+
   // Auth routes with privacy compliance
   app.get('/api/auth/user', isAuthenticated, checkDataRetention, async (req: any, res) => {
     try {

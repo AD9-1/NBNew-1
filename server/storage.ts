@@ -10,6 +10,7 @@ import {
   consultationNotes,
   type User,
   type UpsertUser,
+  type CreateUser,
   type Assessment,
   type InsertAssessment,
   type ChatMessage,
@@ -34,6 +35,7 @@ export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  createUser(user: CreateUser): Promise<User>;
   updateEmergencyContact(userId: string, emergencyContact: {
     name: string;
     phone: string;
@@ -108,6 +110,18 @@ export class DatabaseStorage implements IStorage {
           ...userData,
           updatedAt: new Date(),
         },
+      })
+      .returning();
+    return user;
+  }
+
+  async createUser(userData: CreateUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values({
+        ...userData,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       })
       .returning();
     return user;

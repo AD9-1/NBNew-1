@@ -65,7 +65,10 @@ export default function Navigation() {
                   {user?.firstName || 'User'} {user?.lastName || ''}
                 </p>
                 <p className="text-xs text-gray-500" data-testid="text-user-role">
-                  {user?.role === 'clinician' ? 'Clinician' : 'User'}
+                  {user?.role === 'clinician' ? 'Clinician' : 
+                   user?.role === 'doctor' ? 'Doctor' : 
+                   user?.role === 'practitioner' ? 'Practitioner' : 
+                   user?.role === 'admin' ? 'Administrator' : 'Patient'}
                 </p>
               </div>
               <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center">

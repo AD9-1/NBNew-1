@@ -16,6 +16,7 @@ import EmergencyContactSetup from "@/pages/EmergencyContactSetup";
 import CrisisResources from "@/pages/crisis-resources";
 import WearableDevices from "@/pages/wearable-devices";
 import DownloadPage from "@/pages/download";
+import Signup from "@/pages/signup";
 import NotFound from "@/pages/not-found";
 import Layout from "@/components/Layout";
 
@@ -41,7 +42,10 @@ function Router() {
   return (
     <Switch>
       {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/signup" component={Signup} />
+        </>
       ) : needsEmergencyContactSetup ? (
         // Force emergency contact setup before any other access
         <Route path="*" component={EmergencyContactSetup} />

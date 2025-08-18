@@ -292,14 +292,27 @@ export const consultationNotesRelations = relations(consultationNotes, ({ one })
   clinician: one(users, { fields: [consultationNotes.clinicianId], references: [users.id], relationName: "ClinicianConsultations" }),
 }));
 
-// Insert schemas
-export const insertUserSchema = createInsertSchema(users).pick({
-  email: true,
-  firstName: true,
-  lastName: true,
-  profileImageUrl: true,
-  role: true,
-  language: true,
+// Insert schemas for user creation
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const createUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  baselinePeriodStart: true,
+  baselinePeriodCompleted: true,
+  encryptedData: true,
+  lastSecurityAudit: true,
+  failedLoginAttempts: true,
+  accountLocked: true,
+  lockoutTimestamp: true,
+  twoFactorEnabled: true,
+  encryptionKeyHash: true,
+  dataRetentionExpiry: true,
 });
 
 export const insertAssessmentSchema = createInsertSchema(assessments).omit({
@@ -358,6 +371,7 @@ export const insertConsultationNoteSchema = createInsertSchema(consultationNotes
 
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
+export type CreateUser = z.infer<typeof createUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;

@@ -117,3 +117,13 @@ Preferred communication style: Simple, everyday language.
 - **Added stress insights API** providing personalized correlations and recommendations only after baseline completion
 - **Implemented wearable data processing endpoint** for real-time stress analysis from smartwatch physiological signals
 - **Enhanced stress tracking page** with conditional UI showing baseline progress vs. full analytics dashboard with correlations and personalized recommendations
+
+### Role-Based Access Control and Signup System (January 18, 2025)
+- **Implemented comprehensive signup system** with role-based access control separating patients from healthcare professionals
+- **Created dual signup paths**:
+  - **Patient Signup**: Basic details with mandatory emergency contact information, access limited to: AI Chat, Mental Health Assessments, Stress Tracking, Wearable Devices, Guided Meditation, Crisis Resources, Download, and Languages
+  - **Healthcare Professional Signup**: Extended signup for doctors, practitioners, clinicians, and admins with license number verification and full platform access including Clinical Dashboard
+- **Enhanced role-based navigation** with conditional rendering based on user privileges
+- **Secured clinical dashboard routes** with `isClinicianAuthenticated` middleware ensuring only healthcare professionals can access clinical tools
+- **Updated user interface** to properly display role-specific information and access levels
+- **Integrated with existing authentication system** maintaining Replit Auth compatibility while adding role-based restrictions

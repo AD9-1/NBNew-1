@@ -87,14 +87,26 @@ export default function Landing() {
         </div>
 
         <div className="space-y-4">
-          <Button 
-            size="lg" 
-            className="bg-primary hover:bg-teal-700 text-white px-8 py-3 text-lg"
-            onClick={() => window.location.href = '/api/login'}
-            data-testid="button-login"
-          >
-            Get Started - Sign In
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button 
+              size="lg" 
+              className="bg-primary hover:bg-teal-700 text-white px-8 py-3 text-lg"
+              onClick={() => window.location.href = '/api/login'}
+              data-testid="button-login"
+            >
+              Sign In
+            </Button>
+            
+            <Button 
+              size="lg" 
+              variant="outline"
+              className="border-primary text-primary hover:bg-primary hover:text-white px-8 py-3 text-lg"
+              onClick={() => window.location.href = '/signup'}
+              data-testid="button-signup"
+            >
+              Create Account
+            </Button>
+          </div>
           
           <p className="text-sm text-gray-500">
             Secure authentication powered by privacy-first technology
