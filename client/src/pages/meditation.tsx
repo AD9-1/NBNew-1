@@ -84,6 +84,71 @@ export default function Meditation() {
         { name: "Body Scan", duration: 1200, description: "20-minute gentle body scan" },
       ],
     },
+    {
+      id: "mbct",
+      name: "MBCT 8-Week Program",
+      description: "Structured mindfulness-based cognitive therapy program",
+      icon: "fas fa-calendar-alt",
+      color: "bg-purple-100 text-purple-600",
+      sessions: [
+        { 
+          name: "Week 1: Awareness & Autopilot", 
+          duration: 1800, 
+          description: "Body scan meditation and mindful daily actions",
+          practices: ["Body Scan (15-20 min)", "Mindful walking", "Reflective journaling"],
+          tips: "Focus on breaking autopilot patterns through present-moment awareness"
+        },
+        { 
+          name: "Week 2: Living in the Present", 
+          duration: 1800, 
+          description: "Mindful breathing and eating practices",
+          practices: ["Mindful breathing (10 min)", "Mindful eating (10 min)", "Gratitude awareness"],
+          tips: "Anchor yourself in the present moment through conscious breathing and eating"
+        },
+        { 
+          name: "Week 3: Gathering the Scattered Mind", 
+          duration: 2100, 
+          description: "Sitting meditation and mindful walking for focus",
+          practices: ["Sitting meditation (15 min)", "Mindful walking (5-10 min)", "Thought observation"],
+          tips: "Train attention and notice when thoughts wander, gently returning to focus"
+        },
+        { 
+          name: "Week 4: Recognizing Aversion", 
+          duration: 2100, 
+          description: "Mindful movement and yoga to work with discomfort",
+          practices: ["Mindful yoga (15-20 min)", "Breath awareness (5 min)", "Discomfort reflection"],
+          tips: "Notice aversion and discomfort without immediately trying to fix or escape"
+        },
+        { 
+          name: "Week 5: Allowing & Letting Be", 
+          duration: 2100, 
+          description: "Non-reactive observation and compassion practices",
+          practices: ["Sitting meditation (15-20 min)", "Mindful pauses", "Compassion practice"],
+          tips: "Practice accepting difficult thoughts and emotions without reacting"
+        },
+        { 
+          name: "Week 6: Thoughts Are Not Facts", 
+          duration: 2100, 
+          description: "Thought awareness exercises for cognitive flexibility",
+          practices: ["Thought awareness (15 min)", "Mindful breathing", "Cognitive reframing"],
+          tips: "Recognize negative thoughts as mental events, not absolute truths"
+        },
+        { 
+          name: "Week 7: Self-Care & Stress Reduction", 
+          duration: 2100, 
+          description: "Three-minute breathing spaces and self-care planning",
+          practices: ["3-minute breathing space (3x daily)", "Mindful movement", "Self-care planning"],
+          tips: "Develop daily stress management tools and self-care strategies"
+        },
+        { 
+          name: "Week 8: Maintaining New Learning", 
+          duration: 2400, 
+          description: "Integration of practices for ongoing mindfulness",
+          practices: ["Combined body scan + sitting (25 min)", "Daily integration planning", "Progress reflection"],
+          tips: "Plan how to maintain and integrate mindfulness into daily life beyond the program"
+        },
+      ],
+    },
   ];
 
   const formatDuration = (seconds: number) => {
@@ -128,7 +193,21 @@ export default function Meditation() {
     <div className="p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Guided Meditation</h1>
-        <p className="text-gray-600">Personalized meditation sessions based on your current symptoms</p>
+        <p className="text-gray-600">Evidence-based meditation practices including MBCT 8-week program</p>
+        
+        {/* MBCT Program Overview */}
+        <div className="mt-4 p-4 bg-purple-50 border border-purple-200 rounded-lg">
+          <h3 className="font-semibold text-purple-800 mb-2">
+            <i className="fas fa-info-circle mr-2"></i>
+            MBCT Daily Practice Guidelines
+          </h3>
+          <div className="text-sm text-purple-700 space-y-1">
+            <p><strong>Daily Practice:</strong> 30-45 minutes (can be split: morning 20-25 min, evening 10-20 min)</p>
+            <p><strong>Micro-Practices:</strong> Use 1-2 minute "mini pauses" throughout the day</p>
+            <p><strong>Integration:</strong> Practice mindfulness while washing dishes, walking, or driving</p>
+            <p><strong>Key Principle:</strong> Consistency over perfection - missed days are part of learning</p>
+          </div>
+        </div>
       </div>
 
       {/* Recommended Session */}
@@ -174,9 +253,21 @@ export default function Meditation() {
             <CardContent>
               <div className="space-y-2 mb-4">
                 {category.sessions.map((session, index) => (
-                  <div key={index} className="flex justify-between items-center text-sm">
-                    <span className="text-gray-600">{session.name}</span>
-                    <span className="text-gray-400">{formatDuration(session.duration)}</span>
+                  <div key={index} className="space-y-1">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-gray-600">{session.name}</span>
+                      <span className="text-gray-400">{formatDuration(session.duration)}</span>
+                    </div>
+                    {session.practices && (
+                      <div className="text-xs text-gray-500 ml-2">
+                        {session.practices.slice(0, 2).join(" • ")}
+                      </div>
+                    )}
+                    {session.tips && index === 0 && (
+                      <div className="text-xs text-blue-600 ml-2 italic">
+                        {session.tips}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -186,7 +277,7 @@ export default function Meditation() {
                 onClick={() => startSession(category.id, category.sessions[0].name, category.sessions[0].duration)}
                 data-testid={`button-start-${category.id}`}
               >
-                Start Session
+                {category.id === 'mbct' ? 'Start Week 1' : 'Start Session'}
               </Button>
             </CardContent>
           </Card>
