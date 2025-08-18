@@ -29,6 +29,15 @@ export default function Home() {
       {/* Hero Section */}
       <div className="px-6 py-12">
         <div className="max-w-7xl mx-auto text-center">
+          {/* Hero Image */}
+          <div className="mb-8">
+            <img 
+              src="/src/assets/neurobridge-hero.svg" 
+              alt="NeuroBridge - Connecting Human Mind to AI Care" 
+              className="w-full max-w-4xl mx-auto h-auto"
+            />
+          </div>
+          
           <div className="flex items-center justify-center gap-3 mb-6">
             <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full flex items-center justify-center">
               <Brain className="h-7 w-7 text-white" />
@@ -118,9 +127,18 @@ export default function Home() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Why NeuroBridge?</h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto mb-8">
               Addressing critical gaps in mental health support with innovative technology and human-centered design
             </p>
+            
+            {/* Brain-AI Connection Visual */}
+            <div className="mb-12">
+              <img 
+                src="/src/assets/brain-ai-connection.svg" 
+                alt="Brain to AI Care Connection" 
+                className="w-full max-w-2xl mx-auto h-auto"
+              />
+            </div>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -210,9 +228,18 @@ export default function Home() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Your Mental Health Toolkit</h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto mb-8">
               Comprehensive tools designed to support your mental wellness journey
             </p>
+            
+            {/* Neural Network Care Visual */}
+            <div className="mb-8">
+              <img 
+                src="/src/assets/neural-network-care.svg" 
+                alt="Neural Network Care System" 
+                className="w-full max-w-3xl mx-auto h-auto"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
