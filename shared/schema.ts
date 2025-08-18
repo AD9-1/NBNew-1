@@ -123,6 +123,12 @@ export const prescriptions = pgTable("prescriptions", {
   startDate: timestamp("start_date").defaultNow(),
   endDate: timestamp("end_date"),
   status: varchar("status").default("active"), // active, discontinued, completed
+  // AWS Comprehend Medical integration fields
+  rxNormCodes: jsonb("rx_norm_codes"), // RxNorm concept codes
+  comprehendAnalysis: jsonb("comprehend_analysis"), // Full Comprehend Medical analysis
+  riskLevel: varchar("risk_level"), // low, moderate, high
+  interactions: jsonb("interactions"), // Drug interaction warnings
+  warnings: jsonb("warnings"), // Clinical warnings and alerts
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -50,6 +50,9 @@ export default function Layout({ children }: LayoutProps) {
                 <SidebarLink href="/crisis-resources" icon="fas fa-phone text-red-600">
                   Crisis Resources
                 </SidebarLink>
+                <SidebarLink href="/prescription-analysis" icon="fas fa-prescription-bottle">
+                  Prescription Analysis
+                </SidebarLink>
               </div>
             </nav>
           </aside>
