@@ -490,7 +490,7 @@ export default function Signup() {
                       onCheckedChange={(checked) => form.setValue("emergencyContactConsent", !!checked)}
                     />
                     <Label htmlFor="emergencyContactConsent" className="text-sm">
-                      I authorize NeuroBridge to contact my emergency contact in case of crisis or emergency situations *
+                      {t('signup.emergency_contact_consent')} *
                     </Label>
                   </div>
                   {form.formState.errors.emergencyContactConsent && (
@@ -512,7 +512,7 @@ export default function Signup() {
                       onCheckedChange={(checked) => form.setValue("dataProcessingConsent", !!checked)}
                     />
                     <Label htmlFor="dataProcessingConsent" className="text-sm">
-                      I consent to the processing of my personal data for mental health support services
+                      {t('signup.data_processing_consent')}
                     </Label>
                   </div>
 
@@ -524,7 +524,7 @@ export default function Signup() {
                       onCheckedChange={(checked) => form.setValue("gdprConsent", !!checked)}
                     />
                     <Label htmlFor="gdprConsent" className="text-sm">
-                      I acknowledge and consent to GDPR data protection regulations
+                      {t('signup.gdpr_consent')}
                     </Label>
                   </div>
 
@@ -536,14 +536,13 @@ export default function Signup() {
                       onCheckedChange={(checked) => form.setValue("quebecLaw25Consent", !!checked)}
                     />
                     <Label htmlFor="quebecLaw25Consent" className="text-sm">
-                      I acknowledge and consent to Quebec Law 25 privacy protection requirements
+                      {t('signup.quebec_law25_consent')}
                     </Label>
                   </div>
                 </div>
 
                 <div className="text-xs text-gray-600">
-                  Your data is encrypted and protected according to healthcare privacy standards. 
-                  You can withdraw consent at any time through your account settings.
+                  {t('signup.privacy_notice')}
                 </div>
               </div>
 

@@ -55,6 +55,13 @@ export interface Translations {
   'landing.create_account': string;
   'landing.crisis_support': string;
   'landing.crisis_description': string;
+  'landing.ai_chat_description': string;
+  'landing.assessments_description': string;
+  'landing.progress_tracking': string;
+  'landing.progress_tracking_description': string;
+  'landing.culturally_informed_title': string;
+  'landing.culturally_informed_description': string;
+  'landing.secure_auth': string;
   
   // Signup
   'signup.title': string;
@@ -82,6 +89,11 @@ export interface Translations {
   'signup.validate_license': string;
   'signup.license_validated': string;
   'signup.license_validation_required': string;
+  'signup.emergency_contact_consent': string;
+  'signup.data_processing_consent': string;
+  'signup.gdpr_consent': string;
+  'signup.quebec_law25_consent': string;
+  'signup.privacy_notice': string;
   
   // Roles
   'role.doctor': string;
@@ -148,6 +160,13 @@ const EN_TRANSLATIONS: Translations = {
   'landing.create_account': 'Create Account',
   'landing.crisis_support': 'Crisis Support',
   'landing.crisis_description': 'If you\'re experiencing a mental health emergency, please reach out immediately',
+  'landing.ai_chat_description': 'Multilingual AI companion providing 24/7 emotional support and guidance',
+  'landing.assessments_description': 'Standardized screening tools including PHQ-9, GAD-7, and PC-PTSD-5',
+  'landing.progress_tracking': 'Progress Tracking',
+  'landing.progress_tracking_description': 'Visual stress tracking and meditation progress with wearable integration',
+  'landing.culturally_informed_title': 'Culturally Informed Mental Health Care',
+  'landing.culturally_informed_description': 'Our platform provides privacy-first, consent-driven mental health support with specialized resources for youth, veterans, and Indigenous communities. Access multilingual support, evidence-based assessments, and guided meditation tailored to your cultural background and needs.',
+  'landing.secure_auth': 'Secure authentication powered by privacy-first technology',
   
   // Signup
   'signup.title': 'Join NeuroBridge',
@@ -175,6 +194,11 @@ const EN_TRANSLATIONS: Translations = {
   'signup.validate_license': 'Validate',
   'signup.license_validated': 'License validated',
   'signup.license_validation_required': 'License validation required',
+  'signup.emergency_contact_consent': 'I authorize NeuroBridge to contact my emergency contact in case of crisis or emergency situations',
+  'signup.data_processing_consent': 'I consent to the processing of my personal data for mental health support services',
+  'signup.gdpr_consent': 'I acknowledge and consent to GDPR data protection regulations',
+  'signup.quebec_law25_consent': 'I acknowledge and consent to Quebec Law 25 privacy protection requirements',
+  'signup.privacy_notice': 'Your data is encrypted and protected according to healthcare privacy standards. You can withdraw consent at any time through your account settings.',
   
   // Roles
   'role.doctor': 'Doctor',
@@ -241,6 +265,13 @@ const FR_TRANSLATIONS: Translations = {
   'landing.create_account': 'Créer un Compte',
   'landing.crisis_support': 'Soutien de Crise',
   'landing.crisis_description': 'Si vous vivez une urgence de santé mentale, veuillez nous contacter immédiatement',
+  'landing.ai_chat_description': 'Compagnon IA multilingue offrant un soutien émotionnel et des conseils 24h/24 et 7j/7',
+  'landing.assessments_description': 'Outils de dépistage standardisés incluant PHQ-9, GAD-7 et PC-PTSD-5',
+  'landing.progress_tracking': 'Suivi des Progrès',
+  'landing.progress_tracking_description': 'Suivi visuel du stress et des progrès de méditation avec intégration d\'appareils portables',
+  'landing.culturally_informed_title': 'Soins de Santé Mentale Culturellement Informés',
+  'landing.culturally_informed_description': 'Notre plateforme offre un soutien en santé mentale axé sur la confidentialité et le consentement avec des ressources spécialisées pour les jeunes, les anciens combattants et les communautés autochtones. Accédez au soutien multilingue, aux évaluations fondées sur des preuves et à la méditation guidée adaptée à votre contexte culturel et à vos besoins.',
+  'landing.secure_auth': 'Authentification sécurisée alimentée par une technologie axée sur la confidentialité',
   
   // Signup
   'signup.title': 'Rejoignez NeuroBridge',
@@ -268,6 +299,11 @@ const FR_TRANSLATIONS: Translations = {
   'signup.validate_license': 'Valider',
   'signup.license_validated': 'Licence validée',
   'signup.license_validation_required': 'Validation de licence requise',
+  'signup.emergency_contact_consent': 'J\'autorise NeuroBridge à contacter mon contact d\'urgence en cas de crise ou de situations d\'urgence',
+  'signup.data_processing_consent': 'Je consens au traitement de mes données personnelles pour les services de soutien en santé mentale',
+  'signup.gdpr_consent': 'Je reconnais et consens aux réglementations de protection des données RGPD',
+  'signup.quebec_law25_consent': 'Je reconnais et consens aux exigences de protection de la vie privée de la Loi 25 du Québec',
+  'signup.privacy_notice': 'Vos données sont cryptées et protégées selon les normes de confidentialité des soins de santé. Vous pouvez retirer votre consentement à tout moment via les paramètres de votre compte.',
   
   // Roles
   'role.doctor': 'Médecin',
@@ -334,6 +370,13 @@ const IU_TRANSLATIONS: Translations = {
   'landing.create_account': 'ᐱᓕᕆᔾᔪᑎᒥᒃ ᓴᓇᔪᖅ',
   'landing.crisis_support': 'ᐊᒃᑐᐊᓂᖅᓴᐃᑦ ᐃᑲᔪᖅᑐᐃᔾᔪᑎᖏᑦ',
   'landing.crisis_description': 'ᐃᓱᒪᒃᑯᑦ ᐋᓐᓂᐊᖃᕐᓇᓐᓂᓕᕆᓂᖅ ᐊᒃᑐᐊᓂᖅᓴᐃᑦ ᐱᔪᒪᔪᐃᑦ, ᑐᒃᓯᕋᐅᑎᔭᐃᑦ ᒫᓐᓇᐅᔭᖅ',
+  'landing.ai_chat_description': 'ᐅᖃᐅᓯᓕᒫᓂ AI ᐃᑲᔪᖅᑐᖅ 24/7 ᐃᓱᒪᒃᑯᑦ ᐃᑲᔪᖅᓱᖅᑐᖅ ᐊᒻᒪ ᐅᖃᐅᓯᖃᖅᑐᖅ',
+  'landing.assessments_description': 'ᖃᐅᔨᓴᖅᑕᐅᔾᔪᑏᑦ ᐃᓚᖃᖅᑐᑦ PHQ-9, GAD-7, ᐊᒻᒪ PC-PTSD-5',
+  'landing.progress_tracking': 'ᐱᕙᓪᓕᐊᓂᖅ ᖃᐅᔨᒪᓂᖅ',
+  'landing.progress_tracking_description': 'ᐊᓂᐊᓂᐊᖅᑐᖅᑕᐅᓂᖅ ᖃᐅᔨᒪᓂᖅ ᐊᒻᒪ ᐃᓱᒪᒃᓴᙱᓐᓂᖅ ᐱᕙᓪᓕᐊᓂᖅ ᐊᓐᓂᕐᓇᖅᑐᑦ ᓴᓇᔨᐅᑎᓂᒃ',
+  'landing.culturally_informed_title': 'ᐃᓕᖅᑯᓯᓕᒫᒃᑯᑦ ᖃᐅᔨᒪᔭᖅᑐᑦ ᐃᓱᒪᒃᑯᑦ ᐋᓐᓂᐊᖅᑐᓕᕆᓂᖅ',
+  'landing.culturally_informed_description': 'ᐅᕙᑦᑎᓐᓄᑦ ᐱᓕᕆᐊᖑᔪᖅ ᓴᐳᒻᒥᔭᐅᓂᖅ-ᓯᕗᓪᓕᖅᐹᖑᔪᖅ, ᐊᖏᖅᓯᒪᓂᒃᑯᑦ-ᐊᖏᕈᑕᐅᔪᖅ ᐃᓱᒪᒃᑯᑦ ᐋᓐᓂᐊᖅᑐᓕᕆᓂᖅ ᐃᑲᔪᖅᓱᖅᑐᖅ ᐃᓄᓐᓂᒃ ᒪᒃᑯᒃᑐᓂᒃ, ᓄᓇᖃᖅᑳᖅᓯᒪᔪᓂᒃ, ᐊᒻᒪ ᓄᓇᖃᖅᑳᖅᓯᒪᔪᓂᒃ.',
+  'landing.secure_auth': 'ᓴᐳᒻᒥᔭᐅᓂᖅ ᖃᐅᔨᒪᔭᐅᓂᖅ ᓴᐳᒻᒥᔭᐅᓂᖅ-ᓯᕗᓪᓕᖅᐹᖑᔪᖅ ᐱᖁᑎᒃᑯᑦ',
   
   // Signup
   'signup.title': 'NeuroBridge-ᒧᑦ ᐃᓯᖃᑦᑕᖅ',
@@ -361,6 +404,11 @@ const IU_TRANSLATIONS: Translations = {
   'signup.validate_license': 'ᖃᐅᔨᓴᖅᑕᐅᓂᖅ',
   'signup.license_validated': 'ᐱᔪᓐᓇᐅᑎᒃᓴᖅ ᖃᐅᔨᓴᖅᑕᐅᔪᖅ',
   'signup.license_validation_required': 'ᐱᔪᓐᓇᐅᑎᒃᓴᖅ ᖃᐅᔨᓴᖅᑕᐅᔭᕆᐊᖃᖅᑐᖅ',
+  'signup.emergency_contact_consent': 'ᐅᕙᓐᓄᑦ NeuroBridge ᐊᒃᑐᐊᓂᖅᓴᐃᑦ ᑐᓴᕈᑎᒋᔭᐅᔪᓄᑦ ᐅᖃᖃᑎᒋᔭᐅᓂᖏᓐᓄᑦ ᐊᒃᑐᐊᓂᖅᓴᐃᑦ ᐅᕝᕙᓘᓐᓃᑦ ᐊᒃᑐᐊᓂᖅᓴᐃᑦ ᐱᔪᒪᔪᐃᑦ',
+  'signup.data_processing_consent': 'ᐅᕙᓐᓄᑦ ᐃᓄᒃᑎᑐᑦ ᑐᓴᕈᑎᒋᔭᐅᔪᑦ ᐊᐅᓚᔾᔭᒋᐊᖃᖅᑐᑦ ᐃᓱᒪᒃᑯᑦ ᐋᓐᓂᐊᖃᕐᓇᓐᓂᓕᕆᓂᖅ ᐃᑲᔪᖅᑐᐃᔾᔪᑎᖏᓐᓄᑦ',
+  'signup.gdpr_consent': 'ᐅᕙᓐᓄᑦ ᖃᐅᔨᒪᔭᐅᓂᖅ ᐊᒻᒪ ᐊᖏᖅᓯᒪᓂᖅ GDPR ᑐᓴᕈᑎᒋᔭᐅᔪᑦ ᓴᐳᔾᔨᓂᖅ ᒪᓕᒐᖏᓐᓄᑦ',
+  'signup.quebec_law25_consent': 'ᐅᕙᓐᓄᑦ ᖃᐅᔨᒪᔭᐅᓂᖅ ᐊᒻᒪ ᐊᖏᖅᓯᒪᓂᖅ ᑯᐸᒃ ᒪᓕᒐ 25 ᓴᐳᔾᔨᓂᖅ ᒪᓕᒐᖏᓐᓄᑦ',
+  'signup.privacy_notice': 'ᑐᓴᕈᑎᒋᔭᐅᔪᑦ ᓇᓗᓇᐃᔭᖅᑕᐅᓯᒪᔪᑦ ᐊᒻᒪ ᓴᐳᔾᔨᔭᐅᔪᑦ ᐋᓐᓂᐊᖃᕐᓇᓐᓂᓕᕆᓂᖅ ᓴᐳᔾᔨᓂᖅ ᒪᓕᒐᖏᑦ ᒪᓕᖓᑦ. ᐊᖏᖅᓯᒪᓂᖅ ᐲᔭᖅᑎᑦᑎᔪᓐᓇᖅᐳᑎᑦ ᖃᓄᐃᑦᑐᒥᒃ ᐃᖅᑲᓇᐃᔮᒃᓴᖅ ᐋᖅᑭᒋᐊᕈᑎᒃᑯᑦ.',
   
   // Roles
   'role.doctor': 'ᐋᓐᓂᐊᖃᕐᓇᓐᓂᓕᕆᔨ',

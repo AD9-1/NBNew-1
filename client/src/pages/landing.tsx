@@ -28,7 +28,7 @@ export default function Landing() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600">
-                Multilingual AI companion providing 24/7 emotional support and guidance
+                {t('landing.ai_chat_description')}
               </p>
             </CardContent>
           </Card>
@@ -42,7 +42,7 @@ export default function Landing() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600">
-                Standardized screening tools including PHQ-9, GAD-7, and PC-PTSD-5
+                {t('landing.assessments_description')}
               </p>
             </CardContent>
           </Card>
@@ -51,12 +51,12 @@ export default function Landing() {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <i className="fas fa-chart-line text-primary"></i>
-                <span>Progress Tracking</span>
+                <span>{t('landing.progress_tracking')}</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-gray-600">
-                Visual stress tracking and meditation progress with wearable integration
+                {t('landing.progress_tracking_description')}
               </p>
             </CardContent>
           </Card>
@@ -64,13 +64,10 @@ export default function Landing() {
 
         <div className="bg-white rounded-xl shadow-lg p-8 mb-8">
           <h2 className="text-2xl font-semibold text-gray-900 mb-4">
-            Culturally Informed Mental Health Care
+            {t('landing.culturally_informed_title')}
           </h2>
           <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
-            Our platform provides privacy-first, consent-driven mental health support 
-            with specialized resources for youth, veterans, and Indigenous communities. 
-            Access multilingual support, evidence-based assessments, and guided meditation 
-            tailored to your cultural background and needs.
+            {t('landing.culturally_informed_description')}
           </p>
           
           <div className="flex flex-wrap justify-center gap-4 mb-6">
@@ -112,7 +109,7 @@ export default function Landing() {
           </div>
           
           <p className="text-sm text-gray-500">
-            Secure authentication powered by privacy-first technology
+            {t('landing.secure_auth')}
           </p>
         </div>
 
