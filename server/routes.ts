@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import qmsRoutes from "./routes/qms";
 
 // Middleware to check if user has clinical privileges
 const isClinicianAuthenticated = async (req: any, res: any, next: any) => {
@@ -867,6 +868,9 @@ You are not alone. Professional help is on the way.`,
 
   // Wearable device integration routes
   registerWearableRoutes(app);
+
+  // QMS Routes (Quality Management System) - for healthcare professionals only
+  app.use("/api/qms", qmsRoutes);
 
   const httpServer = createServer(app);
   return httpServer;

@@ -82,6 +82,28 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Updates (January 18, 2025)
 
+### Quality Management System (QMS) Implementation for Health Canada Compliance (January 18, 2025)
+- **Implemented comprehensive QMS framework** meeting Health Canada medical device regulatory requirements per ISO 13485 and MDSAP certification standards
+- **Created complete QMS database schema** with tables for:
+  - **Document Control System**: QMS documents with version control, approval workflows, and status tracking (draft, review, approved, obsolete)
+  - **Risk Management (ISO 14971)**: Risk assessments with hazard analysis, severity/probability matrices, control measures, and residual risk tracking
+  - **CAPA Management**: Corrective and Preventive Action records with root cause analysis, effectiveness verification, and closure tracking
+  - **Supplier Control**: Supplier qualification, evaluation, monitoring, and performance tracking with risk-based classification
+  - **Training Management**: Personnel competency records, certification tracking, expiration monitoring, and refresh requirements
+  - **Audit Management**: Internal and external audit planning, findings tracking, non-conformity management, and follow-up actions
+  - **Change Control**: Systematic change management with impact assessment, validation requirements, and approval workflows
+  - **Management Review**: Leadership oversight records, QMS performance metrics, and continuous improvement actions
+- **Built QMS service layer** with comprehensive data management, filtering, and reporting capabilities for all QMS processes
+- **Developed QMS dashboard** with real-time compliance metrics, MDSAP readiness assessment, risk matrix visualization, and regulatory tracking
+- **Integrated MDSAP compliance checker** tracking required documents (Quality Manual, Risk Management Procedure, Design Controls, CAPA Procedure, Supplier Controls, Training Procedure, Management Review, Internal Audit, Post-Market Surveillance, Incident Reporting)
+- **Created role-based QMS access control** restricting QMS functionality to healthcare professionals (doctors, practitioners, clinicians, admins) only
+- **Added comprehensive QMS API endpoints** for document management, risk assessment, CAPA tracking, audit management, and compliance reporting
+- **Implemented QMS dashboard UI** with tabbed interface showing overview analytics, risk distribution charts, document status tracking, audit management, and training matrix
+- **Fixed DOM validation issues** in Navigation component by converting nested button elements to proper div elements with accessibility attributes
+- **Enhanced text-to-speech integration** with multilingual support and floating TTS controls for improved accessibility
+- **Updated database configuration** to include QMS schema tables alongside existing mental health platform tables
+- **Established QMS routing** within clinical dashboard access, ensuring proper authorization and audit trails for quality management activities
+
 ### Cross-Platform Application Deployment Setup (January 18, 2025)
 - **Created comprehensive download page** showcasing availability across all platforms with detailed feature descriptions
 - **Implemented cross-platform build configurations** for:

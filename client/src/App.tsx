@@ -12,6 +12,7 @@ import StressTracking from "@/pages/stress-tracking";
 import Meditation from "@/pages/meditation";
 import ClinicianDashboard from "@/pages/clinician-dashboard";
 import ClinicalDashboard from "@/pages/clinicalDashboard";
+import QMSDashboard from "@/pages/qms-dashboard";
 import EmergencyContactSetup from "@/pages/EmergencyContactSetup";
 import CrisisResources from "@/pages/crisis-resources";
 import WearableDevices from "@/pages/wearable-devices";
@@ -73,6 +74,7 @@ function Router() {
             <>
               <Route path="/clinician-dashboard" component={ClinicianDashboard} />
               <Route path="/clinical-dashboard" component={ClinicalDashboard} />
+              <Route path="/qms" component={QMSDashboard} />
             </>
           )}
         </Layout>

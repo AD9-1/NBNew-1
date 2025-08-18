@@ -222,22 +222,31 @@ export default function Navigation() {
                           
                           {/* Speech button */}
                           {isSupported && (
-                            <motion.button
+                            <motion.div
                               onClick={(e) => {
                                 e.stopPropagation();
                                 speakLanguageName(lang.nativeName, code);
                               }}
-                              className="ml-2 p-1 rounded-full hover:bg-primary hover:text-white transition-colors relative z-10 group"
+                              className="ml-2 p-1 rounded-full hover:bg-primary hover:text-white transition-colors relative z-10 group cursor-pointer"
                               whileHover={{ scale: 1.1 }}
                               whileTap={{ scale: 0.9 }}
                               data-testid={`button-speak-${code}`}
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  speakLanguageName(lang.nativeName, code);
+                                }
+                              }}
                             >
                               <motion.i 
                                 className="fas fa-volume-up text-xs"
                                 animate={isSpeaking ? { scale: [1, 1.2, 1] } : {}}
                                 transition={{ duration: 0.5, repeat: isSpeaking ? Infinity : 0 }}
                               />
-                            </motion.button>
+                            </motion.div>
                           )}
                           
                           {currentLanguage === code && (
