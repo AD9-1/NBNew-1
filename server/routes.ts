@@ -102,9 +102,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
           requiresEscalation: riskAssessment.requiresEscalation,
         },
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Chat error:", error);
-      res.status(500).json({ message: "Failed to process chat message" });
+      
+      // Provide specific error messages based on the type of error
+      if (error?.message?.includes("OpenAI") || error?.status === 429) {
+        res.status(503).json({ 
+          message: "AI service temporarily unavailable. Your message was received but I can't respond right now. Please try again in a few minutes." 
+        });
+      } else if (error?.message?.includes("database") || error?.message?.includes("storage")) {
+        res.status(503).json({ 
+          message: "Database temporarily unavailable. Please try again in a moment." 
+        });
+      } else {
+        res.status(500).json({ 
+          message: "Unable to send message right now. Please try again." 
+        });
+      }
     }
   });
 
