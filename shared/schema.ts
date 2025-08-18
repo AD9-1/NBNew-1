@@ -25,7 +25,7 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table for Replit Auth
+// User storage table for Replit Auth with Privacy Compliance
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").unique(),
@@ -33,12 +33,26 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").default("user"), // user, clinician, admin
+  licenseNumber: varchar("license_number"), // for practitioners
   language: varchar("language").default("en"),
   province: varchar("province", { length: 2 }), // Province/Territory code (AB, BC, ON, etc.)
   hasExistingPhysician: boolean("has_existing_physician").default(false),
   physicianContact: varchar("physician_contact"),
   emergencyContact: varchar("emergency_contact"),
   emergencyContactPhone: varchar("emergency_contact_phone"),
+  // Privacy & Compliance Fields
+  encryptedData: text("encrypted_data"), // encrypted PII storage
+  dataProcessingConsent: boolean("data_processing_consent").default(false),
+  gdrpConsent: boolean("gdpr_consent").default(false),
+  quebecLaw25Consent: boolean("quebec_law25_consent").default(false),
+  consentTimestamp: timestamp("consent_timestamp"),
+  lastSecurityAudit: timestamp("last_security_audit"),
+  failedLoginAttempts: integer("failed_login_attempts").default(0),
+  accountLocked: boolean("account_locked").default(false),
+  lockoutTimestamp: timestamp("lockout_timestamp"),
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
+  encryptionKeyHash: varchar("encryption_key_hash"), // for PII encryption
+  dataRetentionExpiry: timestamp("data_retention_expiry"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

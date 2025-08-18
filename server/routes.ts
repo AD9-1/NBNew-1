@@ -2,6 +2,17 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { 
+  requireRole, 
+  clinicalRateLimit, 
+  authRateLimit,
+  checkAccountLockout,
+  logPIIAccess,
+  setPrivacyHeaders,
+  checkDataRetention,
+  type AuthenticatedRequest
+} from "./middleware/security";
+import { PrivacyComplianceService } from "./services/encryption";
 import prescriptionsRouter from "./routes/prescriptions";
 import { generateChatResponse, analyzeSentiment } from "./services/openai";
 import { assessRisk } from "./services/riskAssessment";
@@ -24,11 +35,14 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Security and privacy middleware
+  app.use(setPrivacyHeaders);
+  
   // Auth middleware
   await setupAuth(app);
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  // Auth routes with privacy compliance
+  app.get('/api/auth/user', isAuthenticated, checkDataRetention, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -36,6 +50,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Privacy compliance routes
+  app.post('/api/privacy/consent', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const { dataProcessing, gdpr, quebecLaw25 } = req.body;
+
+      await storage.updatePrivacyConsent(userId, {
+        dataProcessingConsent: dataProcessing,
+        gdrpConsent: gdpr,
+        quebecLaw25Consent: quebecLaw25,
+        consentTimestamp: new Date(),
+        dataRetentionExpiry: PrivacyComplianceService.calculateDataRetention()
+      });
+
+      res.json({ message: "Privacy consent updated successfully" });
+    } catch (error) {
+      console.error("Privacy consent error:", error);
+      res.status(500).json({ message: "Failed to update consent" });
+    }
+  });
+
+  app.get('/api/privacy/export-data', isAuthenticated, logPIIAccess('FULL_EXPORT'), async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const exportData = await PrivacyComplianceService.exportUserData(userId);
+      res.json(exportData);
+    } catch (error) {
+      console.error("Data export error:", error);
+      res.status(500).json({ message: "Failed to export data" });
+    }
+  });
+
+  app.delete('/api/privacy/delete-data', isAuthenticated, logPIIAccess('DELETE_ALL'), async (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const deleteResult = await PrivacyComplianceService.deleteUserData(userId);
+      res.json(deleteResult);
+    } catch (error) {
+      console.error("Data deletion error:", error);
+      res.status(500).json({ message: "Failed to delete data" });
     }
   });
 
@@ -363,46 +420,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Clinician dashboard routes
-  app.get('/api/clinician/risk-alerts', isAuthenticated, async (req: any, res) => {
-    try {
-      const user = await storage.getUser(req.user.claims.sub);
-      if (user?.role !== 'clinician' && user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
+  // Clinical Dashboard Routes - High Security for practitioners and admins only
+  app.get('/api/clinician/risk-alerts', 
+    clinicalRateLimit,
+    isAuthenticated, 
+    checkAccountLockout,
+    requireRole(['clinician', 'admin']),
+    logPIIAccess('RISK_ALERTS'),
+    async (req: AuthenticatedRequest, res) => {
+      try {
+        const riskAlerts = await storage.getHighRiskAssessments();
+        res.json(riskAlerts);
+      } catch (error) {
+        console.error("Error fetching risk alerts:", error);
+        res.status(500).json({ message: "Failed to fetch risk alerts" });
       }
+    });
 
-      const riskAlerts = await storage.getHighRiskAssessments();
-      res.json(riskAlerts);
-    } catch (error) {
-      console.error("Error fetching risk alerts:", error);
-      res.status(500).json({ message: "Failed to fetch risk alerts" });
-    }
-  });
+  app.get('/api/clinician/patient/:userId', 
+    clinicalRateLimit,
+    isAuthenticated, 
+    checkAccountLockout,
+    requireRole(['clinician', 'admin']),
+    logPIIAccess('PATIENT_DETAILS'),
+    async (req: AuthenticatedRequest, res) => {
+      try {
+        const { userId } = req.params;
+        const patient = await storage.getUser(userId);
+        const assessments = await storage.getAssessmentsByUserId(userId);
+        const riskAssessments = await storage.getRiskAssessmentsByUserId(userId);
+        const recentMessages = await storage.getChatMessagesByUserId(userId, 10);
 
-  app.get('/api/clinician/patient/:userId', isAuthenticated, async (req: any, res) => {
-    try {
-      const user = await storage.getUser(req.user.claims.sub);
-      if (user?.role !== 'clinician' && user?.role !== 'admin') {
-        return res.status(403).json({ message: "Access denied" });
+        res.json({
+          patient,
+          assessments,
+          riskAssessments,
+          recentMessages,
+        });
+      } catch (error) {
+        console.error("Error fetching patient data:", error);
+        res.status(500).json({ message: "Failed to fetch patient data" });
       }
-
-      const { userId } = req.params;
-      const patient = await storage.getUser(userId);
-      const assessments = await storage.getAssessmentsByUserId(userId);
-      const riskAssessments = await storage.getRiskAssessmentsByUserId(userId);
-      const recentMessages = await storage.getChatMessagesByUserId(userId, 10);
-
-      res.json({
-        patient,
-        assessments,
-        riskAssessments,
-        recentMessages,
-      });
-    } catch (error) {
-      console.error("Error fetching patient data:", error);
-      res.status(500).json({ message: "Failed to fetch patient data" });
-    }
-  });
+    });
 
   // Prescription routes
   app.post('/api/clinician/prescriptions', isAuthenticated, async (req: any, res) => {
