@@ -1,10 +1,12 @@
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { useTranslation, SUPPORTED_LANGUAGES, type LanguageCode } from "@/lib/i18n";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "wouter";
 
 export default function Navigation() {
   const { user } = useAuth();
+  const { t, currentLanguage, setLanguage, languages } = useTranslation();
 
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
@@ -15,7 +17,7 @@ export default function Navigation() {
               <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity" data-testid="link-neurobridge-home">
                 <i className="fas fa-brain text-primary text-2xl"></i>
                 <div className="flex flex-col">
-                  <span className="text-xl font-bold text-gray-900">NeuroBridge</span>
+                  <span className="text-xl font-bold text-gray-900">{t('landing.title')}</span>
                 </div>
               </Link>
               <div className="flex flex-col ml-2">
@@ -34,27 +36,33 @@ export default function Navigation() {
               </div>
             </div>
             <span className="hidden sm:inline-block text-sm text-gray-500 border-l pl-4 ml-4">
-              Mental Health Support Platform
+              {t('landing.subtitle')}
             </span>
             
             {/* Navigation Links */}
             <div className="hidden md:flex items-center space-x-1 ml-4">
               <Link href="/download" className="text-gray-700 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="link-download">
-                Download
+                {t('nav.download')}
               </Link>
             </div>
           </div>
           
           <div className="flex items-center space-x-4">
             {/* Language Switcher */}
-            <Select defaultValue="en">
+            <Select 
+              value={currentLanguage} 
+              onValueChange={(value) => setLanguage(value as LanguageCode)}
+              data-testid="select-language"
+            >
               <SelectTrigger className="w-[140px]" data-testid="select-language">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="en">🇺🇸 English</SelectItem>
-                <SelectItem value="fr">🇫🇷 Français</SelectItem>
-                <SelectItem value="iu">🏔️ Inuktitut</SelectItem>
+                {Object.entries(languages).map(([code, lang]) => (
+                  <SelectItem key={code} value={code}>
+                    {lang.flag} {lang.nativeName}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             
@@ -65,10 +73,10 @@ export default function Navigation() {
                   {(user as any)?.firstName || 'User'} {(user as any)?.lastName || ''}
                 </p>
                 <p className="text-xs text-gray-500" data-testid="text-user-role">
-                  {(user as any)?.role === 'clinician' ? 'Clinician' : 
-                   (user as any)?.role === 'doctor' ? 'Doctor' : 
-                   (user as any)?.role === 'practitioner' ? 'Practitioner' : 
-                   (user as any)?.role === 'admin' ? 'Administrator' : 'Patient'}
+                  {(user as any)?.role === 'clinician' ? t('role.clinician') : 
+                   (user as any)?.role === 'doctor' ? t('role.doctor') : 
+                   (user as any)?.role === 'practitioner' ? t('role.practitioner') : 
+                   (user as any)?.role === 'admin' ? t('role.admin') : t('role.patient')}
                 </p>
               </div>
               <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center">
@@ -83,7 +91,7 @@ export default function Navigation() {
                 onClick={() => window.location.href = '/api/logout'}
                 data-testid="button-logout"
               >
-                Sign Out
+                {t('nav.sign_out')}
               </Button>
               <Button 
                 variant="ghost" 

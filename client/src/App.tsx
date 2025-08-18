@@ -19,6 +19,7 @@ import DownloadPage from "@/pages/download";
 import Signup from "@/pages/signup";
 import NotFound from "@/pages/not-found";
 import Layout from "@/components/Layout";
+import { LanguageProvider } from "@/components/LanguageProvider";
 
 function Router() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -84,10 +85,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <LanguageProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

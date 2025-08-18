@@ -1,17 +1,20 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/lib/i18n";
 
 export default function Landing() {
+  const { t } = useTranslation();
+  
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-blue-50 flex items-center justify-center p-4">
       <div className="max-w-4xl mx-auto text-center">
         <div className="mb-8">
           <div className="flex items-center justify-center space-x-3 mb-4">
             <i className="fas fa-brain text-primary text-4xl"></i>
-            <h1 className="text-4xl font-bold text-gray-900">NeuroBridge</h1>
+            <h1 className="text-4xl font-bold text-gray-900">{t('landing.title')}</h1>
           </div>
           <p className="text-xl text-gray-600 mb-8">
-            Mental Health Support Platform for Youth, Veterans, and Indigenous Communities
+            {t('landing.description')}
           </p>
         </div>
 
@@ -20,7 +23,7 @@ export default function Landing() {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <i className="fas fa-comments text-primary"></i>
-                <span>AI Chat Support</span>
+                <span>{t('mental_health.ai_chat')}</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -34,7 +37,7 @@ export default function Landing() {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <i className="fas fa-clipboard-list text-primary"></i>
-                <span>Mental Health Assessments</span>
+                <span>{t('mental_health.assessments')}</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -94,7 +97,7 @@ export default function Landing() {
               onClick={() => window.location.href = '/api/login'}
               data-testid="button-login"
             >
-              Sign In
+              {t('landing.sign_in')}
             </Button>
             
             <Button 
@@ -104,7 +107,7 @@ export default function Landing() {
               onClick={() => window.location.href = '/signup'}
               data-testid="button-signup"
             >
-              Create Account
+              {t('landing.create_account')}
             </Button>
           </div>
           
@@ -116,10 +119,10 @@ export default function Landing() {
         <div className="mt-12 p-6 bg-red-50 border border-red-200 rounded-lg">
           <div className="flex items-center justify-center space-x-2 mb-2">
             <i className="fas fa-phone text-red-600"></i>
-            <h3 className="font-semibold text-red-900">Crisis Support</h3>
+            <h3 className="font-semibold text-red-900">{t('landing.crisis_support')}</h3>
           </div>
           <p className="text-red-800 text-sm mb-3">
-            If you're experiencing a mental health emergency, please reach out immediately:
+            {t('landing.crisis_description')}:
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button variant="outline" size="sm" asChild>

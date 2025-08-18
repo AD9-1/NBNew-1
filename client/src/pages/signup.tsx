@@ -13,6 +13,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { AlertCircle, CheckCircle, ExternalLink } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useTranslation, SUPPORTED_LANGUAGES, type LanguageCode } from "@/lib/i18n";
 
 const patientSignupSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -79,6 +80,7 @@ export default function Signup() {
   const [licenseValidation, setLicenseValidation] = useState<any>(null);
   const [showLicenseValidation, setShowLicenseValidation] = useState(false);
   const { toast } = useToast();
+  const { t, currentLanguage, setLanguage, languages } = useTranslation();
 
   const isPatient = userType === "patient";
   const schema = isPatient ? patientSignupSchema : clinicianSignupSchema;
@@ -107,10 +109,16 @@ export default function Signup() {
   // License validation mutation
   const licenseValidationMutation = useMutation({
     mutationFn: async (data: { licenseNumber: string; province: string; practitionerType: string; firstName: string; lastName: string }) => {
-      return await apiRequest("/api/auth/validate-license", {
+      const response = await fetch("/api/auth/validate-license", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "License validation failed");
+      }
+      return response.json();
     },
     onSuccess: (data) => {
       setLicenseValidation(data);
@@ -138,12 +146,18 @@ export default function Signup() {
 
   const signupMutation = useMutation({
     mutationFn: async (data: PatientSignupData | ClinicianSignupData) => {
-      return await apiRequest("/api/auth/signup", {
+      const response = await fetch("/api/auth/signup", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Signup failed");
+      }
+      return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       if (data.requiresLicenseVerification) {
         toast({
           title: "Account Created - Verification Required",
@@ -214,10 +228,10 @@ export default function Signup() {
         <Card>
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold text-gray-900">
-              Join NeuroBridge
+              {t('signup.title')}
             </CardTitle>
             <CardDescription>
-              Create your account to access mental health support and resources
+              {t('signup.subtitle')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -231,8 +245,8 @@ export default function Signup() {
                   data-testid="card-user-type-patient"
                 >
                   <CardContent className="p-4 text-center">
-                    <div className="text-lg font-semibold">Patient</div>
-                    <div className="text-sm text-gray-600">Seeking mental health support</div>
+                    <div className="text-lg font-semibold">{t('signup.patient')}</div>
+                    <div className="text-sm text-gray-600">{t('signup.patient_description')}</div>
                   </CardContent>
                 </Card>
                 <Card 
@@ -241,8 +255,8 @@ export default function Signup() {
                   data-testid="card-user-type-clinician"
                 >
                   <CardContent className="p-4 text-center">
-                    <div className="text-lg font-semibold">Healthcare Professional</div>
-                    <div className="text-sm text-gray-600">Doctor, Practitioner, or Admin</div>
+                    <div className="text-lg font-semibold">{t('signup.healthcare_professional')}</div>
+                    <div className="text-sm text-gray-600">{t('signup.healthcare_description')}</div>
                   </CardContent>
                 </Card>
               </div>
@@ -252,7 +266,7 @@ export default function Signup() {
               {/* Basic Information */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName">First Name *</Label>
+                  <Label htmlFor="firstName">{t('signup.first_name')} *</Label>
                   <Input
                     id="firstName"
                     data-testid="input-first-name"
@@ -264,7 +278,7 @@ export default function Signup() {
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Label htmlFor="lastName">{t('signup.last_name')} *</Label>
                   <Input
                     id="lastName"
                     data-testid="input-last-name"
@@ -278,7 +292,7 @@ export default function Signup() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address *</Label>
+                <Label htmlFor="email">{t('signup.email')} *</Label>
                 <Input
                   id="email"
                   type="email"
@@ -295,22 +309,22 @@ export default function Signup() {
               {!isPatient && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="role">Professional Role *</Label>
+                    <Label htmlFor="role">{t('signup.role')} *</Label>
                     <Select onValueChange={(value) => form.setValue("role", value as any)} defaultValue="clinician">
                       <SelectTrigger data-testid="select-role">
                         <SelectValue placeholder="Select your role" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="doctor">Doctor</SelectItem>
-                        <SelectItem value="practitioner">Practitioner</SelectItem>
-                        <SelectItem value="clinician">Clinician</SelectItem>
-                        <SelectItem value="admin">Administrator</SelectItem>
+                        <SelectItem value="doctor">{t('role.doctor')}</SelectItem>
+                        <SelectItem value="practitioner">{t('role.practitioner')}</SelectItem>
+                        <SelectItem value="clinician">{t('role.clinician')}</SelectItem>
+                        <SelectItem value="admin">{t('role.admin')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="licenseNumber">License Number *</Label>
+                    <Label htmlFor="licenseNumber">{t('signup.license_number')} *</Label>
                     <div className="flex gap-2">
                       <Input
                         id="licenseNumber"
@@ -326,7 +340,7 @@ export default function Signup() {
                         disabled={licenseValidationMutation.isPending}
                         data-testid="button-validate-license"
                       >
-                        {licenseValidationMutation.isPending ? "Validating..." : "Validate"}
+                        {licenseValidationMutation.isPending ? "Validating..." : t('signup.validate_license')}
                       </Button>
                     </div>
                     {form.formState.errors.licenseNumber && (
@@ -358,7 +372,7 @@ export default function Signup() {
               {/* Location and Language */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="province">Province/Territory *</Label>
+                  <Label htmlFor="province">{t('signup.province')} *</Label>
                   <Select onValueChange={(value) => form.setValue("province", value)}>
                     <SelectTrigger data-testid="select-province">
                       <SelectValue placeholder="Select province" />
@@ -377,15 +391,23 @@ export default function Signup() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="language">Preferred Language</Label>
-                  <Select onValueChange={(value) => form.setValue("language", value)} defaultValue="en">
-                    <SelectTrigger data-testid="select-language">
+                  <Label htmlFor="language">{t('signup.language')}</Label>
+                  <Select 
+                    onValueChange={(value) => {
+                      form.setValue("language", value);
+                      setLanguage(value as LanguageCode);
+                    }} 
+                    defaultValue={currentLanguage}
+                  >
+                    <SelectTrigger data-testid="select-preferred-language">
                       <SelectValue placeholder="Select language" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="en">English</SelectItem>
-                      <SelectItem value="fr">Français</SelectItem>
-                      <SelectItem value="iu">ᐃᓄᒃᑎᑐᑦ (Inuktitut)</SelectItem>
+                      {Object.entries(languages).map(([code, lang]) => (
+                        <SelectItem key={code} value={code}>
+                          {lang.flag} {lang.nativeName}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -394,13 +416,13 @@ export default function Signup() {
               {/* Emergency Contact Information (Patients Only) */}
               {isPatient && (
                 <div className="space-y-4 p-4 bg-yellow-50 rounded-lg border">
-                  <h3 className="font-semibold text-gray-900">Emergency Contact Information *</h3>
+                  <h3 className="font-semibold text-gray-900">{t('signup.emergency_contact')} *</h3>
                   <p className="text-sm text-gray-600">
-                    This information is required for crisis intervention and emergency notifications.
+                    {t('signup.emergency_contact_description')}
                   </p>
 
                   <div className="space-y-2">
-                    <Label htmlFor="emergencyContact">Emergency Contact Name *</Label>
+                    <Label htmlFor="emergencyContact">{t('signup.emergency_contact_name')} *</Label>
                     <Input
                       id="emergencyContact"
                       data-testid="input-emergency-contact"
@@ -414,7 +436,7 @@ export default function Signup() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="emergencyContactPhone">Phone Number *</Label>
+                      <Label htmlFor="emergencyContactPhone">{t('signup.emergency_contact_phone')} *</Label>
                       <Input
                         id="emergencyContactPhone"
                         data-testid="input-emergency-phone"
@@ -427,7 +449,7 @@ export default function Signup() {
                       )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="emergencyContactEmail">Email Address *</Label>
+                      <Label htmlFor="emergencyContactEmail">{t('signup.emergency_contact_email')} *</Label>
                       <Input
                         id="emergencyContactEmail"
                         type="email"
@@ -442,7 +464,7 @@ export default function Signup() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="emergencyContactRelationship">Relationship *</Label>
+                    <Label htmlFor="emergencyContactRelationship">{t('signup.emergency_contact_relationship')} *</Label>
                     <Select onValueChange={(value) => form.setValue("emergencyContactRelationship", value)}>
                       <SelectTrigger data-testid="select-emergency-relationship">
                         <SelectValue placeholder="Select relationship" />
@@ -479,7 +501,7 @@ export default function Signup() {
 
               {/* Privacy Consents */}
               <div className="space-y-4 p-4 bg-blue-50 rounded-lg border">
-                <h3 className="font-semibold text-gray-900">Privacy and Data Consent *</h3>
+                <h3 className="font-semibold text-gray-900">{t('signup.privacy_consent')} *</h3>
                 
                 <div className="space-y-3">
                   <div className="flex items-start space-x-2">
@@ -563,14 +585,14 @@ export default function Signup() {
                 disabled={signupMutation.isPending}
                 data-testid="button-create-account"
               >
-                {signupMutation.isPending ? "Creating Account..." : "Create Account"}
+                {signupMutation.isPending ? "Creating Account..." : t('signup.create_account')}
               </Button>
             </form>
 
             <div className="text-center text-sm text-gray-600">
-              Already have an account?{" "}
+              {t('signup.already_have_account')}{" "}
               <a href="/api/login" className="text-blue-600 hover:underline" data-testid="link-sign-in">
-                Sign in here
+                {t('landing.sign_in')}
               </a>
             </div>
           </CardContent>
