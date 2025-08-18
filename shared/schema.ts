@@ -40,6 +40,9 @@ export const users = pgTable("users", {
   physicianContact: varchar("physician_contact"),
   emergencyContact: varchar("emergency_contact"),
   emergencyContactPhone: varchar("emergency_contact_phone"),
+  emergencyContactEmail: varchar("emergency_contact_email"),
+  emergencyContactRelationship: varchar("emergency_contact_relationship"),
+  emergencyContactConsent: boolean("emergency_contact_consent").default(false),
   // Privacy & Compliance Fields
   encryptedData: text("encrypted_data"), // encrypted PII storage
   dataProcessingConsent: boolean("data_processing_consent").default(false),

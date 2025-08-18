@@ -12,17 +12,29 @@ import StressTracking from "@/pages/stress-tracking";
 import Meditation from "@/pages/meditation";
 import ClinicianDashboard from "@/pages/clinician-dashboard";
 import ClinicalDashboard from "@/pages/clinicalDashboard";
+import EmergencyContactSetup from "@/pages/EmergencyContactSetup";
 import CrisisResources from "@/pages/crisis-resources";
 import NotFound from "@/pages/not-found";
 import Layout from "@/components/Layout";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
+
+  // Check if user needs to complete emergency contact setup
+  const needsEmergencyContactSetup = isAuthenticated && user && (
+    !user.emergencyContact || 
+    !user.emergencyContactEmail || 
+    !user.emergencyContactPhone || 
+    !user.emergencyContactConsent
+  );
 
   return (
     <Switch>
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
+      ) : needsEmergencyContactSetup ? (
+        // Force emergency contact setup before any other access
+        <Route path="*" component={EmergencyContactSetup} />
       ) : (
         <Layout>
           <Route path="/" component={Home} />

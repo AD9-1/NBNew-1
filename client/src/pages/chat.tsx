@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { CrisisDetectionService } from "@/components/crisis/CrisisDetectionService";
+// Crisis detection is handled server-side
 import CrisisInterventionModal from "@/components/crisis/CrisisInterventionModal";
 import type { ChatMessage } from "@shared/schema";
 
@@ -20,9 +20,10 @@ export default function Chat() {
   const [shareWithClinician, setShareWithClinician] = useState(false);
   const [showCrisisModal, setShowCrisisModal] = useState(false);
   const [crisisData, setCrisisData] = useState<{
-    assessmentType: string;
-    score: number;
-    severityLevel: string;
+    riskLevel: 'moderate' | 'high' | 'immediate';
+    triggeredKeywords?: string[];
+    emergencyContacted?: boolean;
+    hotline?: string;
   } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -41,10 +42,21 @@ export default function Chat() {
       });
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       setMessage("");
       queryClient.invalidateQueries({ queryKey: ['/api/chat/history'] });
       scrollToBottom();
+      
+      // Handle crisis detection response
+      if (data.crisisDetected || data.riskAssessment?.crisisDetected) {
+        setCrisisData({
+          riskLevel: data.riskAssessment?.crisisLevel || 'high',
+          triggeredKeywords: data.riskAssessment?.triggeredKeywords,
+          emergencyContacted: data.emergencyContacted,
+          hotline: data.hotline || '988'
+        });
+        setShowCrisisModal(true);
+      }
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -167,6 +179,13 @@ export default function Chat() {
                 Hello! I'm NeuroBridge, your supportive mental health companion. 
                 I'm here to listen and provide guidance. How are you feeling today?
               </p>
+              <div className="bg-red-50 border border-red-200 rounded p-3 mt-3 text-sm">
+                <p className="text-red-800 font-medium">🚨 Crisis Detection Active</p>
+                <p className="text-red-700 text-xs mt-1">
+                  Our AI monitors for self-harm indicators. If detected, 988 Crisis Line 
+                  and your emergency contact will be notified immediately.
+                </p>
+              </div>
               <p className="text-xs text-gray-500 mt-2">
                 {new Date().toLocaleTimeString()}
               </p>

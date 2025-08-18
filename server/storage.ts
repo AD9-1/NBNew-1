@@ -34,6 +34,13 @@ export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateEmergencyContact(userId: string, emergencyContact: {
+    name: string;
+    phone: string;
+    email: string;
+    relationship: string;
+    consent: boolean;
+  }): Promise<User>;
   
   // Privacy compliance operations
   updatePrivacyConsent(userId: string, consent: {
@@ -102,6 +109,28 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       })
+      .returning();
+    return user;
+  }
+
+  async updateEmergencyContact(userId: string, emergencyContact: {
+    name: string;
+    phone: string;
+    email: string;
+    relationship: string;
+    consent: boolean;
+  }): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({
+        emergencyContact: emergencyContact.name,
+        emergencyContactPhone: emergencyContact.phone,
+        emergencyContactEmail: emergencyContact.email,
+        emergencyContactRelationship: emergencyContact.relationship,
+        emergencyContactConsent: emergencyContact.consent,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
       .returning();
     return user;
   }

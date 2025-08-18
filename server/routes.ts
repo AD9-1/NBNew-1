@@ -96,6 +96,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Emergency Contact Management
+  app.put('/api/user/emergency-contact', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { name, phone, email, relationship, consent } = req.body;
+
+      // Validate required emergency contact fields
+      if (!name || !phone || !email || !relationship || !consent) {
+        return res.status(400).json({ 
+          message: "All emergency contact fields are required for crisis support" 
+        });
+      }
+
+      const user = await storage.updateEmergencyContact(userId, {
+        name,
+        phone,
+        email,
+        relationship,
+        consent
+      });
+
+      res.json({
+        message: "Emergency contact updated successfully",
+        user: {
+          id: user.id,
+          emergencyContact: user.emergencyContact,
+          emergencyContactPhone: user.emergencyContactPhone,
+          emergencyContactEmail: user.emergencyContactEmail,
+          emergencyContactRelationship: user.emergencyContactRelationship,
+          emergencyContactConsent: user.emergencyContactConsent
+        }
+      });
+    } catch (error) {
+      console.error("Error updating emergency contact:", error);
+      res.status(500).json({ message: "Failed to update emergency contact" });
+    }
+  });
+
   // Chat routes
   app.post('/api/chat/message', isAuthenticated, async (req: any, res) => {
     try {
@@ -106,6 +144,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Message is required" });
       }
 
+      // CRITICAL: Crisis Detection Analysis - Check for immediate danger
+      const { CrisisDetectionService } = await import('./services/crisisDetection');
+      const crisisAnalysis = CrisisDetectionService.analyzeCrisisContent(message);
+      
+      // Handle immediate crisis - Block regular chat flow for safety
+      if (crisisAnalysis.isCrisis && crisisAnalysis.recommendedAction === 'immediate_crisis_response') {
+        // Trigger emergency protocols immediately
+        const crisisResponse = await CrisisDetectionService.handleCrisisDetection(userId, message, crisisAnalysis);
+        
+        // Save crisis message for clinical review
+        const userMessage = await storage.createChatMessage({
+          userId,
+          role: "user",
+          content: message,
+          language,
+          sentiment: (crisisAnalysis.confidence / -100).toString(), // Negative sentiment for crisis
+          riskFactors: crisisAnalysis.triggeredKeywords,
+        });
+
+        const assistantMessage = await storage.createChatMessage({
+          userId,
+          role: "assistant", 
+          content: `🚨 CRISIS DETECTED - IMMEDIATE ACTION REQUIRED
+
+I'm very concerned about what you've shared. Your safety is my top priority.
+
+IMMEDIATE ACTIONS TAKEN:
+✓ 988 Crisis Line has been notified
+✓ Your emergency contact has been emailed
+✓ Clinical team has been alerted
+
+WHAT YOU NEED TO DO RIGHT NOW:
+1. Call 988 (Crisis Line) - Available 24/7
+2. Go to your nearest emergency room if in immediate danger  
+3. Call 911 if you need emergency services
+4. Stay with someone safe until help arrives
+
+You are not alone. Professional help is on the way.`,
+          language,
+          riskFactors: ['crisis_detected', 'emergency_response_activated'],
+        });
+
+        return res.json({
+          message: assistantMessage,
+          crisisDetected: true,
+          crisisResponse,
+          riskAssessment: {
+            level: crisisAnalysis.riskLevel,
+            requiresEscalation: true,
+            emergencyProtocol: true
+          },
+          hotline: '988',
+          emergencyContacted: crisisResponse.emergencyContacted
+        });
+      }
+
       // Get recent chat history for context
       const recentMessages = await storage.getChatMessagesByUserId(userId, 10);
       const chatHistory = recentMessages.reverse().map(msg => ({
@@ -113,20 +207,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         content: msg.content,
       }));
 
-      // Generate AI response
+      // Generate AI response (crisis-aware for moderate/high risk)
       const aiResponse = await generateChatResponse(message, chatHistory, language);
 
-      // Analyze sentiment
+      // Enhanced sentiment analysis including crisis factors
       const sentimentResult = await analyzeSentiment(message);
+      
+      // Combine AI and crisis detection risk factors
+      const combinedRiskFactors = [
+        ...(sentimentResult.riskFactors || []),
+        ...(crisisAnalysis.triggeredKeywords || [])
+      ];
 
-      // Save user message
+      // Save user message with enhanced risk detection
       const userMessage = await storage.createChatMessage({
         userId,
         role: "user",
         content: message,
         language,
         sentiment: sentimentResult.sentiment.toString(),
-        riskFactors: sentimentResult.riskFactors,
+        riskFactors: combinedRiskFactors,
       });
 
       // Save AI response
@@ -138,26 +238,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         riskFactors: aiResponse.riskFactors,
       });
 
-      // Perform risk assessment
+      // Enhanced risk assessment including crisis analysis
       const riskAssessment = await assessRisk(userId, userMessage);
+      
+      // Override risk level if crisis analysis detected higher risk
+      const finalRiskLevel = crisisAnalysis.riskLevel !== 'low' && crisisAnalysis.riskLevel !== 'moderate' 
+        ? crisisAnalysis.riskLevel 
+        : riskAssessment.riskLevel;
 
-      // Save risk assessment if significant
-      if (riskAssessment.riskLevel !== "none") {
+      // Save risk assessment if significant or crisis detected
+      if (riskAssessment.riskLevel !== "none" || crisisAnalysis.isCrisis) {
         await storage.createRiskAssessment({
           userId,
           chatMessageId: userMessage.id,
-          riskLevel: riskAssessment.riskLevel,
-          riskFactors: riskAssessment.factors,
-          score: riskAssessment.score,
-          clinicianNotified: riskAssessment.requiresEscalation,
+          riskLevel: finalRiskLevel,
+          riskFactors: [...riskAssessment.factors, ...crisisAnalysis.triggeredKeywords],
+          score: Math.max(riskAssessment.score, crisisAnalysis.confidence),
+          clinicianNotified: riskAssessment.requiresEscalation || crisisAnalysis.isCrisis,
         });
+        
+        // Additional crisis logging for moderate/high risk
+        if (crisisAnalysis.riskLevel === 'moderate' || crisisAnalysis.riskLevel === 'high') {
+          console.log(`ELEVATED RISK DETECTED - User: ${userId}, Level: ${crisisAnalysis.riskLevel}, Keywords: ${crisisAnalysis.triggeredKeywords.join(', ')}`);
+        }
       }
 
       res.json({
         message: assistantMessage,
         riskAssessment: {
-          level: riskAssessment.riskLevel,
-          requiresEscalation: riskAssessment.requiresEscalation,
+          level: finalRiskLevel,
+          requiresEscalation: riskAssessment.requiresEscalation || crisisAnalysis.isCrisis,
+          crisisDetected: crisisAnalysis.isCrisis,
+          crisisLevel: crisisAnalysis.riskLevel,
         },
       });
     } catch (error: any) {

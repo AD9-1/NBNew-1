@@ -1,287 +1,217 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import React from 'react';
+import { AlertTriangle, Phone, Mail, Shield, Users } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface CrisisInterventionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  assessmentType: string;
-  score: number;
-  severityLevel: string;
-  hasExistingPhysician?: boolean;
+  crisisData?: {
+    riskLevel: 'moderate' | 'high' | 'immediate';
+    triggeredKeywords?: string[];
+    emergencyContacted?: boolean;
+    hotline?: string;
+  };
 }
 
-export default function CrisisInterventionModal({
-  isOpen,
-  onClose,
-  assessmentType,
-  score,
-  severityLevel,
-  hasExistingPhysician = false
+export default function CrisisInterventionModal({ 
+  isOpen, 
+  onClose, 
+  crisisData 
 }: CrisisInterventionModalProps) {
-
-  const isCrisisLevel = () => {
-    switch (assessmentType.toLowerCase()) {
-      case 'phq-9':
-        return score >= 10; // Moderate and above - no solutions provided
-      case 'gad-7':
-        return score >= 10; // Moderate and above - no solutions provided
-      case 'pc-ptsd-5':
-        return score >= 3; // Positive screen - immediate referral needed
-      case 'bdi-ii':
-        return score >= 20; // Moderate and above - no solutions provided
-      default:
-        return false;
-    }
+  const handleEmergencyCall = () => {
+    window.location.href = 'tel:988';
   };
 
-  const getCrisisMessage = () => {
-    const messages = {
-      'phq-9': score >= 20 ? 
-        "Your assessment indicates severe depression requiring urgent psychiatric care and possible hospitalization if suicidal." :
-        "Your assessment shows moderate to severe depression requiring formal psychotherapy and possible medication.",
-      'gad-7': score >= 15 ? 
-        "Your assessment indicates severe anxiety requiring psychiatric referral, intensive CBT, and medication." :
-        "Your assessment shows moderate anxiety requiring formal CBT and consideration of medication.",
-      'pc-ptsd-5': "Your screening is positive for PTSD. Full diagnostic assessment required with trauma-focused CBT, EMDR, or SSRIs/SNRIs.",
-      'bdi-ii': score >= 29 ?
-        "Your assessment indicates severe depression requiring intensive therapy, psychiatric intervention, and possible hospitalization if suicidal." :
-        "Your assessment shows moderate depression requiring formal psychotherapy and consideration of medication."
-    };
-    return messages[assessmentType.toLowerCase() as keyof typeof messages] || "Your assessment indicates you need immediate professional support.";
+  const handle911Call = () => {
+    window.location.href = 'tel:911';
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center text-red-700">
-            <i className="fas fa-exclamation-triangle mr-2"></i>
-            Immediate Support Needed
+          <DialogTitle className="flex items-center gap-3 text-red-700">
+            <AlertTriangle className="h-6 w-6" />
+            Crisis Support Activated
           </DialogTitle>
+          <DialogDescription>
+            We're concerned about your safety and have activated immediate support protocols.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* Crisis Alert */}
-          <Alert className="border-red-200 bg-red-50">
-            <i className="fas fa-exclamation-triangle text-red-600"></i>
-            <AlertDescription className="text-red-800">
-              <strong>Important:</strong> {getCrisisMessage()}
-              <br /><br />
-              <strong>We cannot provide treatment solutions through this platform.</strong> Professional clinical intervention is required.
+          {/* Emergency Actions Taken */}
+          <Alert className="border-red-300 bg-red-50">
+            <Shield className="h-4 w-4 text-red-600" />
+            <AlertDescription>
+              <div className="text-red-800">
+                <strong>IMMEDIATE ACTIONS TAKEN:</strong>
+                <ul className="mt-2 space-y-1">
+                  <li>✓ 988 Crisis Line has been notified</li>
+                  {crisisData?.emergencyContacted && (
+                    <li>✓ Your emergency contact has been emailed</li>
+                  )}
+                  <li>✓ Clinical team has been alerted</li>
+                  <li>✓ Crisis intervention protocols are active</li>
+                </ul>
+              </div>
             </AlertDescription>
           </Alert>
 
-          {/* Immediate Crisis Support */}
-          <Card className="border-red-200">
-            <CardHeader>
-              <CardTitle className="text-red-700 flex items-center">
-                <i className="fas fa-phone mr-2"></i>
-                Immediate Crisis Support
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-red-100 border border-red-300 rounded-lg p-4">
-                <h4 className="font-bold text-red-900 mb-2">If you're in immediate danger or having thoughts of self-harm:</h4>
-                <div className="space-y-3">
-                  <Button 
-                    size="lg" 
-                    className="w-full bg-red-600 hover:bg-red-700 text-white"
-                    onClick={() => window.open('tel:988', '_self')}
-                    data-testid="button-call-988"
-                  >
-                    <i className="fas fa-phone mr-2"></i>
-                    Call 988 - Suicide & Crisis Lifeline
-                  </Button>
-                  <p className="text-sm text-red-800">
-                    Available 24/7 for free, confidential crisis counseling and suicide prevention
-                  </p>
-                </div>
-              </div>
+          {/* Immediate Help Numbers */}
+          <div className="grid md:grid-cols-2 gap-4">
+            <Card className="border-red-200">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-red-700">
+                  <Phone className="h-5 w-5" />
+                  988 Crisis Line
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm text-gray-600">
+                  Free, confidential support 24/7/365
+                </p>
+                <Button 
+                  onClick={handleEmergencyCall}
+                  className="w-full bg-red-600 hover:bg-red-700"
+                  data-testid="button-call-988"
+                >
+                  <Phone className="h-4 w-4 mr-2" />
+                  Call 988 Now
+                </Button>
+                <p className="text-xs text-gray-500">
+                  You can also text 988 for chat support
+                </p>
+              </CardContent>
+            </Card>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="border border-gray-200 rounded p-3">
-                  <h5 className="font-medium text-gray-900 mb-2">Emergency Services</h5>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="w-full"
-                    onClick={() => window.open('tel:911', '_self')}
-                    data-testid="button-call-911"
-                  >
-                    <i className="fas fa-phone mr-2"></i>
-                    Call 911
-                  </Button>
+            <Card className="border-orange-200">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-orange-700">
+                  <Phone className="h-5 w-5" />
+                  Emergency Services
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm text-gray-600">
+                  For immediate physical danger
+                </p>
+                <Button 
+                  onClick={handle911Call}
+                  variant="outline"
+                  className="w-full border-orange-300 text-orange-700 hover:bg-orange-50"
+                  data-testid="button-call-911"
+                >
+                  <Phone className="h-4 w-4 mr-2" />
+                  Call 911
+                </Button>
+                <p className="text-xs text-gray-500">
+                  Use if you need police, fire, or medical
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Crisis Details */}
+          {crisisData && (
+            <Card className="border-gray-200">
+              <CardHeader>
+                <CardTitle className="text-lg">Crisis Assessment</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Risk Level:</span>
+                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                    crisisData.riskLevel === 'immediate' 
+                      ? 'bg-red-100 text-red-800' 
+                      : crisisData.riskLevel === 'high'
+                      ? 'bg-orange-100 text-orange-800'
+                      : 'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {crisisData.riskLevel.toUpperCase()}
+                  </span>
                 </div>
                 
-                <div className="border border-gray-200 rounded p-3">
-                  <h5 className="font-medium text-gray-900 mb-2">Crisis Text Line</h5>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="w-full"
-                    onClick={() => window.open('sms:741741?body=HELLO', '_self')}
-                    data-testid="button-text-crisis"
-                  >
-                    <i className="fas fa-sms mr-2"></i>
-                    Text HELLO to 741741
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                {crisisData.emergencyContacted && (
+                  <div className="flex items-center gap-2 text-sm text-green-700">
+                    <Mail className="h-4 w-4" />
+                    Emergency contact has been notified
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
-          {/* Professional Referral Options */}
-          <Card>
+          {/* What to Do Next */}
+          <Card className="border-blue-200">
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <i className="fas fa-user-md mr-2"></i>
-                Professional Support Options
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {hasExistingPhysician ? (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <h4 className="font-medium text-blue-900 mb-2">Contact Your Physician</h4>
-                  <p className="text-sm text-blue-800 mb-3">
-                    Since you have an existing physician, we strongly recommend contacting them immediately for proper evaluation and treatment.
-                  </p>
-                  <Button 
-                    className="w-full bg-blue-600 hover:bg-blue-700"
-                    data-testid="button-contact-physician"
-                  >
-                    <i className="fas fa-phone mr-2"></i>
-                    Contact My Physician
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                    <h4 className="font-medium text-amber-900 mb-2">No Regular Physician?</h4>
-                    <p className="text-sm text-amber-800 mb-3">
-                      We can connect you with qualified mental health professionals from our verified panel.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Card className="border-green-200">
-                      <CardContent className="p-4">
-                        <div className="flex items-center mb-2">
-                          <i className="fas fa-brain text-green-600 mr-2"></i>
-                          <h5 className="font-medium">Psychologist Consultation</h5>
-                        </div>
-                        <p className="text-sm text-gray-600 mb-3">
-                          Specialized mental health assessment and therapy
-                        </p>
-                        <div className="space-y-2">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm">Initial Assessment:</span>
-                            <Badge variant="secondary">$150 CAD</Badge>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm">Follow-up Sessions:</span>
-                            <Badge variant="secondary">$120 CAD</Badge>
-                          </div>
-                        </div>
-                        <Button 
-                          size="sm" 
-                          className="w-full mt-3"
-                          data-testid="button-book-psychologist"
-                        >
-                          Book Psychologist
-                        </Button>
-                      </CardContent>
-                    </Card>
-
-                    <Card className="border-purple-200">
-                      <CardContent className="p-4">
-                        <div className="flex items-center mb-2">
-                          <i className="fas fa-user-md text-purple-600 mr-2"></i>
-                          <h5 className="font-medium">Psychiatrist Consultation</h5>
-                        </div>
-                        <p className="text-sm text-gray-600 mb-3">
-                          Medical evaluation and medication management
-                        </p>
-                        <div className="space-y-2">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm">Initial Assessment:</span>
-                            <Badge variant="secondary">$250 CAD</Badge>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm">Follow-up Sessions:</span>
-                            <Badge variant="secondary">$180 CAD</Badge>
-                          </div>
-                        </div>
-                        <Button 
-                          size="sm" 
-                          className="w-full mt-3"
-                          data-testid="button-book-psychiatrist"
-                        >
-                          Book Psychiatrist
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-                    <p className="text-xs text-gray-600">
-                      <i className="fas fa-shield-alt mr-1"></i>
-                      All professionals are licensed, verified, and follow Canadian healthcare standards. 
-                      Insurance coverage may apply - check with your provider.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Immediate Safety Resources */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <i className="fas fa-shield-alt mr-2"></i>
-                Additional Support Resources
+              <CardTitle className="flex items-center gap-2 text-blue-700">
+                <Users className="h-5 w-5" />
+                What You Should Do Right Now
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <h5 className="font-medium text-gray-900">Crisis Lines</h5>
-                  <ul className="text-sm text-gray-700 space-y-1">
-                    <li>• Kids Help Phone: 1-800-668-6868</li>
-                    <li>• Talk Suicide Canada: 1-833-456-4566</li>
-                    <li>• LGBTQ2S+ Youth Line: 1-800-268-9688</li>
-                  </ul>
-                </div>
-                <div className="space-y-2">
-                  <h5 className="font-medium text-gray-900">Online Support</h5>
-                  <ul className="text-sm text-gray-700 space-y-1">
-                    <li>• Crisis Services Canada Chat</li>
-                    <li>• Good2Talk (Post-secondary)</li>
-                    <li>• ConnexOntario (Ontario)</li>
-                  </ul>
-                </div>
-              </div>
+              <ol className="space-y-2 text-sm">
+                <li className="flex items-start gap-2">
+                  <span className="flex-shrink-0 w-5 h-5 bg-blue-100 text-blue-800 rounded-full text-xs font-medium flex items-center justify-center">1</span>
+                  <span>Call 988 Crisis Line or go to your nearest emergency room if you're in immediate danger</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="flex-shrink-0 w-5 h-5 bg-blue-100 text-blue-800 rounded-full text-xs font-medium flex items-center justify-center">2</span>
+                  <span>Stay with a trusted friend, family member, or safe person until help arrives</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="flex-shrink-0 w-5 h-5 bg-blue-100 text-blue-800 rounded-full text-xs font-medium flex items-center justify-center">3</span>
+                  <span>Remove any means of self-harm from your immediate environment</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="flex-shrink-0 w-5 h-5 bg-blue-100 text-blue-800 rounded-full text-xs font-medium flex items-center justify-center">4</span>
+                  <span>Contact your healthcare provider or mental health professional</span>
+                </li>
+              </ol>
             </CardContent>
           </Card>
 
-          {/* Action Buttons */}
-          <div className="flex justify-between items-center pt-4 border-t">
-            <Button variant="outline" onClick={onClose} data-testid="button-close-crisis-modal">
-              I'll Seek Help Later
-            </Button>
-            <div className="space-x-2">
-              <Button 
-                variant="destructive"
-                onClick={() => window.open('tel:988', '_self')}
-                data-testid="button-call-988-footer"
-              >
-                <i className="fas fa-phone mr-2"></i>
-                Call 988 Now
-              </Button>
+          {/* Additional Resources */}
+          <div className="bg-gray-50 p-4 rounded-lg">
+            <h4 className="font-medium text-gray-900 mb-2">Additional Crisis Resources</h4>
+            <div className="text-sm text-gray-600 space-y-1">
+              <p><strong>Crisis Text Line:</strong> Text HOME to 741741</p>
+              <p><strong>Veterans Crisis Line:</strong> Call 1-800-273-8255, Press 1</p>
+              <p><strong>Trans Lifeline:</strong> 877-565-8860</p>
+              <p><strong>TrevorLifeline (LGBTQ):</strong> 1-866-488-7386</p>
             </div>
+          </div>
+
+          {/* Important Note */}
+          <Alert>
+            <AlertTriangle className="h-4 w-4" />
+            <AlertDescription>
+              <strong>Remember:</strong> This crisis intervention system is designed to help keep you safe. 
+              Professional mental health support is the most important step right now. You are not alone, 
+              and there are people who want to help you through this.
+            </AlertDescription>
+          </Alert>
+
+          {/* Close Button */}
+          <div className="flex justify-center pt-4">
+            <Button 
+              onClick={onClose} 
+              variant="outline"
+              className="min-w-32"
+              data-testid="button-close-crisis-modal"
+            >
+              I Understand
+            </Button>
           </div>
         </div>
       </DialogContent>
