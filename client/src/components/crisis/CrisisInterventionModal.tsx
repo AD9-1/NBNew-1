@@ -25,13 +25,13 @@ export default function CrisisInterventionModal({
   const isCrisisLevel = () => {
     switch (assessmentType.toLowerCase()) {
       case 'phq-9':
-        return score >= 20; // Severe depression
+        return score >= 10; // Moderate and above - no solutions provided
       case 'gad-7':
-        return score >= 15; // Severe anxiety
+        return score >= 10; // Moderate and above - no solutions provided
       case 'pc-ptsd-5':
-        return score >= 3; // Positive PTSD screen
+        return score >= 3; // Positive screen - immediate referral needed
       case 'bdi-ii':
-        return score >= 29; // Severe depression
+        return score >= 20; // Moderate and above - no solutions provided
       default:
         return false;
     }
@@ -39,10 +39,16 @@ export default function CrisisInterventionModal({
 
   const getCrisisMessage = () => {
     const messages = {
-      'phq-9': "Your assessment indicates severe depression symptoms that require immediate professional attention.",
-      'gad-7': "Your assessment shows severe anxiety symptoms that need immediate professional care.",
-      'pc-ptsd-5': "Your screening indicates potential PTSD symptoms that require specialized professional evaluation.",
-      'bdi-ii': "Your assessment shows severe depression symptoms requiring immediate professional intervention."
+      'phq-9': score >= 20 ? 
+        "Your assessment indicates severe depression requiring urgent psychiatric care and possible hospitalization if suicidal." :
+        "Your assessment shows moderate to severe depression requiring formal psychotherapy and possible medication.",
+      'gad-7': score >= 15 ? 
+        "Your assessment indicates severe anxiety requiring psychiatric referral, intensive CBT, and medication." :
+        "Your assessment shows moderate anxiety requiring formal CBT and consideration of medication.",
+      'pc-ptsd-5': "Your screening is positive for PTSD. Full diagnostic assessment required with trauma-focused CBT, EMDR, or SSRIs/SNRIs.",
+      'bdi-ii': score >= 29 ?
+        "Your assessment indicates severe depression requiring intensive therapy, psychiatric intervention, and possible hospitalization if suicidal." :
+        "Your assessment shows moderate depression requiring formal psychotherapy and consideration of medication."
     };
     return messages[assessmentType.toLowerCase() as keyof typeof messages] || "Your assessment indicates you need immediate professional support.";
   };
@@ -63,6 +69,8 @@ export default function CrisisInterventionModal({
             <i className="fas fa-exclamation-triangle text-red-600"></i>
             <AlertDescription className="text-red-800">
               <strong>Important:</strong> {getCrisisMessage()}
+              <br /><br />
+              <strong>We cannot provide treatment solutions through this platform.</strong> Professional clinical intervention is required.
             </AlertDescription>
           </Alert>
 

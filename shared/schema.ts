@@ -35,6 +35,10 @@ export const users = pgTable("users", {
   role: varchar("role").default("user"), // user, clinician, admin
   language: varchar("language").default("en"),
   province: varchar("province", { length: 2 }), // Province/Territory code (AB, BC, ON, etc.)
+  hasExistingPhysician: boolean("has_existing_physician").default(false),
+  physicianContact: varchar("physician_contact"),
+  emergencyContact: varchar("emergency_contact"),
+  emergencyContactPhone: varchar("emergency_contact_phone"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

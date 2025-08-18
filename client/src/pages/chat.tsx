@@ -5,8 +5,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import { CrisisDetectionService } from "@/components/crisis/CrisisDetectionService";
+import CrisisInterventionModal from "@/components/crisis/CrisisInterventionModal";
 import type { ChatMessage } from "@shared/schema";
 
 export default function Chat() {
@@ -15,6 +18,12 @@ export default function Chat() {
   const queryClient = useQueryClient();
   const [message, setMessage] = useState("");
   const [shareWithClinician, setShareWithClinician] = useState(false);
+  const [showCrisisModal, setShowCrisisModal] = useState(false);
+  const [crisisData, setCrisisData] = useState<{
+    assessmentType: string;
+    score: number;
+    severityLevel: string;
+  } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch chat history
@@ -68,6 +77,21 @@ export default function Chat() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim() || sendMessageMutation.isPending) return;
+    
+    // Check for crisis indicators before sending
+    const crisisIndicators = CrisisDetectionService.detectCrisis(message);
+    
+    if (CrisisDetectionService.shouldBlockResponse(crisisIndicators)) {
+      setCrisisData({
+        assessmentType: 'crisis-chat',
+        score: 25, // High crisis score
+        severityLevel: crisisIndicators.severity
+      });
+      setShowCrisisModal(true);
+      setMessage(""); // Clear the message
+      return;
+    }
+    
     sendMessageMutation.mutate(message);
   };
 
@@ -253,6 +277,21 @@ export default function Chat() {
           </div>
         </form>
       </div>
+
+      {/* Crisis Intervention Modal */}
+      {crisisData && (
+        <CrisisInterventionModal 
+          isOpen={showCrisisModal}
+          onClose={() => {
+            setShowCrisisModal(false);
+            setCrisisData(null);
+          }}
+          assessmentType={crisisData.assessmentType}
+          score={crisisData.score}
+          severityLevel={crisisData.severityLevel}
+          hasExistingPhysician={user?.hasExistingPhysician || false}
+        />
+      )}
     </div>
   );
 }

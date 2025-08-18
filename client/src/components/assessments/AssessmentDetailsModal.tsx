@@ -1,8 +1,11 @@
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import MeditationRecommendations from "@/components/meditation/MeditationRecommendations";
+import CrisisInterventionModal from "@/components/crisis/CrisisInterventionModal";
+import { useAuth } from "@/hooks/useAuth";
 import type { Assessment } from "@shared/schema";
 
 interface AssessmentDetailsModalProps {
@@ -11,6 +14,30 @@ interface AssessmentDetailsModalProps {
 }
 
 export default function AssessmentDetailsModal({ assessment, onClose }: AssessmentDetailsModalProps) {
+  const [showCrisisModal, setShowCrisisModal] = useState(false);
+  const { user } = useAuth();
+
+  const requiresCrisisIntervention = () => {
+    const { type, score } = assessment;
+    switch (type.toLowerCase()) {
+      case 'phq-9':
+        return score >= 10; // Moderate and above
+      case 'gad-7':
+        return score >= 10; // Moderate and above
+      case 'pc-ptsd-5':
+        return score >= 3; // Positive screen
+      case 'bdi-ii':
+        return score >= 20; // Moderate and above
+      default:
+        return false;
+    }
+  };
+
+  useEffect(() => {
+    if (requiresCrisisIntervention()) {
+      setShowCrisisModal(true);
+    }
+  }, [assessment]);
   const getRiskLevelColor = (riskLevel: string) => {
     switch (riskLevel) {
       case "high": return "bg-red-100 text-red-800";
@@ -209,12 +236,47 @@ export default function AssessmentDetailsModal({ assessment, onClose }: Assessme
             </CardContent>
           </Card>
 
-          {/* Meditation Recommendations */}
-          <MeditationRecommendations 
-            assessmentType={assessment.type}
-            score={assessment.score}
-            severityLevel={interpretation.level}
-          />
+          {/* Meditation Recommendations - Only show for low risk cases */}
+          {!requiresCrisisIntervention() && (
+            <MeditationRecommendations 
+              assessmentType={assessment.type}
+              score={assessment.score}
+              severityLevel={interpretation.level}
+            />
+          )}
+
+          {/* Crisis Warning for High-Risk Cases */}
+          {requiresCrisisIntervention() && (
+            <Card className="border-red-200 bg-red-50">
+              <CardContent className="p-6">
+                <div className="flex items-center mb-4">
+                  <i className="fas fa-exclamation-triangle text-red-600 mr-3 text-xl"></i>
+                  <div>
+                    <h3 className="font-bold text-red-900">Professional Intervention Required</h3>
+                    <p className="text-red-800 text-sm">Your assessment score indicates the need for immediate professional care.</p>
+                  </div>
+                </div>
+                
+                <div className="space-y-3">
+                  <Button 
+                    className="w-full bg-red-600 hover:bg-red-700"
+                    onClick={() => setShowCrisisModal(true)}
+                    data-testid="button-crisis-intervention"
+                  >
+                    <i className="fas fa-phone mr-2"></i>
+                    Get Professional Help Now
+                  </Button>
+                  
+                  <div className="text-center">
+                    <p className="text-xs text-red-700">
+                      <strong>We cannot provide treatment solutions through this platform for your current severity level.</strong><br />
+                      Professional clinical intervention is required for your safety and effective treatment.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Detailed Responses */}
           <Card>
@@ -270,6 +332,16 @@ export default function AssessmentDetailsModal({ assessment, onClose }: Assessme
         <div className="flex justify-end pt-4">
           <Button onClick={onClose}>Close</Button>
         </div>
+
+        {/* Crisis Intervention Modal */}
+        <CrisisInterventionModal 
+          isOpen={showCrisisModal}
+          onClose={() => setShowCrisisModal(false)}
+          assessmentType={assessment.type}
+          score={assessment.score}
+          severityLevel={interpretation.level}
+          hasExistingPhysician={user?.hasExistingPhysician || false}
+        />
       </DialogContent>
     </Dialog>
   );

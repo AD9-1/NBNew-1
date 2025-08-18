@@ -114,3 +114,19 @@ Preferred communication style: Simple, everyday language.
   - Safety warnings for severe cases requiring professional treatment
 - **Created comprehensive meditation recommendation system** with personalized practices based on assessment scores
 - **Added clinical recommendations** for each severity level with appropriate treatment pathways
+
+### Crisis Intervention & Professional Referral System
+- **Implemented crisis detection service** that identifies high-risk scenarios in chat messages and assessment results
+- **Created crisis intervention modal** with immediate crisis resources (988 crisis line) and professional referral options
+- **Added physician tracking** to user profiles (hasExistingPhysician field) for appropriate referral routing
+- **Built paid consultation system** for new patients without existing physicians:
+  - Psychologist consultations: $150 initial, $120 follow-up
+  - Psychiatrist consultations: $250 initial, $180 follow-up
+- **Integrated crisis detection into chat system** - blocks dangerous messages and redirects to crisis resources
+- **Enhanced assessment system** to automatically trigger crisis intervention for moderate-to-severe scores:
+  - PHQ-9: ≥10 (Moderate and above)
+  - GAD-7: ≥10 (Moderate and above) 
+  - PC-PTSD-5: ≥3 (Positive screen)
+  - BDI-II: ≥20 (Moderate and above)
+- **Added strict "no solutions" policy** - platform explicitly states it cannot provide treatment solutions for crisis-level scenarios
+- **Implemented professional intervention requirements** with clear messaging about the need for clinical care
