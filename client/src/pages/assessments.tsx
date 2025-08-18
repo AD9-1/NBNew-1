@@ -80,7 +80,7 @@ export default function Assessments() {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6 min-h-full pb-20 md:pb-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Mental Health Assessments</h1>
         <p className="text-gray-600">
