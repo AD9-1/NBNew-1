@@ -38,7 +38,7 @@ export default function Layout({ children }: LayoutProps) {
                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
                   Clinical Tools
                 </h3>
-                <SidebarLink href="/clinician-dashboard" icon="fas fa-tachometer-alt">
+                <SidebarLink href="/clinical-dashboard" icon="fas fa-shield-alt">
                   Clinical Dashboard
                 </SidebarLink>
               </div>
@@ -49,9 +49,6 @@ export default function Layout({ children }: LayoutProps) {
                 </h3>
                 <SidebarLink href="/crisis-resources" icon="fas fa-phone text-red-600">
                   Crisis Resources
-                </SidebarLink>
-                <SidebarLink href="/prescription-analysis" icon="fas fa-prescription-bottle">
-                  Prescription Analysis
                 </SidebarLink>
               </div>
             </nav>
@@ -71,7 +68,7 @@ export default function Layout({ children }: LayoutProps) {
             <MobileNavLink href="/assessments" icon="fas fa-clipboard-list" label="Assess" />
             <MobileNavLink href="/stress-tracking" icon="fas fa-chart-line" label="Track" />
             <MobileNavLink href="/meditation" icon="fas fa-leaf" label="Meditate" />
-            <MobileNavLink href="/clinician-dashboard" icon="fas fa-tachometer-alt" label="Dashboard" />
+            <MobileNavLink href="/clinical-dashboard" icon="fas fa-shield-alt" label="Clinical" />
           </nav>
         </div>
       )}

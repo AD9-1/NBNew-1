@@ -2,29 +2,38 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Shield, Users, AlertTriangle, Pill, FileText, Activity, Eye } from 'lucide-react';
+import { Shield, Users, AlertTriangle, Pill, FileText, Activity, Eye, Search, Stethoscope } from 'lucide-react';
 import { SecureClinicalLogin } from '@/components/clinical/SecureClinicalLogin';
+import PrescriptionAnalyzer from '@/components/prescriptions/PrescriptionAnalyzer';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 
+interface User {
+  id: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  role?: string;
+}
+
 export default function ClinicalDashboard() {
   const [hasAccess, setHasAccess] = useState(false);
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth() as { user: User | null; isAuthenticated: boolean };
 
   // Check if user has clinical role
   const hasClinicalRole = user?.role === 'clinician' || user?.role === 'admin';
 
-  const { data: riskAlerts, isLoading: loadingAlerts } = useQuery({
+  const { data: riskAlerts = [], isLoading: loadingAlerts } = useQuery({
     queryKey: ['/api/clinician/risk-alerts'],
     enabled: hasAccess && hasClinicalRole,
   });
 
-  const { data: prescriptions, isLoading: loadingPrescriptions } = useQuery({
+  const { data: prescriptions = [], isLoading: loadingPrescriptions } = useQuery({
     queryKey: ['/api/clinician/prescriptions'],
     enabled: hasAccess && hasClinicalRole,
   });
 
-  const { data: consultationNotes, isLoading: loadingNotes } = useQuery({
+  const { data: consultationNotes = [], isLoading: loadingNotes } = useQuery({
     queryKey: ['/api/clinician/consultation-notes'],
     enabled: hasAccess && hasClinicalRole,
   });
@@ -107,7 +116,7 @@ export default function ClinicalDashboard() {
         </Alert>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 bg-white shadow-sm">
+          <TabsList className="grid w-full grid-cols-5 bg-white shadow-sm">
             <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview">
               <Activity className="h-4 w-4" />
               Overview
@@ -119,6 +128,10 @@ export default function ClinicalDashboard() {
             <TabsTrigger value="prescriptions" className="flex items-center gap-2" data-testid="tab-prescriptions">
               <Pill className="h-4 w-4" />
               Prescriptions
+            </TabsTrigger>
+            <TabsTrigger value="prescription-analysis" className="flex items-center gap-2" data-testid="tab-prescription-analysis">
+              <Stethoscope className="h-4 w-4" />
+              Analysis
             </TabsTrigger>
             <TabsTrigger value="notes" className="flex items-center gap-2" data-testid="tab-consultation-notes">
               <FileText className="h-4 w-4" />
@@ -136,7 +149,7 @@ export default function ClinicalDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-red-600">
-                    {loadingAlerts ? '...' : riskAlerts?.length || 0}
+                    {loadingAlerts ? '...' : riskAlerts.length || 0}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Require immediate attention
@@ -151,7 +164,7 @@ export default function ClinicalDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-blue-600">
-                    {loadingPrescriptions ? '...' : prescriptions?.length || 0}
+                    {loadingPrescriptions ? '...' : prescriptions.length || 0}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Currently monitored
@@ -166,7 +179,7 @@ export default function ClinicalDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-green-600">
-                    {loadingNotes ? '...' : consultationNotes?.length || 0}
+                    {loadingNotes ? '...' : consultationNotes.length || 0}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Recent sessions documented
@@ -237,6 +250,40 @@ export default function ClinicalDashboard() {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Prescription Analysis Tab */}
+          <TabsContent value="prescription-analysis">
+            <div className="space-y-6">
+              {/* Analysis Header */}
+              <Card className="border-blue-200 bg-blue-50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Stethoscope className="h-6 w-6 text-blue-600" />
+                    AWS Comprehend Medical - Prescription Analysis
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div className="flex items-center gap-2">
+                      <Shield className="h-4 w-4 text-green-600" />
+                      <span>HIPAA Compliant Analysis</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Search className="h-4 w-4 text-blue-600" />
+                      <span>RxNorm Code Integration</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle className="h-4 w-4 text-orange-600" />
+                      <span>Drug Interaction Detection</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Prescription Analysis Component */}
+              <PrescriptionAnalyzer />
+            </div>
           </TabsContent>
 
           {/* Consultation Notes Tab */}

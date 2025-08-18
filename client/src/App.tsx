@@ -13,7 +13,6 @@ import Meditation from "@/pages/meditation";
 import ClinicianDashboard from "@/pages/clinician-dashboard";
 import ClinicalDashboard from "@/pages/clinicalDashboard";
 import CrisisResources from "@/pages/crisis-resources";
-import PrescriptionAnalysis from "@/pages/prescription-analysis";
 import NotFound from "@/pages/not-found";
 import Layout from "@/components/Layout";
 
@@ -34,7 +33,6 @@ function Router() {
           <Route path="/clinician-dashboard" component={ClinicianDashboard} />
           <Route path="/clinical-dashboard" component={ClinicalDashboard} />
           <Route path="/crisis-resources" component={CrisisResources} />
-          <Route path="/prescription-analysis" component={PrescriptionAnalysis} />
         </Layout>
       )}
       <Route component={NotFound} />
