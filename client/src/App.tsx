@@ -13,6 +13,7 @@ import Meditation from "@/pages/meditation";
 import ClinicianDashboard from "@/pages/clinician-dashboard";
 import ClinicalDashboard from "@/pages/clinicalDashboard";
 import QMSDashboard from "@/pages/qms-dashboard";
+import SamdDashboard from "@/pages/samd-dashboard";
 import EmergencyContactSetup from "@/pages/EmergencyContactSetup";
 import CrisisResources from "@/pages/crisis-resources";
 import WearableDevices from "@/pages/wearable-devices";
@@ -75,6 +76,7 @@ function Router() {
               <Route path="/clinician-dashboard" component={ClinicianDashboard} />
               <Route path="/clinical-dashboard" component={ClinicalDashboard} />
               <Route path="/qms" component={QMSDashboard} />
+              <Route path="/samd" component={SamdDashboard} />
             </>
           )}
         </Layout>

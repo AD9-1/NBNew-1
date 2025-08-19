@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import qmsRoutes from "./routes/qms";
+import samdRoutes from "./routes/samd";
 
 // Middleware to check if user has clinical privileges
 const isClinicianAuthenticated = async (req: any, res: any, next: any) => {
@@ -871,6 +872,9 @@ You are not alone. Professional help is on the way.`,
 
   // QMS Routes (Quality Management System) - for healthcare professionals only
   app.use("/api/qms", qmsRoutes);
+
+  // SaMD Routes (Software as Medical Device) - for healthcare professionals only
+  app.use("/api/samd", samdRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
