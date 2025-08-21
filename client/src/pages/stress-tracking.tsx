@@ -4,14 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import StressChart from "@/components/stress/StressChart";
-import { Clock, Heart, Activity, Brain, Zap, Info } from "lucide-react";
 import type { StressLevel } from "@shared/schema";
 
 export default function StressTracking() {
@@ -21,34 +17,8 @@ export default function StressTracking() {
   const [note, setNote] = useState("");
   const [timeFilter, setTimeFilter] = useState("7d");
 
-  const { data: stressLevels = [], isLoading } = useQuery<StressLevel[]>({
-    queryKey: ['/api/stress', timeFilter],
-    queryFn: async () => {
-      const days = timeFilter === "7d" ? 7 : timeFilter === "30d" ? 30 : 90;
-      const response = await fetch(`/api/stress?days=${days}`, {
-        credentials: 'include'
-      });
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      return response.json();
-    },
-    retry: false,
-  });
-
-  // Get stress insights including baseline period status
-  const { data: stressInsights, isLoading: insightsLoading } = useQuery({
-    queryKey: ['/api/stress/insights', timeFilter],
-    queryFn: async () => {
-      const days = timeFilter === "7d" ? 7 : timeFilter === "30d" ? 30 : 90;
-      const response = await fetch(`/api/stress/insights?days=${days}`, {
-        credentials: 'include'
-      });
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      return response.json();
-    },
+  const { data: stressLevels = [], isLoading } = useQuery({
+    queryKey: ['/api/stress', { days: timeFilter === "7d" ? 7 : timeFilter === "30d" ? 30 : 90 }],
     retry: false,
   });
 
@@ -64,7 +34,6 @@ export default function StressTracking() {
       setNote("");
       setCurrentStressLevel([5]);
       queryClient.invalidateQueries({ queryKey: ['/api/stress'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/stress', timeFilter] });
       toast({
         title: "Stress Level Recorded",
         description: "Your stress level has been saved successfully.",
@@ -91,9 +60,9 @@ export default function StressTracking() {
   });
 
   const getStressLevelColor = (level: number) => {
-    if (level <= 3) return "text-green-600";
-    if (level <= 6) return "text-yellow-600";
-    return "text-red-600";
+    if (level <= 3) return "text-success";
+    if (level <= 6) return "text-warning";
+    return "text-error";
   };
 
   const getStressLevelLabel = (level: number) => {
@@ -103,7 +72,7 @@ export default function StressTracking() {
   };
 
   const getInsights = () => {
-    if (!stressLevels || stressLevels.length < 2) return [];
+    if (stressLevels.length < 2) return [];
     
     const recent = stressLevels.slice(0, 7);
     const average = recent.reduce((sum: number, level: StressLevel) => sum + level.level, 0) / recent.length;
@@ -113,13 +82,13 @@ export default function StressTracking() {
     const insights = [];
     if (trend < -0.5) {
       insights.push({
-        icon: "fas fa-chart-line text-green-600",
+        icon: "fas fa-chart-line text-success",
         text: "Stress levels are improving",
         subtext: "Great progress this week!"
       });
     } else if (trend > 0.5) {
       insights.push({
-        icon: "fas fa-exclamation-triangle text-yellow-600",
+        icon: "fas fa-exclamation-triangle text-warning",
         text: "Stress levels are increasing",
         subtext: "Consider stress management techniques"
       });
@@ -127,7 +96,7 @@ export default function StressTracking() {
 
     if (average > 7) {
       insights.push({
-        icon: "fas fa-heart text-blue-600",
+        icon: "fas fa-heart text-primary",
         text: "Consider professional support",
         subtext: "High stress levels detected"
       });
@@ -152,186 +121,16 @@ export default function StressTracking() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-6xl" data-testid="stress-tracking-page">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2" data-testid="title-stress-tracking">Stress Tracking</h1>
-        <p className="text-gray-600" data-testid="subtitle-stress-tracking">
-          Advanced stress monitoring with wearable integration and AI-powered insights
-        </p>
+    <div className="p-6">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">Stress Level Tracking</h1>
+        <p className="text-gray-600">Monitor your stress patterns and identify trends over time</p>
       </div>
 
-      {/* Baseline Period Alert */}
-      {stressInsights?.baselinePeriod && (
-        <Alert className="mb-6 border-blue-300 bg-blue-50" data-testid="alert-baseline-period">
-          <Clock className="h-4 w-4 text-blue-600" />
-          <AlertDescription>
-            <div className="text-blue-800">
-              <h4 className="font-semibold mb-2">Building Your Personal Stress Baseline</h4>
-              <p className="mb-3">
-                We're collecting data for the next {stressInsights.daysRemaining} days to understand your unique stress patterns. 
-                This helps us provide more accurate insights and personalized recommendations.
-              </p>
-              <div className="flex items-center gap-3">
-                <Progress 
-                  value={(stressInsights.entriesCollected / stressInsights.recommendedEntries) * 100} 
-                  className="flex-1"
-                />
-                <span className="text-sm font-medium">
-                  {stressInsights.entriesCollected}/{stressInsights.recommendedEntries} entries
-                </span>
-              </div>
-            </div>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* Enhanced Insights Cards - Only show after baseline period */}
-      {stressInsights && !stressInsights.baselinePeriod && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
-          <Card data-testid="card-avg-stress">
-            <CardHeader className="pb-2">
-              <div className="flex items-center gap-2">
-                <Brain className="h-5 w-5 text-blue-500" />
-                <CardTitle className="text-lg">Avg Stress</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-blue-600" data-testid="value-avg-stress">
-                {stressInsights.avgStress}/10
-              </div>
-              <p className="text-sm text-gray-600">Past {timeFilter === "7d" ? "7 days" : timeFilter === "30d" ? "30 days" : "90 days"}</p>
-            </CardContent>
-          </Card>
-
-          <Card data-testid="card-avg-heart-rate">
-            <CardHeader className="pb-2">
-              <div className="flex items-center gap-2">
-                <Heart className="h-5 w-5 text-red-500" />
-                <CardTitle className="text-lg">Avg Heart Rate</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-red-600" data-testid="value-avg-heart-rate">
-                {stressInsights.avgHeartRate} BPM
-              </div>
-              <p className="text-sm text-gray-600">From wearable devices</p>
-            </CardContent>
-          </Card>
-
-          <Card data-testid="card-avg-hrv">
-            <CardHeader className="pb-2">
-              <div className="flex items-center gap-2">
-                <Activity className="h-5 w-5 text-green-500" />
-                <CardTitle className="text-lg">Heart Rate Variability</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600" data-testid="value-avg-hrv">
-                {stressInsights.avgHRV}ms
-              </div>
-              <p className="text-sm text-gray-600">Higher is better</p>
-            </CardContent>
-          </Card>
-
-          <Card data-testid="card-stress-trend">
-            <CardHeader className="pb-2">
-              <div className="flex items-center gap-2">
-                <Zap className="h-5 w-5 text-purple-500" />
-                <CardTitle className="text-lg">Trend</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-2">
-                <Badge 
-                  variant={stressInsights.trends?.trend === 'decreasing' ? 'default' : 
-                          stressInsights.trends?.trend === 'increasing' ? 'destructive' : 'secondary'}
-                  data-testid="badge-stress-trend"
-                >
-                  {stressInsights.trends?.trend === 'decreasing' ? '↓ Improving' :
-                   stressInsights.trends?.trend === 'increasing' ? '↑ Increasing' : '→ Stable'}
-                </Badge>
-              </div>
-              <p className="text-sm text-gray-600 mt-1">
-                {stressInsights.trends?.change && `${Math.abs(stressInsights.trends.change)} point change`}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Correlations and Recommendations - Only show after baseline */}
-      {stressInsights && !stressInsights.baselinePeriod && stressInsights.correlations && (
-        <div className="grid gap-6 md:grid-cols-2 mb-6">
-          <Card data-testid="card-correlations">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Info className="h-5 w-5" />
-                Stress Correlations
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center" data-testid="correlation-sleep">
-                  <span className="text-sm">Sleep Quality</span>
-                  <Badge variant={Math.abs(stressInsights.correlations.sleepStress) > 0.5 ? 'default' : 'secondary'}>
-                    {Math.round(Math.abs(stressInsights.correlations.sleepStress) * 100)}% correlation
-                  </Badge>
-                </div>
-                <div className="flex justify-between items-center" data-testid="correlation-activity">
-                  <span className="text-sm">Physical Activity</span>
-                  <Badge variant={Math.abs(stressInsights.correlations.activityStress) > 0.3 ? 'default' : 'secondary'}>
-                    {Math.round(Math.abs(stressInsights.correlations.activityStress) * 100)}% correlation
-                  </Badge>
-                </div>
-                <div className="flex justify-between items-center" data-testid="correlation-heart-rate">
-                  <span className="text-sm">Heart Rate</span>
-                  <Badge variant={Math.abs(stressInsights.correlations.heartRateStress) > 0.5 ? 'default' : 'secondary'}>
-                    {Math.round(Math.abs(stressInsights.correlations.heartRateStress) * 100)}% correlation
-                  </Badge>
-                </div>
-                <div className="flex justify-between items-center" data-testid="correlation-hrv">
-                  <span className="text-sm">Heart Rate Variability</span>
-                  <Badge variant={Math.abs(stressInsights.correlations.hrvStress) > 0.4 ? 'default' : 'secondary'}>
-                    {Math.round(Math.abs(stressInsights.correlations.hrvStress) * 100)}% correlation
-                  </Badge>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card data-testid="card-recommendations">
-            <CardHeader>
-              <CardTitle>Personalized Recommendations</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {stressInsights.recommendations?.length > 0 ? (
-                  stressInsights.recommendations.map((recommendation: string, index: number) => (
-                    <div key={index} className="flex items-start gap-3" data-testid={`recommendation-${index}`}>
-                      <div className="w-2 h-2 rounded-full bg-blue-500 mt-2 flex-shrink-0" />
-                      <p className="text-sm text-gray-700">{recommendation}</p>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-gray-500">Keep tracking to get personalized recommendations.</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Manual Stress Input */}
-
-      <Card className="mb-6" data-testid="card-manual-stress-input">
+      {/* Quick Stress Input */}
+      <Card className="mb-6">
         <CardHeader>
-          <CardTitle>Record Your Current Stress Level</CardTitle>
-          <p className="text-sm text-gray-600">
-            {stressInsights?.baselinePeriod ? 
-              "Help us understand your baseline stress patterns" : 
-              "Track your stress levels with detailed insights"
-            }
-          </p>
+          <CardTitle>How are you feeling right now?</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-6">
@@ -445,7 +244,7 @@ export default function StressTracking() {
               <div className="space-y-4">
                 {getInsights().map((insight, index) => (
                   <div key={index} className="flex items-start space-x-3">
-                    <i className={`${insight.icon} mt-1 text-base`}></i>
+                    <i className={`${insight.icon} mt-1`}></i>
                     <div>
                       <p className="text-sm font-medium text-gray-900">{insight.text}</p>
                       <p className="text-xs text-gray-600">{insight.subtext}</p>
@@ -491,21 +290,6 @@ export default function StressTracking() {
                   data-testid="button-take-assessment"
                 >
                   <a href="/assessments">Take Assessment</a>
-                </Button>
-              </div>
-              <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
-                <div className="flex items-center space-x-2 mb-2">
-                  <i className="fas fa-comments text-purple-600"></i>
-                  <span className="text-sm font-medium text-purple-900">AI Support Chat</span>
-                </div>
-                <p className="text-xs text-purple-700 mb-2">Get personalized support and coping strategies</p>
-                <Button
-                  size="sm"
-                  className="text-xs bg-purple-600 hover:bg-purple-700 text-white"
-                  asChild
-                  data-testid="button-start-chat"
-                >
-                  <a href="/chat">Start Chat</a>
                 </Button>
               </div>
             </div>

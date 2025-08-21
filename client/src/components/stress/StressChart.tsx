@@ -20,9 +20,9 @@ export default function StressChart({ data, timeFilter }: StressChartProps) {
 
   const maxLevel = Math.max(...data.map(d => d.level));
   const getStressColor = (level: number) => {
-    if (level <= 3) return "bg-green-500";
-    if (level <= 6) return "bg-yellow-500";
-    return "bg-red-500";
+    if (level <= 3) return "bg-success";
+    if (level <= 6) return "bg-warning";
+    return "bg-error";
   };
 
   const getDayLabel = (date: Date) => {
@@ -31,10 +31,9 @@ export default function StressChart({ data, timeFilter }: StressChartProps) {
 
   // Group data by day and get average for that day
   const dailyData = data.reduce((acc, item) => {
-    const recordedAt = item.recordedAt ? new Date(item.recordedAt) : new Date();
-    const dateKey = recordedAt.toDateString();
+    const dateKey = new Date(item.recordedAt).toDateString();
     if (!acc[dateKey]) {
-      acc[dateKey] = { levels: [], date: recordedAt };
+      acc[dateKey] = { levels: [], date: new Date(item.recordedAt) };
     }
     acc[dateKey].levels.push(item.level);
     return acc;

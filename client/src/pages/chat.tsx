@@ -5,11 +5,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
-// Crisis detection is handled server-side
-import CrisisInterventionModal from "@/components/crisis/CrisisInterventionModal";
 import type { ChatMessage } from "@shared/schema";
 
 export default function Chat() {
@@ -18,13 +15,6 @@ export default function Chat() {
   const queryClient = useQueryClient();
   const [message, setMessage] = useState("");
   const [shareWithClinician, setShareWithClinician] = useState(false);
-  const [showCrisisModal, setShowCrisisModal] = useState(false);
-  const [crisisData, setCrisisData] = useState<{
-    riskLevel: 'moderate' | 'high' | 'immediate';
-    triggeredKeywords?: string[];
-    emergencyContacted?: boolean;
-    hotline?: string;
-  } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch chat history
@@ -42,21 +32,10 @@ export default function Chat() {
       });
       return response.json();
     },
-    onSuccess: (data: any) => {
+    onSuccess: () => {
       setMessage("");
       queryClient.invalidateQueries({ queryKey: ['/api/chat/history'] });
       scrollToBottom();
-      
-      // Handle crisis detection response
-      if (data.crisisDetected || data.riskAssessment?.crisisDetected) {
-        setCrisisData({
-          riskLevel: data.riskAssessment?.crisisLevel || 'high',
-          triggeredKeywords: data.riskAssessment?.triggeredKeywords,
-          emergencyContacted: data.emergencyContacted,
-          hotline: data.hotline || '988'
-        });
-        setShowCrisisModal(true);
-      }
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -89,21 +68,6 @@ export default function Chat() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim() || sendMessageMutation.isPending) return;
-    
-    // Check for crisis indicators before sending
-    const crisisIndicators = CrisisDetectionService.detectCrisis(message);
-    
-    if (CrisisDetectionService.shouldBlockResponse(crisisIndicators)) {
-      setCrisisData({
-        assessmentType: 'crisis-chat',
-        score: 25, // High crisis score
-        severityLevel: crisisIndicators.severity
-      });
-      setShowCrisisModal(true);
-      setMessage(""); // Clear the message
-      return;
-    }
-    
     sendMessageMutation.mutate(message);
   };
 
@@ -179,13 +143,6 @@ export default function Chat() {
                 Hello! I'm NeuroBridge, your supportive mental health companion. 
                 I'm here to listen and provide guidance. How are you feeling today?
               </p>
-              <div className="bg-red-50 border border-red-200 rounded p-3 mt-3 text-sm">
-                <p className="text-red-800 font-medium">🚨 Crisis Detection Active</p>
-                <p className="text-red-700 text-xs mt-1">
-                  Our AI monitors for self-harm indicators. If detected, 988 Crisis Line 
-                  and your emergency contact will be notified immediately.
-                </p>
-              </div>
               <p className="text-xs text-gray-500 mt-2">
                 {new Date().toLocaleTimeString()}
               </p>
@@ -296,21 +253,6 @@ export default function Chat() {
           </div>
         </form>
       </div>
-
-      {/* Crisis Intervention Modal */}
-      {crisisData && (
-        <CrisisInterventionModal 
-          isOpen={showCrisisModal}
-          onClose={() => {
-            setShowCrisisModal(false);
-            setCrisisData(null);
-          }}
-          assessmentType={crisisData.assessmentType}
-          score={crisisData.score}
-          severityLevel={crisisData.severityLevel}
-          hasExistingPhysician={user?.hasExistingPhysician || false}
-        />
-      )}
     </div>
   );
 }

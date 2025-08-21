@@ -1,43 +1,59 @@
 # NeuroBridge: Mental Health Support Platform
 
 ## Overview
-NeuroBridge is a privacy-first, multilingual AI chatbot platform for early detection and supportive intervention for anxiety, depression, and PTSD in youth, veterans, and Indigenous communities. It integrates wearable data with conversational AI, offers standardized mental health assessments, stress tracking, guided meditation, and risk assessment. The platform provides provincial mental health resources, supports English, French, and Inuktitut, and maintains strict privacy while allowing clinical oversight. Its vision is to bridge human mental health needs with AI-powered care. The project aims to be a certified Software as a Medical Device (SaMD) and adhere to comprehensive Quality Management System (QMS) standards for Health Canada compliance.
+
+NeuroBridge is a privacy-first, multilingual AI chatbot platform designed to detect early signs of anxiety, depression, and PTSD in youth, veterans, and Indigenous communities. The application integrates wearable data with conversational AI to provide supportive mental health interventions while maintaining strict privacy standards and enabling clinical oversight when necessary.
+
+The platform features standardized mental health assessments (PHQ-9, GAD-7, PC-PTSD-5, BDI-II), stress tracking, guided meditation sessions, and risk assessment capabilities. It supports multiple languages including English, French, and Inuktitut, with a mobile-first design approach.
 
 ## User Preferences
+
 Preferred communication style: Simple, everyday language.
 
 ## System Architecture
 
-### UI/UX Decisions
-- **Frontend Framework**: React with TypeScript (Next.js App Router patterns)
-- **Styling**: Tailwind CSS with shadcn/ui
-- **Internationalization**: Custom i18n for English, French, and Inuktitut
-- **Accessibility**: Enhanced text-to-speech with multilingual support and floating TTS controls.
-- **Cross-Platform**: Support for Desktop (Electron/Tauri), Mobile (Capacitor for iOS/Android), and Wearables (Apple Watch, Wear OS, fitness trackers) with platform-specific asset management and deep linking.
+### Frontend Architecture
+- **Framework**: React with TypeScript using Next.js App Router patterns
+- **Styling**: Tailwind CSS with shadcn/ui component library for consistent design
+- **State Management**: React Query (TanStack Query) for server state, local component state for UI
+- **Routing**: Wouter for client-side routing
+- **Internationalization**: Custom i18n implementation supporting English, French, and Inuktitut
+- **Build Tool**: Vite for development and production builds
 
-### Technical Implementations
-- **Backend**: Node.js with Express.js and TypeScript, ES modules.
-- **API Design**: RESTful endpoints with structured error handling.
-- **State Management**: React Query for server state, local component state for UI.
-- **Routing**: Wouter for client-side routing.
-- **Build Tools**: Vite (frontend), esbuild (backend).
-- **Security**: Replit OIDC authentication with session management, role-based access control (user, clinician, admin), server-side validation with Zod, AES-256-CBC encryption for PII, data minimization, and user consent tracking.
-- **Privacy Compliance**: Designed for GDPR and Quebec Law 25 compliance, including consent management, anonymization, and data retention.
-- **Authentication & Authorization**: Replit Auth integration, session-based authentication with PostgreSQL-backed session store. Comprehensive signup system with dual paths for patients and healthcare professionals, including medical license validation with provincial medical authority integration.
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **API Design**: RESTful endpoints with structured error handling
+- **Authentication**: Replit Auth integration with session-based authentication
+- **Session Storage**: PostgreSQL-backed session store using connect-pg-simple
 
-### Feature Specifications
-- **Mental Health Assessments**: Standardized assessments (PHQ-9, GAD-7, PC-PTSD-5, BDI-II) with personalized meditation recommendations.
-- **Stress Tracking**: Advanced physiological monitoring (EDA, respiratory rate, skin temp, phone usage, movement patterns) with AI-calculated stress scores, including a 3-week baseline period for new patients.
-- **Guided Meditation**: Comprehensive 8-week MBCT program.
-- **Provincial Resources**: Location-based Canadian provincial/territorial mental health resources and dedicated Crisis Resources page.
-- **Crisis Intervention**: AI-powered crisis detection in chat, mandatory emergency contact collection, immediate 988 Crisis Line notification, automated alerts, and a "no solutions" policy for crisis-level scenarios.
-- **Clinical Dashboard**: Secure, multi-factor authenticated dashboard for practitioners with prescription management, consultation notes, risk alerts, and encrypted PHI access. Includes SaMD and QMS dashboards for compliance monitoring.
-- **SaMD (Software as a Medical Device) Compliance**: Implemented framework meeting Health Canada's guidance for SaMD, with classification (Class II), software life cycle processes (IEC 62304), clinical evidence management, cybersecurity, post-market surveillance, algorithm validation, usability engineering, and regulatory submissions.
-- **QMS (Quality Management System)**: Implemented framework meeting Health Canada medical device regulatory requirements per ISO 13485 and MDSAP, covering document control, risk management (ISO 14971), CAPA, supplier control, training, audit management, change control, and management review.
+### Database Design
+- **Primary Database**: PostgreSQL via Neon serverless
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Schema Management**: Drizzle Kit for migrations and schema updates
+- **Key Tables**:
+  - Users (authentication and profile data)
+  - Assessments (PHQ-9, GAD-7, PC-PTSD-5, BDI-II results)
+  - Chat Messages (AI conversation history)
+  - Stress Levels (user-reported stress tracking)
+  - Meditation Sessions (guided meditation tracking)
+  - Wearable Data (fitness tracker integration placeholder)
+  - Risk Assessments (automated risk scoring results)
 
-### System Design Choices
-- **Database**: PostgreSQL (Neon serverless) with Drizzle ORM for schema management and migrations. Key tables include Users, Assessments, Chat Messages, Stress Levels, Meditation Sessions, Wearable Data, Risk Assessments, Provincial Resources, Clinical Records, Emergency Contacts, and dedicated tables for SaMD and QMS compliance.
-- **AI and ML Integration**: OpenAI GPT-4o for conversational AI, custom algorithmic scoring for risk assessment (sentiment, assessment trends, behavioral patterns, wearable data), and AWS Comprehend Medical for prescription analysis. Safety systems include crisis detection and escalation protocols.
+### AI and ML Integration
+- **Conversational AI**: OpenAI GPT-4o integration for supportive chat responses
+- **Risk Assessment**: Custom algorithmic risk scoring based on:
+  - Text sentiment analysis
+  - Assessment scores and trends
+  - Behavioral pattern changes
+  - Wearable data indicators (when available)
+- **Safety Systems**: Built-in crisis detection and escalation protocols
+
+### Security Architecture
+- **Authentication**: Replit OIDC integration with session management
+- **Authorization**: Role-based access control (user, clinician, admin)
+- **Data Protection**: Server-side validation with Zod schemas
+- **Privacy**: Data minimization principles with user consent tracking
 
 ## External Dependencies
 
@@ -47,19 +63,23 @@ Preferred communication style: Simple, everyday language.
 - **Session Storage**: PostgreSQL via connect-pg-simple
 
 ### AI and ML Services
-- **Language Model**: OpenAI API (GPT-4o)
-- **Medical Text Analysis**: AWS Comprehend Medical
+- **Language Model**: OpenAI API (GPT-4o) for conversational AI
+- **Future Azure Integration**: Planned migration to Azure OpenAI Service
 
-### Wearable Data Integration
-- **Fitbit API**
-- **Google Fit API**
-- **Apple HealthKit**
+### Wearable Data Integration (Planned)
+- **Fitbit API**: OAuth-based health data integration
+- **Google Fit API**: Activity and health metrics
+- **Apple HealthKit**: iOS health data (mobile client implementation pending)
 
 ### Development and Deployment
-- **Build System**: Vite (frontend), esbuild (backend)
-- **Type Checking**: TypeScript
+- **Build System**: Vite for frontend, esbuild for backend bundling
+- **Type Checking**: TypeScript with strict configuration
 - **CSS Processing**: PostCSS with Tailwind CSS and Autoprefixer
-- **Component Library**: Radix UI primitives with shadcn/ui
-- **Icons**: Font Awesome
+- **Development Tools**: Replit-specific development enhancements
+
+### Frontend UI Dependencies
+- **Component Library**: Radix UI primitives with shadcn/ui styling
+- **Icons**: Font Awesome for consistent iconography
 - **Form Handling**: React Hook Form with Zod validation
-- **Location Services**: Used for provincial resource integration
+- **Charts**: Custom chart components for stress tracking visualization
+- **Notifications**: Custom toast system for user feedback

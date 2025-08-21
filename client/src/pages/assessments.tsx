@@ -4,16 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import AssessmentModal from "@/components/assessments/AssessmentModal";
-import AssessmentDetailsModal from "@/components/assessments/AssessmentDetailsModal";
 import { useAuth } from "@/hooks/useAuth";
 import type { Assessment } from "@shared/schema";
 
 export default function Assessments() {
   const { user } = useAuth();
   const [selectedAssessment, setSelectedAssessment] = useState<string | null>(null);
-  const [viewingAssessment, setViewingAssessment] = useState<Assessment | null>(null);
 
-  const { data: assessments = [], isLoading } = useQuery<Assessment[]>({
+  const { data: assessments = [], isLoading } = useQuery({
     queryKey: ['/api/assessments'],
     retry: false,
   });
@@ -82,7 +80,7 @@ export default function Assessments() {
   }
 
   return (
-    <div className="p-6 min-h-full pb-20 md:pb-6">
+    <div className="p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Mental Health Assessments</h1>
         <p className="text-gray-600">
@@ -130,7 +128,7 @@ export default function Assessments() {
           <CardTitle>Assessment History</CardTitle>
         </CardHeader>
         <CardContent>
-          {assessments && assessments.length === 0 ? (
+          {assessments.length === 0 ? (
             <div className="text-center py-8">
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i className="fas fa-clipboard-list text-gray-400 text-xl"></i>
@@ -142,7 +140,7 @@ export default function Assessments() {
             </div>
           ) : (
             <div className="space-y-4">
-              {assessments?.map((assessment) => (
+              {(assessments as Assessment[]).map((assessment) => (
                 <div
                   key={assessment.id}
                   className="flex items-center justify-between p-4 border border-gray-200 rounded-lg"
@@ -155,7 +153,7 @@ export default function Assessments() {
                     <div>
                       <p className="font-medium text-gray-900">{assessment.type}</p>
                       <p className="text-sm text-gray-500">
-                        {assessment.completedAt ? new Date(assessment.completedAt).toLocaleDateString() : 'No date'} • Score: {assessment.score}
+                        {new Date(assessment.completedAt).toLocaleDateString()} • Score: {assessment.score}
                       </p>
                     </div>
                   </div>
@@ -163,12 +161,7 @@ export default function Assessments() {
                     <Badge className={getRiskLevelColor(assessment.riskLevel)}>
                       {assessment.riskLevel}
                     </Badge>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => setViewingAssessment(assessment)}
-                      data-testid={`button-view-${assessment.id}`}
-                    >
+                    <Button variant="outline" size="sm" data-testid={`button-view-${assessment.id}`}>
                       View Details
                     </Button>
                   </div>
@@ -184,14 +177,6 @@ export default function Assessments() {
         <AssessmentModal
           assessmentType={selectedAssessment}
           onClose={() => setSelectedAssessment(null)}
-        />
-      )}
-
-      {/* Assessment Details Modal */}
-      {viewingAssessment && (
-        <AssessmentDetailsModal
-          assessment={viewingAssessment}
-          onClose={() => setViewingAssessment(null)}
         />
       )}
     </div>

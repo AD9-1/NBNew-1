@@ -62,35 +62,9 @@ Respond in the user's language if not English.`;
       sentiment: Math.max(-1, Math.min(1, result.sentiment || 0)),
       requiresEscalation: result.requiresEscalation || false,
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error("OpenAI API error:", error);
-    
-    // Handle specific OpenAI errors with appropriate fallback responses
-    if (error?.status === 429 || error?.code === 'insufficient_quota') {
-      return {
-        content: "I'm currently experiencing high demand. While I can't provide AI responses right now, I want you to know that your feelings matter. Please consider reaching out to a mental health professional if you need immediate support. Crisis hotlines are available 24/7.",
-        riskFactors: [],
-        sentiment: 0,
-        requiresEscalation: false,
-      };
-    }
-    
-    if (error?.status === 401) {
-      return {
-        content: "I'm temporarily unable to respond due to a configuration issue. Your message is important to me. Please try again later, or contact support if this continues.",
-        riskFactors: [],
-        sentiment: 0,
-        requiresEscalation: false,
-      };
-    }
-    
-    // Generic fallback for other errors
-    return {
-      content: "I'm here to listen and support you. While I'm having some technical difficulties right now, your wellbeing is important. How are you feeling, and is there anything specific you'd like to talk about?",
-      riskFactors: [],
-      sentiment: 0,
-      requiresEscalation: false,
-    };
+    throw new Error("Failed to generate chat response");
   }
 }
 
@@ -125,38 +99,11 @@ export async function analyzeSentiment(text: string): Promise<{
       sentiment: Math.max(-1, Math.min(1, result.sentiment || 0)),
       riskFactors: result.riskFactors || [],
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Sentiment analysis error:", error);
-    
-    // For sentiment analysis, we can provide basic fallback analysis
-    const words = text.toLowerCase().split(/\s+/);
-    const negativeWords = ['sad', 'depressed', 'anxious', 'worried', 'scared', 'angry', 'hurt', 'pain', 'bad', 'terrible', 'awful', 'hate', 'kill', 'die', 'suicide', 'harm'];
-    const positiveWords = ['happy', 'good', 'great', 'love', 'joy', 'excited', 'wonderful', 'amazing', 'fantastic', 'excellent'];
-    
-    let sentiment = 0;
-    const foundNegative = words.filter(word => negativeWords.includes(word));
-    const foundPositive = words.filter(word => positiveWords.includes(word));
-    
-    if (foundNegative.length > foundPositive.length) {
-      sentiment = -0.3;
-    } else if (foundPositive.length > foundNegative.length) {
-      sentiment = 0.3;
-    }
-    
-    const riskFactors = [];
-    if (words.some(word => ['suicide', 'kill', 'harm', 'die'].includes(word))) {
-      riskFactors.push('self-harm indicators');
-    }
-    if (words.some(word => ['depressed', 'depression'].includes(word))) {
-      riskFactors.push('depression');
-    }
-    if (words.some(word => ['anxious', 'anxiety', 'worried'].includes(word))) {
-      riskFactors.push('anxiety');
-    }
-    
     return {
-      sentiment,
-      riskFactors,
+      sentiment: 0,
+      riskFactors: [],
     };
   }
 }

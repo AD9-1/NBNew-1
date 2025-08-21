@@ -1,13 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import RiskAlerts from "@/components/clinician/RiskAlerts";
-import PrescriptionManager from "@/components/clinician/PrescriptionManager";
-import ConsultationNoteManager from "@/components/clinician/ConsultationNoteManager";
 
 export default function ClinicianDashboard() {
   const { user } = useAuth();
@@ -23,8 +19,6 @@ export default function ClinicianDashboard() {
       window.location.href = "/";
     }
   }, [user, toast]);
-
-  const [activeTab, setActiveTab] = useState("overview");
 
   const { data: riskAlerts = [], isLoading: alertsLoading } = useQuery({
     queryKey: ['/api/clinician/risk-alerts'],
@@ -49,18 +43,8 @@ export default function ClinicianDashboard() {
     <div className="p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Clinical Dashboard</h1>
-        <p className="text-gray-600">Comprehensive clinical tools for patient management</p>
+        <p className="text-gray-600">Overview of patient assessments and risk indicators</p>
       </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
-          <TabsTrigger value="risk-alerts" data-testid="tab-risk-alerts">Risk Alerts</TabsTrigger>
-          <TabsTrigger value="prescriptions" data-testid="tab-prescriptions">Prescriptions</TabsTrigger>
-          <TabsTrigger value="consultation-notes" data-testid="tab-consultation-notes">Notes</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="overview" className="space-y-6">
 
       {/* Dashboard Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
@@ -129,24 +113,11 @@ export default function ClinicianDashboard() {
         </Card>
       </div>
 
-        </TabsContent>
+      {/* Risk Alerts */}
+      <RiskAlerts alerts={riskAlerts} isLoading={alertsLoading} />
 
-        <TabsContent value="risk-alerts">
-          <RiskAlerts alerts={riskAlerts} isLoading={alertsLoading} />
-        </TabsContent>
-
-        <TabsContent value="prescriptions">
-          <PrescriptionManager />
-        </TabsContent>
-
-        <TabsContent value="consultation-notes">
-          <ConsultationNoteManager />
-        </TabsContent>
-      </Tabs>
-
-      {/* Assessment Analytics - Moved to Overview tab */}
-      {activeTab === "overview" && (
-        <div className="grid md:grid-cols-2 gap-6 mt-6">
+      {/* Assessment Analytics */}
+      <div className="grid md:grid-cols-2 gap-6 mt-6">
         <Card>
           <CardHeader>
             <CardTitle>Assessment Distribution</CardTitle>
@@ -212,8 +183,7 @@ export default function ClinicianDashboard() {
             </div>
           </CardContent>
         </Card>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

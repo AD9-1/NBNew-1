@@ -1,9 +1,6 @@
 import { ReactNode } from "react";
 import Navigation from "./Navigation";
-import TTSFloatingButton from "./TTSFloatingButton";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useAuth } from "@/hooks/useAuth";
-import { Toaster } from "@/components/ui/toaster";
 
 interface LayoutProps {
   children: ReactNode;
@@ -11,15 +8,6 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
   const isMobile = useIsMobile();
-  const { user } = useAuth();
-  
-  // Check if user has clinical privileges (doctor, practitioner, clinician, admin)
-  const hasClinicianAccess = user && (
-    user.role === 'clinician' || 
-    user.role === 'doctor' || 
-    user.role === 'practitioner' || 
-    user.role === 'admin'
-  );
 
   return (
     <div className="h-full bg-gray-50">
@@ -41,25 +29,19 @@ export default function Layout({ children }: LayoutProps) {
                 <SidebarLink href="/stress-tracking" icon="fas fa-chart-line">
                   Stress Tracking
                 </SidebarLink>
-                <SidebarLink href="/wearable-devices" icon="fas fa-watch">
-                  Wearable Devices
-                </SidebarLink>
                 <SidebarLink href="/meditation" icon="fas fa-leaf">
                   Guided Meditation
                 </SidebarLink>
               </div>
               
-              {/* Clinical Tools - Only for Clinicians */}
-              {hasClinicianAccess && (
-                <div className="space-y-1 pt-4 border-t border-gray-200">
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                    Clinical Tools
-                  </h3>
-                  <SidebarLink href="/clinical-dashboard" icon="fas fa-shield-alt">
-                    Clinical Dashboard
-                  </SidebarLink>
-                </div>
-              )}
+              <div className="space-y-1 pt-4 border-t border-gray-200">
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
+                  Clinical Tools
+                </h3>
+                <SidebarLink href="/clinician-dashboard" icon="fas fa-tachometer-alt">
+                  Clinical Dashboard
+                </SidebarLink>
+              </div>
 
               <div className="space-y-1 pt-4 border-t border-gray-200">
                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
@@ -73,7 +55,7 @@ export default function Layout({ children }: LayoutProps) {
           </aside>
         )}
         
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-hidden">
           {children}
         </main>
       </div>
@@ -85,20 +67,11 @@ export default function Layout({ children }: LayoutProps) {
             <MobileNavLink href="/chat" icon="fas fa-comments" label="Chat" />
             <MobileNavLink href="/assessments" icon="fas fa-clipboard-list" label="Assess" />
             <MobileNavLink href="/stress-tracking" icon="fas fa-chart-line" label="Track" />
-            <MobileNavLink href="/wearable-devices" icon="fas fa-watch" label="Devices" />
             <MobileNavLink href="/meditation" icon="fas fa-leaf" label="Meditate" />
-            {hasClinicianAccess && (
-              <MobileNavLink href="/clinical-dashboard" icon="fas fa-shield-alt" label="Clinical" />
-            )}
+            <MobileNavLink href="/clinician-dashboard" icon="fas fa-tachometer-alt" label="Dashboard" />
           </nav>
         </div>
       )}
-      
-      {/* Text-to-Speech Floating Button */}
-      <TTSFloatingButton />
-      
-      {/* Toast notifications */}
-      <Toaster />
     </div>
   );
 }
