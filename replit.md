@@ -10,6 +10,26 @@ The platform features standardized mental health assessments (PHQ-9, GAD-7, PC-P
 
 Preferred communication style: Simple, everyday language.
 
+## Solution Architecture Roadmap
+
+### Phase 1: Monolithic Optimization (Current)
+- Consolidated Express.js backend with modular services
+- React SPA frontend with efficient routing
+- PostgreSQL with connection pooling
+- OpenAI integration for conversational AI
+
+### Phase 2: Service Decomposition (3-6 months)
+- Extract AI/ML services into dedicated microservices
+- Implement API Gateway for service orchestration
+- Add message queuing for async processing
+- Introduce service mesh for inter-service communication
+
+### Phase 3: Cloud-Native Transformation (6-12 months)
+- Container orchestration with Kubernetes
+- Event-driven architecture with real-time capabilities
+- Multi-region deployment for global compliance
+- Advanced monitoring and observability stack
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -26,6 +46,9 @@ Preferred communication style: Simple, everyday language.
 - **API Design**: RESTful endpoints with structured error handling
 - **Authentication**: Replit Auth integration with session-based authentication
 - **Session Storage**: PostgreSQL-backed session store using connect-pg-simple
+- **Service Architecture**: Modular services (OpenAI, Risk Assessment, SaMD Compliance)
+- **Data Validation**: Zod schemas for type-safe API contracts
+- **Error Handling**: Centralized error middleware with structured logging
 
 ### Database Design
 - **Primary Database**: PostgreSQL via Neon serverless
@@ -76,6 +99,10 @@ Preferred communication style: Simple, everyday language.
 - **Type Checking**: TypeScript with strict configuration
 - **CSS Processing**: PostCSS with Tailwind CSS and Autoprefixer
 - **Development Tools**: Replit-specific development enhancements
+- **Architecture Documentation**: Comprehensive solution architecture roadmap in docs/architecture-recommendations.md
+- **Performance Optimization**: Database connection pooling, API caching, response compression
+- **Monitoring Strategy**: Structured logging with correlation IDs, health check endpoints
+- **Security Enhancements**: Rate limiting, CORS policies, audit logging, input sanitization
 
 ### Frontend UI Dependencies
 - **Component Library**: Radix UI primitives with shadcn/ui styling
