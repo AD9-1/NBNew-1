@@ -49,13 +49,14 @@ export class QMSService {
       );
     }
     
-    let query = db.select().from(qmsDocuments);
-    
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      return await db.select().from(qmsDocuments)
+        .where(and(...conditions))
+        .orderBy(desc(qmsDocuments.updatedAt));
+    } else {
+      return await db.select().from(qmsDocuments)
+        .orderBy(desc(qmsDocuments.updatedAt));
     }
-    
-    return await query.orderBy(desc(qmsDocuments.updatedAt));
   }
 
   async updateDocumentStatus(documentId: string, status: string, approvedBy?: string) {
@@ -106,13 +107,14 @@ export class QMSService {
       conditions.push(eq(riskAssessments.riskSource, filters.source));
     }
     
-    let query = db.select().from(riskAssessments);
-    
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      return await db.select().from(riskAssessments)
+        .where(and(...conditions))
+        .orderBy(desc(riskAssessments.createdAt));
+    } else {
+      return await db.select().from(riskAssessments)
+        .orderBy(desc(riskAssessments.createdAt));
     }
-    
-    return await query.orderBy(desc(riskAssessments.createdAt));
   }
 
   async getRiskMatrix() {
@@ -158,13 +160,14 @@ export class QMSService {
       conditions.push(eq(capaRecords.source, filters.source));
     }
     
-    let query = db.select().from(capaRecords);
-    
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      return await db.select().from(capaRecords)
+        .where(and(...conditions))
+        .orderBy(desc(capaRecords.createdAt));
+    } else {
+      return await db.select().from(capaRecords)
+        .orderBy(desc(capaRecords.createdAt));
     }
-    
-    return await query.orderBy(desc(capaRecords.createdAt));
   }
 
   async getOverdueCapas() {
@@ -216,13 +219,14 @@ export class QMSService {
       );
     }
     
-    let query = db.select().from(auditRecords);
-    
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      return await db.select().from(auditRecords)
+        .where(and(...conditions))
+        .orderBy(desc(auditRecords.auditDate));
+    } else {
+      return await db.select().from(auditRecords)
+        .orderBy(desc(auditRecords.auditDate));
     }
-    
-    return await query.orderBy(desc(auditRecords.auditDate));
   }
 
   // Training Management
