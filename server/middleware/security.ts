@@ -1,14 +1,24 @@
-// @ts-ignore - Type definitions not available in dev
 import helmet from 'helmet';
-// @ts-ignore - Type definitions not available in dev
 import rateLimit from 'express-rate-limit';
-// @ts-ignore - Type definitions not available in dev
 import cors from 'cors';
 import { Request, Response, NextFunction } from 'express';
 
 // Security Headers Configuration
 export const securityHeaders = helmet({
-  contentSecurityPolicy: false, // Disable CSP in development to allow Vite
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdnjs.cloudflare.com", "https://replit.com", "https://*.replit.dev"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://*.replit.dev"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+      imgSrc: ["'self'", "data:", "https:", "https://*.replit.com"],
+      connectSrc: ["'self'", "https://api.openai.com", "wss://", "ws://localhost:*", "ws://*.replit.dev", "https://*.replit.dev"],
+      frameSrc: ["'none'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      upgradeInsecureRequests: []
+    }
+  },
   hsts: false, // Disable HSTS for development
   noSniff: true,
   xssFilter: false, // Disable legacy XSS filter
