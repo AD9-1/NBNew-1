@@ -25,6 +25,188 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Fallback landing page for when React fails to load
+  app.get('/simple', (req, res) => {
+    res.send(`
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>NeuroBridge - Mental Health Support Platform</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #f0fdfa 0%, #dbeafe 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+          }
+          .container { 
+            max-width: 1000px;
+            text-align: center;
+            background: white;
+            padding: 60px 40px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          }
+          .header { margin-bottom: 50px; }
+          .logo { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 25px; }
+          .logo i { color: #0f766e; font-size: 50px; }
+          h1 { color: #1f2937; font-size: 3.5rem; font-weight: 700; }
+          .subtitle { color: #6b7280; font-size: 1.3rem; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; }
+          .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 50px; }
+          .feature { 
+            background: #f8fafc;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid rgba(15, 118, 110, 0.1);
+            transition: transform 0.2s;
+          }
+          .feature:hover { transform: translateY(-5px); }
+          .feature-icon { color: #0f766e; font-size: 24px; margin-bottom: 15px; }
+          .feature h3 { color: #1f2937; font-size: 1.2rem; font-weight: 600; margin-bottom: 10px; }
+          .feature p { color: #6b7280; line-height: 1.6; }
+          .languages { 
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(15, 118, 110, 0.1);
+          }
+          .languages h2 { color: #1f2937; font-size: 1.8rem; margin-bottom: 20px; }
+          .languages p { color: #6b7280; margin-bottom: 25px; max-width: 700px; margin-left: auto; margin-right: auto; }
+          .lang-badges { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+          .lang-badge { 
+            background: #e0f2fe;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 500;
+            color: #0f766e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+          .login-btn { 
+            background: #0f766e;
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+            margin-bottom: 15px;
+          }
+          .login-btn:hover { background: #115e59; transform: translateY(-2px); }
+          .security-note { color: #9ca3af; font-size: 0.9rem; }
+          .crisis { 
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 40px;
+          }
+          .crisis h3 { color: #dc2626; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+          .crisis p { color: #7f1d1d; margin-bottom: 20px; }
+          .crisis-buttons { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+          .crisis-btn { 
+            background: white;
+            color: #dc2626;
+            border: 2px solid #dc2626;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+          }
+          .crisis-btn:hover { background: #dc2626; color: white; }
+          @media (max-width: 768px) {
+            .container { padding: 40px 20px; }
+            h1 { font-size: 2.5rem; }
+            .features { grid-template-columns: 1fr; }
+            .lang-badges { flex-direction: column; align-items: center; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <div class="logo">
+              <i class="fas fa-brain"></i>
+              <h1>NeuroBridge</h1>
+            </div>
+            <p class="subtitle">Mental Health Support Platform for Youth, Veterans, and Indigenous Communities</p>
+          </div>
+
+          <div class="features">
+            <div class="feature">
+              <div class="feature-icon"><i class="fas fa-comments"></i></div>
+              <h3>AI Chat Support</h3>
+              <p>Multilingual AI companion providing 24/7 emotional support and guidance</p>
+            </div>
+            <div class="feature">
+              <div class="feature-icon"><i class="fas fa-clipboard-list"></i></div>
+              <h3>Mental Health Assessments</h3>
+              <p>Standardized screening tools including PHQ-9, GAD-7, and PC-PTSD-5</p>
+            </div>
+            <div class="feature">
+              <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+              <h3>Progress Tracking</h3>
+              <p>Visual stress tracking and meditation progress with wearable integration</p>
+            </div>
+          </div>
+
+          <div class="languages">
+            <h2>Culturally Informed Mental Health Care</h2>
+            <p>Our platform provides privacy-first, consent-driven mental health support with specialized resources for youth, veterans, and Indigenous communities. Access multilingual support, evidence-based assessments, and guided meditation tailored to your cultural background and needs.</p>
+            
+            <div class="lang-badges">
+              <div class="lang-badge">
+                <span>🇺🇸</span>
+                <span>English</span>
+              </div>
+              <div class="lang-badge">
+                <span>🇫🇷</span>
+                <span>Français</span>
+              </div>
+              <div class="lang-badge">
+                <span>🏔️</span>
+                <span>Inuktitut</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <a href="/api/login" class="login-btn">Get Started - Sign In</a>
+            <div class="security-note">Secure authentication powered by privacy-first technology</div>
+          </div>
+
+          <div class="crisis">
+            <h3>
+              <i class="fas fa-phone"></i>
+              Crisis Support
+            </h3>
+            <p>If you're experiencing a mental health emergency, please reach out immediately:</p>
+            <div class="crisis-buttons">
+              <a href="tel:988" class="crisis-btn">📞 Call 988</a>
+              <a href="sms:741741" class="crisis-btn">💬 Text HOME to 741741</a>
+            </div>
+          </div>
+        </div>
+      </body>
+      </html>
+    `);
+  });
+
   // Auth middleware
   await setupAuth(app);
 
