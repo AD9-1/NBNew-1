@@ -10,6 +10,16 @@ The platform features standardized mental health assessments (PHQ-9, GAD-7, PC-P
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### Micro-Interactions Implementation (August 2025)
+- Implemented comprehensive calming mental health-inspired micro-interactions
+- Created therapeutic animation library with breathing orbs, gentle pulses, and floating elements
+- Built dedicated showcase page at `/micro-interactions` route
+- Enhanced home page and landing page with calming animations
+- All animations designed with 4-second breathing cycles and therapeutic color palettes
+- Maintains accessibility support with reduced motion options
+
 ## Solution Architecture Roadmap
 
 ### Phase 1: Monolithic Optimization (Current)
