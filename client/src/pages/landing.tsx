@@ -1,44 +1,19 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { motion } from 'framer-motion';
-import { BreathingOrb, FloatingElements } from '@/components/ui/micro-interactions';
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden">
-      <FloatingElements />
-      <div className="max-w-4xl mx-auto text-center relative z-10">
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="mb-8"
-        >
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-blue-50 flex items-center justify-center p-4">
+      <div className="max-w-4xl mx-auto text-center">
+        <div className="mb-8">
           <div className="flex items-center justify-center space-x-3 mb-4">
-            <motion.i 
-              className="fas fa-brain text-primary text-4xl"
-              animate={{ 
-                scale: [1, 1.05, 1],
-                rotate: [0, 2, -2, 0]
-              }}
-              transition={{ 
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
-            ></motion.i>
+            <i className="fas fa-brain text-primary text-4xl"></i>
             <h1 className="text-4xl font-bold text-gray-900">NeuroBridge</h1>
-            <BreathingOrb size={32} color="bg-blue-400" />
           </div>
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-xl text-gray-600 mb-8"
-          >
+          <p className="text-xl text-gray-600 mb-8">
             Mental Health Support Platform for Youth, Veterans, and Indigenous Communities
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <Card className="border-primary/20">
