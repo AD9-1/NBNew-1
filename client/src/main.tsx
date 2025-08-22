@@ -236,6 +236,14 @@ function renderAssessmentsTab() {
             Start PC-PTSD-5
           </button>
         </div>
+        
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+          <h3 style="color: #7c3aed; margin-bottom: 0.5rem;">BDI-II (Beck Depression Inventory)</h3>
+          <p style="color: #6b7280; margin-bottom: 1rem;">A comprehensive 21-question assessment for measuring depression severity and symptoms.</p>
+          <button onclick="startAssessment('bdi2')" style="background: #7c3aed; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+            Start BDI-II
+          </button>
+        </div>
       </div>
       
       <!-- Assessment Container -->
@@ -977,6 +985,45 @@ const ASSESSMENTS = {
     scoring: {
       "0-2": "Low likelihood of PTSD",
       "3-5": "High likelihood of PTSD - Consider professional evaluation"
+    }
+  },
+  bdi2: {
+    title: "BDI-II Beck Depression Inventory",
+    description: "This questionnaire consists of 21 groups of statements. Please read each group of statements carefully, and then pick out the one statement in each group that best describes the way you have been feeling during the past two weeks, including today.",
+    questions: [
+      "Sadness",
+      "Pessimism", 
+      "Past Failure",
+      "Loss of Pleasure",
+      "Guilty Feelings",
+      "Punishment Feelings",
+      "Self-Dislike",
+      "Self-Criticalness",
+      "Suicidal Thoughts or Wishes",
+      "Crying",
+      "Agitation",
+      "Loss of Interest",
+      "Indecisiveness",
+      "Worthlessness",
+      "Loss of Energy",
+      "Changes in Sleeping Pattern",
+      "Irritability",
+      "Changes in Appetite",
+      "Concentration Difficulty",
+      "Tiredness or Fatigue",
+      "Loss of Interest in Sex"
+    ],
+    options: [
+      { value: 0, text: "0 - Not present/minimal" },
+      { value: 1, text: "1 - Mild" },
+      { value: 2, text: "2 - Moderate" },
+      { value: 3, text: "3 - Severe" }
+    ],
+    scoring: {
+      "0-13": "Minimal depression",
+      "14-19": "Mild depression",
+      "20-28": "Moderate depression",
+      "29-63": "Severe depression"
     }
   }
 };
