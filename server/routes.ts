@@ -310,6 +310,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Assessment history route for PDF export
+  app.get('/api/assessments/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const assessments = await storage.getAssessmentsByUserId(userId);
+      res.json(assessments);
+    } catch (error) {
+      console.error("Error fetching assessment history:", error);
+      res.status(500).json({ message: "Failed to fetch assessment history" });
+    }
+  });
+
   // Stress tracking routes
   app.post('/api/stress', isAuthenticated, async (req: any, res) => {
     try {

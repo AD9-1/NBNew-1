@@ -246,6 +246,19 @@ function renderAssessmentsTab() {
         </div>
       </div>
       
+      <!-- Assessment History Section -->
+      <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="color: #1f2937; margin: 0;">Assessment History</h3>
+          <button onclick="exportAssessmentHistory()" style="background: #0d9488; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+            <span>📄</span> Export to PDF
+          </button>
+        </div>
+        <div id="assessment-history-container">
+          <p style="color: #6b7280; font-style: italic;">Complete an assessment to view your history here.</p>
+        </div>
+      </div>
+      
       <!-- Assessment Container -->
       <div id="assessment-container" style="display: none; margin-top: 2rem;">
         <!-- Assessment content will be loaded here -->
@@ -1189,6 +1202,328 @@ window.retakeAssessment = function() {
     container.style.display = 'none';
   }
 };
+
+// PDF Export functionality
+window.exportAssessmentHistory = async function() {
+  try {
+    // Show loading state
+    const button = document.querySelector('button[onclick="exportAssessmentHistory()"]');
+    const originalContent = button.innerHTML;
+    button.innerHTML = '<span>⏳</span> Generating PDF...';
+    button.disabled = true;
+    
+    // Fetch assessment history
+    const response = await fetch('/api/assessments/history');
+    if (!response.ok) {
+      throw new Error('Failed to fetch assessment history');
+    }
+    
+    const assessments = await response.json();
+    
+    if (assessments.length === 0) {
+      alert('No assessment history found. Complete some assessments first.');
+      return;
+    }
+    
+    // Generate PDF using client-side PDF generation
+    await generateAssessmentPDF(assessments);
+    
+  } catch (error) {
+    console.error('Error exporting assessment history:', error);
+    alert('Failed to generate PDF. Please try again.');
+  } finally {
+    // Reset button
+    const button = document.querySelector('button[onclick="exportAssessmentHistory()"]');
+    if (button) {
+      button.innerHTML = originalContent;
+      button.disabled = false;
+    }
+  }
+};
+
+async function generateAssessmentPDF(assessments) {
+  // Use browser's built-in print functionality with custom styling
+  const printWindow = window.open('', '_blank');
+  
+  // Get current user info from the authenticated state
+  let currentUser = { firstName: 'Patient', lastName: '', email: '', role: 'Patient' };
+  try {
+    const userResponse = await fetch('/api/auth/user');
+    if (userResponse.ok) {
+      currentUser = await userResponse.json();
+    }
+  } catch (error) {
+    console.warn('Could not fetch user info for PDF:', error);
+  }
+  
+  const pdfContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>NeuroBridge Assessment History</title>
+      <style>
+        @page {
+          size: A4;
+          margin: 1in;
+        }
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          line-height: 1.6;
+          color: #333;
+          max-width: 100%;
+          margin: 0;
+          padding: 0;
+        }
+        .letterhead {
+          border-bottom: 3px solid #0d9488;
+          padding-bottom: 20px;
+          margin-bottom: 30px;
+        }
+        .logo {
+          font-size: 28px;
+          font-weight: bold;
+          color: #0d9488;
+          margin-bottom: 5px;
+        }
+        .tagline {
+          color: #6b7280;
+          font-size: 14px;
+          margin-bottom: 10px;
+        }
+        .doc-title {
+          font-size: 22px;
+          font-weight: bold;
+          color: #1f2937;
+          margin: 20px 0;
+        }
+        .meta-info {
+          background: #f9fafb;
+          padding: 15px;
+          border-radius: 8px;
+          margin-bottom: 20px;
+          border-left: 4px solid #0d9488;
+        }
+        .assessment-item {
+          background: white;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          padding: 20px;
+          margin-bottom: 20px;
+          page-break-inside: avoid;
+        }
+        .assessment-header {
+          font-size: 16px;
+          font-weight: bold;
+          color: #1f2937;
+          margin-bottom: 10px;
+        }
+        .assessment-details {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          margin-bottom: 10px;
+        }
+        .detail-item {
+          font-size: 14px;
+        }
+        .detail-label {
+          font-weight: 500;
+          color: #374151;
+        }
+        .risk-high { color: #dc2626; font-weight: bold; }
+        .risk-moderate { color: #d97706; font-weight: bold; }
+        .risk-mild { color: #eab308; font-weight: bold; }
+        .risk-minimal { color: #16a34a; font-weight: bold; }
+        .interpretation {
+          background: #f0f9ff;
+          padding: 10px;
+          border-radius: 6px;
+          border-left: 3px solid #0ea5e9;
+          margin-top: 10px;
+        }
+        .disclaimer {
+          background: #fef2f2;
+          border: 1px solid #fecaca;
+          border-radius: 8px;
+          padding: 15px;
+          margin-top: 30px;
+          font-size: 12px;
+          color: #991b1b;
+        }
+        .footer {
+          text-align: center;
+          font-size: 10px;
+          color: #6b7280;
+          margin-top: 30px;
+          border-top: 1px solid #e5e7eb;
+          padding-top: 10px;
+        }
+        @media print {
+          .no-print { display: none !important; }
+          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+      </style>
+    </head>
+    <body>
+      <!-- NeuroBridge Letterhead -->
+      <div class="letterhead">
+        <div class="logo">🧠 NeuroBridge</div>
+        <div class="tagline">Mental Health Support Platform</div>
+        <div style="font-size: 12px; color: #6b7280;">
+          Comprehensive Mental Health Assessment and Support Services
+        </div>
+      </div>
+
+      <!-- Document Title -->
+      <h1 class="doc-title">Mental Health Assessment History Report</h1>
+
+      <!-- Patient & Report Information -->
+      <div class="meta-info">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div>
+            <div class="detail-label">Patient Information:</div>
+            <div>Name: ${currentUser.firstName} ${currentUser.lastName}</div>
+            <div>Email: ${currentUser.email}</div>
+            <div>Role: ${currentUser.role || 'Patient'}</div>
+          </div>
+          <div>
+            <div class="detail-label">Report Information:</div>
+            <div>Generated: ${new Date().toLocaleDateString('en-US', { 
+              year: 'numeric', 
+              month: 'long', 
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            })}</div>
+            <div>Total Assessments: ${assessments.length}</div>
+            <div>Report Type: Comprehensive History</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assessment Results -->
+      <h2 style="color: #1f2937; border-bottom: 2px solid #e5e7eb; padding-bottom: 5px;">Assessment Results Summary</h2>
+      
+      ${assessments.map((assessment, index) => {
+        const riskClass = getRiskLevelClass(assessment.riskLevel);
+        const interpretation = getAssessmentInterpretation(assessment.type, assessment.score);
+        
+        return `
+          <div class="assessment-item">
+            <div class="assessment-header">
+              ${index + 1}. ${assessment.type} Assessment
+            </div>
+            
+            <div class="assessment-details">
+              <div class="detail-item">
+                <span class="detail-label">Date Completed:</span><br>
+                ${new Date(assessment.completedAt).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long', 
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })}
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Assessment Score:</span><br>
+                ${assessment.score}
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Risk Level:</span><br>
+                <span class="${riskClass}">${assessment.riskLevel.toUpperCase()}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Emergency Alert:</span><br>
+                ${assessment.riskLevel === 'high' ? 
+                  '<span style="color: #dc2626;">⚠️ Emergency contact notified</span>' : 
+                  'Not required'
+                }
+              </div>
+            </div>
+            
+            <div class="interpretation">
+              <span class="detail-label">Clinical Interpretation:</span><br>
+              ${interpretation}
+            </div>
+          </div>
+        `;
+      }).join('')}
+
+      <!-- Important Disclaimer -->
+      <div class="disclaimer">
+        <strong>IMPORTANT MEDICAL DISCLAIMER:</strong><br>
+        This assessment report is for informational purposes only and is not a substitute for professional medical advice, 
+        diagnosis, or treatment. The results presented are based on standardized screening tools and should be interpreted 
+        by qualified healthcare professionals. Always seek the advice of qualified health providers with any questions you 
+        may have regarding your mental health. If you are experiencing a mental health emergency, please contact your local 
+        emergency services immediately (911) or the National Suicide Prevention Lifeline (988).
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <div>NeuroBridge Mental Health Platform - Confidential Assessment Report</div>
+        <div>Generated on ${new Date().toISOString().split('T')[0]} | Page 1 of 1</div>
+        <div>For questions about this report, please contact your healthcare provider</div>
+      </div>
+
+      <script>
+        // Auto-print when loaded
+        window.onload = function() {
+          window.print();
+          setTimeout(() => window.close(), 1000);
+        };
+      </script>
+    </body>
+    </html>
+  `;
+  
+  printWindow.document.write(pdfContent);
+  printWindow.document.close();
+}
+
+function getRiskLevelClass(riskLevel) {
+  switch (riskLevel.toLowerCase()) {
+    case 'high': return 'risk-high';
+    case 'moderate': return 'risk-moderate';
+    case 'mild': return 'risk-mild';
+    default: return 'risk-minimal';
+  }
+}
+
+function getAssessmentInterpretation(type, score) {
+  switch (type.toLowerCase()) {
+    case 'phq-9':
+    case 'phq9':
+      if (score <= 4) return 'Minimal depression symptoms detected. Continue monitoring mental health.';
+      if (score <= 9) return 'Mild depression symptoms. Consider lifestyle interventions and monitoring.';
+      if (score <= 14) return 'Moderate depression symptoms. Professional consultation recommended.';
+      if (score <= 19) return 'Moderately severe depression. Professional treatment strongly recommended.';
+      return 'Severe depression symptoms. Immediate professional intervention required.';
+    
+    case 'gad-7':
+    case 'gad7':
+      if (score <= 4) return 'Minimal anxiety symptoms. Continue routine self-care practices.';
+      if (score <= 9) return 'Mild anxiety symptoms. Monitor and consider stress management techniques.';
+      if (score <= 14) return 'Moderate anxiety symptoms. Professional consultation recommended.';
+      return 'Severe anxiety symptoms. Professional treatment strongly recommended.';
+    
+    case 'pc-ptsd-5':
+    case 'pcptsd5':
+      if (score <= 2) return 'Low likelihood of PTSD. Continue monitoring if trauma exposure occurred.';
+      return 'High likelihood of PTSD symptoms. Professional evaluation and treatment recommended.';
+    
+    case 'bdi-ii':
+    case 'bdi2':
+      if (score <= 13) return 'Minimal depression symptoms. Maintain current wellness practices.';
+      if (score <= 19) return 'Mild depression symptoms. Consider counseling and lifestyle modifications.';
+      if (score <= 28) return 'Moderate depression symptoms. Professional treatment recommended.';
+      return 'Severe depression symptoms. Immediate professional intervention and monitoring required.';
+    
+    default:
+      return 'Assessment completed successfully. Discuss results with healthcare provider.';
+  }
+}
 
 async function saveAssessment(type, responses, score, riskLevel) {
   try {
