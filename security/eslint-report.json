@@ -1,0 +1,13 @@
+
+Oops! Something went wrong! :(
+
+ESLint: 9.33.0
+
+ReferenceError: module is not defined in ES module scope
+This file is being treated as an ES module because it has a '.js' file extension and '/home/runner/workspace/package.json' contains "type": "module". To treat it as a CommonJS script, rename it to use the '.cjs' file extension.
+    at file:///home/runner/workspace/.eslintrc.js?mtime=1755884405574:1:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:263:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:540:24)
+    at async dynamicImportConfig (/home/runner/workspace/node_modules/eslint/lib/config/config-loader.js:186:17)
+    at async loadConfigFile (/home/runner/workspace/node_modules/eslint/lib/config/config-loader.js:276:9)
+    at async ConfigLoader.calculateConfigArray (/home/runner/workspace/node_modules/eslint/lib/config/config-loader.js:589:23)

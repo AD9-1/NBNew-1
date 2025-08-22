@@ -1,0 +1,75 @@
+rules:
+  - id: hardcoded-credentials
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $VAR = "sk-..."
+          - pattern: |
+              $VAR = "key-..."
+          - pattern: |
+              password = "..."
+          - pattern: |
+              secret = "..."
+    message: "Potential hardcoded credentials detected"
+    languages: [typescript, javascript]
+    severity: ERROR
+
+  - id: sql-injection-risk
+    patterns:
+      - pattern-either:
+          - pattern: |
+              db.query($QUERY + $VAR)
+          - pattern: |
+              db.execute($QUERY + $VAR)
+          - pattern: |
+              connection.query($QUERY + $VAR)
+    message: "Potential SQL injection vulnerability"
+    languages: [typescript, javascript]
+    severity: ERROR
+
+  - id: xss-risk
+    patterns:
+      - pattern-either:
+          - pattern: |
+              dangerouslySetInnerHTML={{ __html: $VAR }}
+          - pattern: |
+              innerHTML = $VAR
+    message: "Potential XSS vulnerability"
+    languages: [typescript, javascript]
+    severity: ERROR
+
+  - id: unvalidated-input
+    patterns:
+      - pattern: |
+          req.body.$FIELD
+      - pattern-not-inside: |
+          $SCHEMA.parse(...)
+      - pattern-not-inside: |
+          $SCHEMA.safeParse(...)
+    message: "Unvalidated user input detected"
+    languages: [typescript, javascript]
+    severity: WARNING
+
+  - id: unsafe-crypto
+    patterns:
+      - pattern-either:
+          - pattern: |
+              crypto.createHash("md5")
+          - pattern: |
+              crypto.createHash("sha1")
+    message: "Weak cryptographic algorithm detected"
+    languages: [typescript, javascript]
+    severity: ERROR
+
+  - id: path-traversal
+    patterns:
+      - pattern-either:
+          - pattern: |
+              fs.readFile($PATH + $VAR)
+          - pattern: |
+              fs.readFileSync($PATH + $VAR)
+      - pattern-not-inside: |
+          path.join(...)
+    message: "Potential path traversal vulnerability"
+    languages: [typescript, javascript]
+    severity: ERROR
