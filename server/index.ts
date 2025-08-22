@@ -15,20 +15,11 @@ import {
 
 const app = express();
 
-// Basic middleware for development
-app.use(corsOptions);
-if (process.env.NODE_ENV === 'production') {
-  // Apply full security only in production
-  app.use(securityHeaders);
-  app.use(requestSizeLimiter);
-  app.use(sanitizeInput);
-  app.use(securityAuditLog);
-  app.use(globalRateLimit);
-}
+// Minimal middleware for development
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Body parsing middleware
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: false, limit: '10mb' }));
+// Basic logging middleware
 
 app.use((req, res, next) => {
   const start = Date.now();

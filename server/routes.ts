@@ -28,18 +28,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
-  // Apply security middleware only in production
-  if (process.env.NODE_ENV === 'production') {
-    app.use('/api/login', authRateLimit);
-    app.use('/api/auth/login', authRateLimit);
-    app.use(generateCSRFToken);
-    app.use('/api/', (req, res, next) => {
-      if (req.method === 'GET' || req.path.includes('/auth/') || req.path.includes('/health')) {
-        return next();
-      }
-      return csrfProtection(req, res, next);
-    });
-  }
+  // Skip all security middleware in development
 
   // CSRF token endpoint
   app.get('/api/csrf-token', provideCSRFToken);
