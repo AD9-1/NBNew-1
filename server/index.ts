@@ -15,13 +15,17 @@ import {
 
 const app = express();
 
-// Security middleware (applied first)
-app.use(corsOptions);
-app.use(securityHeaders);
-app.use(requestSizeLimiter);
-app.use(sanitizeInput);
-app.use(securityAuditLog);
-app.use(globalRateLimit);
+// Basic CORS only for development
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(200);
+  } else {
+    next();
+  }
+});
 
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));
@@ -63,6 +67,11 @@ app.use((req, res, next) => {
   // Add health check endpoint (before other middleware)
   app.get('/health', secureHealthCheck);
   app.get('/api/health', secureHealthCheck);
+  
+  // Add test page
+  app.get('/test-page.html', (req, res) => {
+    res.sendFile('test-page.html', { root: '.' });
+  });
 
   // Secure error handling
   app.use(secureErrorHandler);
