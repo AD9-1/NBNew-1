@@ -2,20 +2,41 @@ import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import { motion } from 'framer-motion';
+import { BreathingOrb, FloatingElements, CalmingButton } from '@/components/ui/micro-interactions';
 
 export default function Home() {
   const { user } = useAuth();
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">
-          Welcome back, {user?.firstName || 'there'}!
-        </h1>
-        <p className="text-gray-600">
-          How are you feeling today? Your mental health journey continues here.
-        </p>
-      </div>
+    <div className="p-6 relative overflow-hidden">
+      <FloatingElements />
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="mb-6 relative z-10"
+      >
+        <div className="flex items-center space-x-4 mb-4">
+          <motion.h1 
+            className="text-2xl font-bold text-gray-900"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            Welcome back, {user?.firstName || 'there'}!
+          </motion.h1>
+          <BreathingOrb size={30} color="bg-blue-400" />
+        </div>
+        <motion.p 
+          className="text-gray-600"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+        >
+          Take a deep breath. Your mental health journey continues here with gentle support.
+        </motion.p>
+      </motion.div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <Card className="border-primary/20 hover:border-primary/40 transition-colors">
@@ -29,11 +50,13 @@ export default function Home() {
             <p className="text-gray-600 mb-4">
               Start a conversation with your supportive AI companion
             </p>
-            <Button asChild className="w-full bg-primary hover:bg-teal-700">
-              <Link href="/chat" data-testid="link-chat">
-                Start Chatting
-              </Link>
-            </Button>
+            <CalmingButton 
+              onClick={() => window.location.href = '/chat'}
+              className="w-full bg-primary hover:bg-teal-700"
+              data-testid="link-chat"
+            >
+              Start Chatting
+            </CalmingButton>
           </CardContent>
         </Card>
 
