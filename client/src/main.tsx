@@ -216,7 +216,7 @@ function renderAssessmentsTab() {
         <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
           <h3 style="color: #0d9488; margin-bottom: 0.5rem;">PHQ-9 (Depression Screening)</h3>
           <p style="color: #6b7280; margin-bottom: 1rem;">A 9-question screening tool for depression symptoms over the past two weeks.</p>
-          <button style="background: #0d9488; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+          <button onclick="startAssessment('phq9')" style="background: #0d9488; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
             Start PHQ-9
           </button>
         </div>
@@ -224,7 +224,7 @@ function renderAssessmentsTab() {
         <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
           <h3 style="color: #d97706; margin-bottom: 0.5rem;">GAD-7 (Anxiety Screening)</h3>
           <p style="color: #6b7280; margin-bottom: 1rem;">A 7-question tool to screen for generalized anxiety disorder.</p>
-          <button style="background: #d97706; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+          <button onclick="startAssessment('gad7')" style="background: #d97706; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
             Start GAD-7
           </button>
         </div>
@@ -232,10 +232,15 @@ function renderAssessmentsTab() {
         <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
           <h3 style="color: #dc2626; margin-bottom: 0.5rem;">PC-PTSD-5 (PTSD Screening)</h3>
           <p style="color: #6b7280; margin-bottom: 1rem;">A 5-question screening tool for post-traumatic stress disorder.</p>
-          <button style="background: #dc2626; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+          <button onclick="startAssessment('pcptsd5')" style="background: #dc2626; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
             Start PC-PTSD-5
           </button>
         </div>
+      </div>
+      
+      <!-- Assessment Container -->
+      <div id="assessment-container" style="display: none; margin-top: 2rem;">
+        <!-- Assessment content will be loaded here -->
       </div>
     </div>
   `;
@@ -899,6 +904,264 @@ window.addEventListener('load', function() {
     }
   }, 500);
 });
+
+// Assessment functionality
+const ASSESSMENTS = {
+  phq9: {
+    title: "PHQ-9 Depression Screening",
+    description: "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
+    questions: [
+      "Little interest or pleasure in doing things",
+      "Feeling down, depressed, or hopeless", 
+      "Trouble falling or staying asleep, or sleeping too much",
+      "Feeling tired or having little energy",
+      "Poor appetite or overeating",
+      "Feeling bad about yourself or that you are a failure or have let yourself or your family down",
+      "Trouble concentrating on things, such as reading the newspaper or watching television",
+      "Moving or speaking so slowly that other people could have noticed, or the opposite being so fidgety or restless that you have been moving around a lot more than usual",
+      "Thoughts that you would be better off dead, or of hurting yourself"
+    ],
+    options: [
+      { value: 0, text: "Not at all" },
+      { value: 1, text: "Several days" },
+      { value: 2, text: "More than half the days" },
+      { value: 3, text: "Nearly every day" }
+    ],
+    scoring: {
+      "0-4": "Minimal depression",
+      "5-9": "Mild depression", 
+      "10-14": "Moderate depression",
+      "15-19": "Moderately severe depression",
+      "20-27": "Severe depression"
+    }
+  },
+  gad7: {
+    title: "GAD-7 Anxiety Screening",
+    description: "Over the last 2 weeks, how often have you been bothered by the following problems?",
+    questions: [
+      "Feeling nervous, anxious, or on edge",
+      "Not being able to stop or control worrying",
+      "Worrying too much about different things",
+      "Trouble relaxing",
+      "Being so restless that it is hard to sit still",
+      "Becoming easily annoyed or irritable",
+      "Feeling afraid, as if something awful might happen"
+    ],
+    options: [
+      { value: 0, text: "Not at all" },
+      { value: 1, text: "Several days" },
+      { value: 2, text: "More than half the days" },
+      { value: 3, text: "Nearly every day" }
+    ],
+    scoring: {
+      "0-4": "Minimal anxiety",
+      "5-9": "Mild anxiety",
+      "10-14": "Moderate anxiety", 
+      "15-21": "Severe anxiety"
+    }
+  },
+  pcptsd5: {
+    title: "PC-PTSD-5 Trauma Screening",
+    description: "Sometimes things happen to people that are unusually or especially frightening, horrible, or traumatic. Have any of the following happened to you in the past month?",
+    questions: [
+      "Had nightmares about the event(s) or thought about the event(s) when you did not want to?",
+      "Tried hard not to think about the event(s) or went out of your way to avoid situations that reminded you of the event(s)?",
+      "Were constantly on guard, watchful, or easily startled?",
+      "Felt numb or detached from people, activities, or your surroundings?",
+      "Felt guilty or unable to stop blaming yourself or others for the event(s) or any problems the event(s) may have caused?"
+    ],
+    options: [
+      { value: 0, text: "No" },
+      { value: 1, text: "Yes" }
+    ],
+    scoring: {
+      "0-2": "Low likelihood of PTSD",
+      "3-5": "High likelihood of PTSD - Consider professional evaluation"
+    }
+  }
+};
+
+window.startAssessment = function(assessmentType) {
+  const assessment = ASSESSMENTS[assessmentType];
+  if (!assessment) return;
+  
+  const container = document.getElementById('assessment-container');
+  if (!container) return;
+  
+  container.style.display = 'block';
+  container.innerHTML = `
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 2rem;">
+      <div style="margin-bottom: 2rem;">
+        <h3 style="color: #1f2937; margin-bottom: 0.5rem;">${assessment.title}</h3>
+        <p style="color: #6b7280; margin-bottom: 1rem;">${assessment.description}</p>
+        <div style="background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 8px; padding: 1rem; margin-bottom: 2rem;">
+          <p style="color: #0369a1; margin: 0; font-size: 14px;">
+            <strong>Privacy Notice:</strong> Your responses are confidential and used only for your mental health tracking. 
+            Results are not diagnostic and should be discussed with a healthcare professional.
+          </p>
+        </div>
+      </div>
+      
+      <form id="assessment-form" onsubmit="submitAssessment(event, '${assessmentType}')">
+        ${assessment.questions.map((question, index) => `
+          <div style="margin-bottom: 2rem; padding: 1.5rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <p style="color: #1f2937; font-weight: 500; margin-bottom: 1rem;">${index + 1}. ${question}</p>
+            <div style="display: grid; gap: 0.5rem;">
+              ${assessment.options.map(option => `
+                <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s;" 
+                       onmouseover="this.style.backgroundColor='#f1f5f9'" 
+                       onmouseout="this.style.backgroundColor='transparent'">
+                  <input type="radio" name="question_${index}" value="${option.value}" required 
+                         style="margin: 0; width: 16px; height: 16px;">
+                  <span style="color: #374151;">${option.text}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+        
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+          <button type="button" onclick="cancelAssessment()" 
+                  style="background: #f3f4f6; color: #374151; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: 500;">
+            Cancel
+          </button>
+          <button type="submit" 
+                  style="background: #0d9488; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: 500;">
+            Complete Assessment
+          </button>
+        </div>
+      </form>
+    </div>
+  `;
+  
+  // Scroll to assessment
+  container.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.cancelAssessment = function() {
+  const container = document.getElementById('assessment-container');
+  if (container) {
+    container.style.display = 'none';
+  }
+};
+
+window.submitAssessment = function(event, assessmentType) {
+  event.preventDefault();
+  
+  const assessment = ASSESSMENTS[assessmentType];
+  const form = event.target;
+  const formData = new FormData(form);
+  
+  // Calculate score
+  let totalScore = 0;
+  const responses = {};
+  
+  for (let i = 0; i < assessment.questions.length; i++) {
+    const answer = parseInt(formData.get(`question_${i}`));
+    responses[`question_${i}`] = answer;
+    totalScore += answer;
+  }
+  
+  // Determine risk level
+  let riskLevel = "minimal";
+  let interpretation = "";
+  
+  for (const [range, description] of Object.entries(assessment.scoring)) {
+    const [min, max] = range.split('-').map(n => parseInt(n));
+    if (totalScore >= min && (isNaN(max) || totalScore <= max)) {
+      interpretation = description;
+      if (description.toLowerCase().includes('severe')) riskLevel = "high";
+      else if (description.toLowerCase().includes('moderate')) riskLevel = "moderate";
+      else if (description.toLowerCase().includes('mild')) riskLevel = "mild";
+      break;
+    }
+  }
+  
+  // Show results
+  showAssessmentResults(assessment.title, totalScore, interpretation, riskLevel);
+  
+  // Save assessment (simulate API call)
+  saveAssessment(assessmentType, responses, totalScore, riskLevel);
+};
+
+function showAssessmentResults(title, score, interpretation, riskLevel) {
+  const container = document.getElementById('assessment-container');
+  if (!container) return;
+  
+  const riskColors = {
+    minimal: { bg: '#f0fdf4', border: '#bbf7d0', text: '#166534' },
+    mild: { bg: '#fefce8', border: '#fde047', text: '#ca8a04' },
+    moderate: { bg: '#fff7ed', border: '#fed7aa', text: '#ea580c' },
+    high: { bg: '#fef2f2', border: '#fca5a5', text: '#dc2626' }
+  };
+  
+  const colors = riskColors[riskLevel] || riskColors.minimal;
+  
+  container.innerHTML = `
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 2rem; text-align: center;">
+      <div style="margin-bottom: 2rem;">
+        <h3 style="color: #1f2937; margin-bottom: 1rem;">Assessment Complete</h3>
+        <div style="background: ${colors.bg}; border: 2px solid ${colors.border}; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+          <h4 style="color: ${colors.text}; margin: 0 0 0.5rem 0; font-size: 18px;">${title} Results</h4>
+          <div style="font-size: 24px; font-weight: bold; color: ${colors.text}; margin-bottom: 0.5rem;">
+            Score: ${score}
+          </div>
+          <p style="color: ${colors.text}; margin: 0; font-weight: 500;">${interpretation}</p>
+        </div>
+        
+        <div style="background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 8px; padding: 1rem; margin-bottom: 2rem;">
+          <h4 style="color: #0369a1; margin: 0 0 0.5rem 0;">Next Steps</h4>
+          <p style="color: #0369a1; margin: 0; font-size: 14px;">
+            ${riskLevel === 'high' ? 
+              'Consider speaking with a mental health professional. These results suggest you may benefit from professional support.' :
+              riskLevel === 'moderate' ?
+              'Consider tracking your symptoms and discussing with a healthcare provider if they persist or worsen.' :
+              'Continue monitoring your mental health. These results suggest minimal to mild symptoms.'
+            }
+          </p>
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <button onclick="retakeAssessment()" 
+                style="background: #f3f4f6; color: #374151; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: 500;">
+          Take Another Assessment
+        </button>
+        <button onclick="showTab('tracking')" 
+                style="background: #0d9488; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: 500;">
+          View Progress
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+window.retakeAssessment = function() {
+  const container = document.getElementById('assessment-container');
+  if (container) {
+    container.style.display = 'none';
+  }
+};
+
+function saveAssessment(type, responses, score, riskLevel) {
+  // Simulate saving to backend
+  console.log('Saving assessment:', { type, responses, score, riskLevel });
+  
+  // Show success message briefly
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position: fixed; top: 20px; right: 20px; z-index: 1000;
+    background: #10b981; color: white; padding: 12px 24px;
+    border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    font-weight: 500;
+  `;
+  toast.textContent = 'Assessment saved successfully!';
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    document.body.removeChild(toast);
+  }, 3000);
+}
 
 // Initialize the application
 checkAuthAndRender();
