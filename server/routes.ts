@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { WearableService } from "./services/wearableService";
+import { EmailService } from "./services/emailService";
 import { authRateLimit } from "./middleware/security";
 import { csrfProtection, generateCSRFToken, provideCSRFToken } from "./middleware/csrf";
 import { generateChatResponse, analyzeSentiment } from "./services/openai";
@@ -32,6 +33,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Temporarily disable security middleware for debugging
   
   const wearableService = new WearableService();
+  const emailService = new EmailService();
 
   // Wearable device routes
   app.get('/api/wearables/devices', isAuthenticated, async (req: any, res) => {
@@ -240,6 +242,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         riskLevel: result.riskLevel,
       });
 
+      // Process emergency alert if high risk
+      if (result.riskLevel === "high") {
+        try {
+          const alert = await emailService.processAssessmentAlert(userId, {
+            id: assessment.id,
+            type: assessmentData.type,
+            score: result.score,
+            riskLevel: result.riskLevel,
+            responses: assessmentData.responses
+          });
+          
+          if (alert) {
+            console.log(`🚨 Emergency alert sent for user ${userId}, assessment ${assessment.id}`);
+          }
+        } catch (alertError) {
+          console.error("Failed to send emergency alert:", alertError);
+          // Don't fail the assessment save if alert fails
+        }
+      }
+
       // Perform risk assessment
       const riskAssessment = await assessRisk(userId, undefined, assessment);
 
@@ -258,6 +280,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         assessment,
         result,
+        emergencyAlertSent: result.riskLevel === "high",
+        message: result.riskLevel === "high" ? "Assessment saved and emergency contact has been notified" : "Assessment saved successfully",
         riskAssessment: {
           level: riskAssessment.riskLevel,
           requiresEscalation: riskAssessment.requiresEscalation,

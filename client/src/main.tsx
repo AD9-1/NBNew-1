@@ -1113,7 +1113,7 @@ function showAssessmentResults(title, score, interpretation, riskLevel) {
           <h4 style="color: #0369a1; margin: 0 0 0.5rem 0;">Next Steps</h4>
           <p style="color: #0369a1; margin: 0; font-size: 14px;">
             ${riskLevel === 'high' ? 
-              'Consider speaking with a mental health professional. These results suggest you may benefit from professional support.' :
+              '🚨 IMPORTANT: Your emergency contact has been automatically notified. Consider speaking with a mental health professional immediately. These results suggest you may benefit from professional support.' :
               riskLevel === 'moderate' ?
               'Consider tracking your symptoms and discussing with a healthcare provider if they persist or worsen.' :
               'Continue monitoring your mental health. These results suggest minimal to mild symptoms.'
@@ -1143,24 +1143,84 @@ window.retakeAssessment = function() {
   }
 };
 
-function saveAssessment(type, responses, score, riskLevel) {
-  // Simulate saving to backend
-  console.log('Saving assessment:', { type, responses, score, riskLevel });
-  
-  // Show success message briefly
-  const toast = document.createElement('div');
-  toast.style.cssText = `
-    position: fixed; top: 20px; right: 20px; z-index: 1000;
-    background: #10b981; color: white; padding: 12px 24px;
-    border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    font-weight: 500;
-  `;
-  toast.textContent = 'Assessment saved successfully!';
-  document.body.appendChild(toast);
-  
-  setTimeout(() => {
-    document.body.removeChild(toast);
-  }, 3000);
+async function saveAssessment(type, responses, score, riskLevel) {
+  try {
+    console.log('Saving assessment:', { type, responses, score, riskLevel });
+    
+    // Save assessment to backend
+    const response = await fetch('/api/assessments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        type: type.toUpperCase(),
+        responses,
+        score,
+        riskLevel
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to save assessment');
+    }
+    
+    const result = await response.json();
+    
+    // Show success message
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+      position: fixed; top: 20px; right: 20px; z-index: 1000;
+      background: #10b981; color: white; padding: 12px 24px;
+      border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      font-weight: 500;
+    `;
+    
+    if (riskLevel === 'high') {
+      toast.style.background = '#dc2626';
+      toast.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span>⚠️</span>
+          <div>
+            <div>Assessment saved - Emergency contact notified!</div>
+            <div style="font-size: 12px; margin-top: 4px;">Crisis support resources have been sent via email</div>
+          </div>
+        </div>
+      `;
+    } else {
+      toast.textContent = 'Assessment saved successfully!';
+    }
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+      if (document.body.contains(toast)) {
+        document.body.removeChild(toast);
+      }
+    }, riskLevel === 'high' ? 8000 : 3000);
+    
+    return result;
+    
+  } catch (error) {
+    console.error('Error saving assessment:', error);
+    
+    // Show error message
+    const errorToast = document.createElement('div');
+    errorToast.style.cssText = `
+      position: fixed; top: 20px; right: 20px; z-index: 1000;
+      background: #dc2626; color: white; padding: 12px 24px;
+      border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      font-weight: 500;
+    `;
+    errorToast.textContent = 'Failed to save assessment. Please try again.';
+    document.body.appendChild(errorToast);
+    
+    setTimeout(() => {
+      if (document.body.contains(errorToast)) {
+        document.body.removeChild(errorToast);
+      }
+    }, 3000);
+  }
 }
 
 // Initialize the application

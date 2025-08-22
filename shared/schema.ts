@@ -34,6 +34,10 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").default("user"), // user, clinician, admin
   language: varchar("language").default("en"),
+  emergencyContactName: varchar("emergency_contact_name"),
+  emergencyContactEmail: varchar("emergency_contact_email"),
+  emergencyContactPhone: varchar("emergency_contact_phone"),
+  emergencyContactRelation: varchar("emergency_contact_relationship"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -153,6 +157,10 @@ export const insertUserSchema = createInsertSchema(users).pick({
   profileImageUrl: true,
   role: true,
   language: true,
+  emergencyContactName: true,
+  emergencyContactEmail: true,
+  emergencyContactPhone: true,
+  emergencyContactRelation: true,
 });
 
 export const insertAssessmentSchema = createInsertSchema(assessments).omit({
@@ -215,6 +223,22 @@ export const deviceSyncLogs = pgTable("device_sync_logs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Emergency alert logs
+export const emergencyAlerts = pgTable("emergency_alerts", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  assessmentId: integer("assessment_id").references(() => assessments.id),
+  alertType: varchar("alert_type").notNull(), // 'high_risk_assessment', 'crisis_detection', 'manual_trigger'
+  severity: varchar("severity").notNull(), // 'moderate', 'high', 'critical'
+  emergencyContactEmail: varchar("emergency_contact_email").notNull(),
+  emailSent: boolean("email_sent").default(false),
+  emailSentAt: timestamp("email_sent_at"),
+  triggerData: jsonb("trigger_data"), // Assessment scores, chat content, etc.
+  responseReceived: boolean("response_received").default(false),
+  responseAt: timestamp("response_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -232,8 +256,15 @@ export const deviceSyncLogsRelations = relations(deviceSyncLogs, ({ one }) => ({
   device: one(wearableDevices, { fields: [deviceSyncLogs.deviceId], references: [wearableDevices.id] }),
 }));
 
+export const emergencyAlertsRelations = relations(emergencyAlerts, ({ one }) => ({
+  user: one(users, { fields: [emergencyAlerts.userId], references: [users.id] }),
+  assessment: one(assessments, { fields: [emergencyAlerts.assessmentId], references: [assessments.id] }),
+}));
+
 export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
+export type EmergencyAlert = typeof emergencyAlerts.$inferSelect;
+export type InsertEmergencyAlert = typeof emergencyAlerts.$inferInsert;
 export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export type StressLevel = typeof stressLevels.$inferSelect;
