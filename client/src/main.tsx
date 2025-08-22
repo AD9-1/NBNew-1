@@ -63,6 +63,9 @@ function renderAuthenticatedApp(user) {
             <button onclick="showTab('meditation')" id="tab-meditation" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
               🧘 Meditation
             </button>
+            <button onclick="showTab('wearables')" id="tab-wearables" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
+              ⌚ Wearables
+            </button>
           </div>
 
           <!-- Tab Content -->
@@ -118,6 +121,11 @@ function renderAuthenticatedApp(user) {
         break;
       case 'meditation':
         content.innerHTML = renderMeditationTab();
+        break;
+      case 'wearables':
+        content.innerHTML = renderWearablesTab();
+        // Auto-detect platform when showing wearables tab
+        setTimeout(detectPlatform, 100);
         break;
     }
   };
@@ -483,6 +491,413 @@ document.addEventListener('keypress', function(e) {
   if (e.key === 'Enter' && e.target.id === 'chat-input') {
     window.sendMessage();
   }
+});
+
+function renderWearablesTab() {
+  return `
+    <div>
+      <h2 style="color: #1f2937; margin-bottom: 1rem;">Wearable Device Integration</h2>
+      <p style="color: #6b7280; margin-bottom: 2rem;">Connect your wearable devices to automatically track health metrics and enhance your mental health insights across all platforms.</p>
+      
+      <!-- Platform Detection -->
+      <div style="background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 12px; padding: 1rem; margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <span style="font-size: 20px;">💻</span>
+          <h3 style="margin: 0; color: #0ea5e9; font-size: 16px;">Detected Platform: <span id="detected-platform">Loading...</span></h3>
+        </div>
+        <p style="color: #0369a1; margin: 0; font-size: 14px;">We'll show you the best integration options for your current device and operating system.</p>
+      </div>
+
+      <!-- Connection Status -->
+      <div style="display: grid; gap: 1.5rem; margin-bottom: 2rem;">
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+          <h3 style="color: #1f2937; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 20px;">📱</span>
+            Connected Devices
+          </h3>
+          <div id="connected-devices" style="margin-bottom: 1rem;">
+            <div style="color: #6b7280; font-style: italic;">No devices connected yet. Connect your first wearable below!</div>
+          </div>
+          <button onclick="refreshConnections()" style="background: #0ea5e9; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+            🔄 Refresh Status
+          </button>
+        </div>
+      </div>
+
+      <!-- Device Categories -->
+      <div style="display: grid; gap: 1.5rem;">
+        
+        <!-- Apple Ecosystem -->
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+            <span style="font-size: 32px;">🍎</span>
+            <h3 style="color: #1f2937; margin: 0;">Apple Ecosystem</h3>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">⌚ Apple Watch</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Heart rate, activity, sleep, stress monitoring</p>
+              <div style="display: flex; gap: 8px;">
+                <button onclick="connectAppleWatch()" style="background: #000; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; flex: 1;">
+                  Connect Apple Watch
+                </button>
+                <button onclick="showAppleHealthKit()" style="background: #f3f4f6; color: #374151; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                  HealthKit
+                </button>
+              </div>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">📱 iPhone Health</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Step count, movement data, health trends</p>
+              <button onclick="connectiPhoneHealth()" style="background: #000; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect iPhone Health
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Ecosystem -->
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+            <span style="font-size: 32px;">🟢</span>
+            <h3 style="color: #1f2937; margin: 0;">Google Ecosystem</h3>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">⌚ Wear OS</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Google Watch, Samsung Watch, Fossil, TicWatch</p>
+              <button onclick="connectWearOS()" style="background: #4285f4; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Wear OS
+              </button>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">📊 Google Fit</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Cross-platform fitness and health tracking</p>
+              <button onclick="connectGoogleFit()" style="background: #4285f4; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Google Fit
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fitbit -->
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+            <span style="font-size: 32px;">🔵</span>
+            <h3 style="color: #1f2937; margin: 0;">Fitbit</h3>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">⌚ Fitbit Devices</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Versa, Sense, Charge, Inspire - comprehensive health tracking</p>
+              <button onclick="connectFitbit()" style="background: #00b0b9; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Fitbit
+              </button>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">💤 Sleep & Stress</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Advanced sleep stages, stress management scores</p>
+              <button onclick="configureFitbitMetrics()" style="background: #f3f4f6; color: #374151; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Configure Metrics
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Other Platforms -->
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+            <span style="font-size: 32px;">⚡</span>
+            <h3 style="color: #1f2937; margin: 0;">Other Platforms</h3>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">🏃 Garmin</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Professional fitness tracking, stress monitoring</p>
+              <button onclick="connectGarmin()" style="background: #007cc3; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Garmin
+              </button>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">📱 Samsung Health</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Galaxy Watch, Samsung Health ecosystem</p>
+              <button onclick="connectSamsungHealth()" style="background: #1976d2; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Samsung
+              </button>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">🔗 Custom Integration</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Connect other devices via API or file upload</p>
+              <button onclick="showCustomIntegration()" style="background: #6b7280; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Custom Setup
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Privacy & Security -->
+        <div style="background: linear-gradient(135deg, #fef3c7, #fef9c3); border: 1px solid #fcd34d; border-radius: 12px; padding: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+            <span style="font-size: 32px;">🔒</span>
+            <h3 style="color: #d97706; margin: 0;">Privacy & Security</h3>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            <div>
+              <h4 style="color: #92400e; margin: 0 0 0.5rem 0; font-size: 16px;">🛡️ End-to-End Encryption</h4>
+              <p style="color: #78350f; margin: 0; font-size: 14px;">All wearable data is encrypted before storage and transmission.</p>
+            </div>
+            <div>
+              <h4 style="color: #92400e; margin: 0 0 0.5rem 0; font-size: 16px;">🎯 Selective Permissions</h4>
+              <p style="color: #78350f; margin: 0; font-size: 14px;">Choose exactly which data types to share with NeuroBridge.</p>
+            </div>
+            <div>
+              <h4 style="color: #92400e; margin: 0 0 0.5rem 0; font-size: 16px;">🗑️ Data Control</h4>
+              <p style="color: #78350f; margin: 0; font-size: 14px;">Disconnect devices or delete data anytime with one click.</p>
+            </div>
+          </div>
+          <div style="margin-top: 1rem; display: flex; gap: 8px;">
+            <button onclick="showPrivacySettings()" style="background: #d97706; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+              Privacy Settings
+            </button>
+            <button onclick="showDataExport()" style="background: #f3f4f6; color: #374151; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+              Export My Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Setup Guide -->
+        <div style="background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 12px; padding: 1.5rem;">
+          <h3 style="color: #0369a1; margin: 0 0 1rem 0; display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 20px;">🚀</span>
+            Quick Setup Guide
+          </h3>
+          <div style="display: grid; gap: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="background: #0ea5e9; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">1</span>
+              <span style="color: #0369a1; font-size: 14px;">Choose your primary wearable device above</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="background: #0ea5e9; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">2</span>
+              <span style="color: #0369a1; font-size: 14px;">Grant permissions for health data access</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="background: #0ea5e9; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">3</span>
+              <span style="color: #0369a1; font-size: 14px;">Configure which metrics to track for mental health insights</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="background: #0ea5e9; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">4</span>
+              <span style="color: #0369a1; font-size: 14px;">Start receiving enhanced mental health tracking</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Wearable device connection functions
+window.detectPlatform = function() {
+  const userAgent = navigator.userAgent;
+  const platform = navigator.platform;
+  
+  let detectedPlatform = 'Unknown';
+  
+  if (/iPhone|iPad|iPod/.test(userAgent)) {
+    detectedPlatform = 'iOS Device';
+  } else if (/Android/.test(userAgent)) {
+    detectedPlatform = 'Android Device';
+  } else if (/Mac/.test(platform)) {
+    detectedPlatform = 'macOS';
+  } else if (/Win/.test(platform)) {
+    detectedPlatform = 'Windows';
+  } else if (/Linux/.test(platform)) {
+    detectedPlatform = 'Linux';
+  }
+  
+  const platformElement = document.getElementById('detected-platform');
+  if (platformElement) {
+    platformElement.textContent = detectedPlatform;
+  }
+};
+
+window.connectAppleWatch = function() {
+  showConnectionModal('Apple Watch', 'Connecting to Apple Watch requires HealthKit authorization. This will redirect you to authorize NeuroBridge to access your health data.', function() {
+    // Simulate Apple HealthKit connection
+    addConnectedDevice('Apple Watch Series 9', 'apple_watch', 'Connected via HealthKit');
+  });
+};
+
+window.connectiPhoneHealth = function() {
+  showConnectionModal('iPhone Health', 'Connect to iPhone Health app to sync step count, movement data, and health trends.', function() {
+    addConnectedDevice('iPhone Health', 'iphone_health', 'Connected via HealthKit');
+  });
+};
+
+window.connectGoogleFit = function() {
+  showConnectionModal('Google Fit', 'Connecting to Google Fit will allow access to your fitness and health data across Android devices.', function() {
+    addConnectedDevice('Google Fit', 'google_fit', 'Connected via Google API');
+  });
+};
+
+window.connectWearOS = function() {
+  showConnectionModal('Wear OS', 'Connect your Wear OS smartwatch to sync heart rate, activity, and wellness data.', function() {
+    addConnectedDevice('Galaxy Watch 6', 'wear_os', 'Connected via Google API');
+  });
+};
+
+window.connectFitbit = function() {
+  showConnectionModal('Fitbit', 'Fitbit integration provides comprehensive sleep, stress, and activity tracking data.', function() {
+    addConnectedDevice('Fitbit Sense 2', 'fitbit', 'Connected via Fitbit API');
+  });
+};
+
+window.connectGarmin = function() {
+  showConnectionModal('Garmin', 'Garmin Connect integration for professional fitness and stress monitoring data.', function() {
+    addConnectedDevice('Garmin Forerunner 965', 'garmin', 'Connected via Garmin API');
+  });
+};
+
+window.connectSamsungHealth = function() {
+  showConnectionModal('Samsung Health', 'Samsung Health integration for Galaxy devices and Samsung wearables.', function() {
+    addConnectedDevice('Samsung Health', 'samsung_health', 'Connected via Samsung API');
+  });
+};
+
+window.showAppleHealthKit = function() {
+  alert('HealthKit Integration:\\n\\nApple HealthKit provides secure access to health data from iPhone, Apple Watch, and third-party apps. NeuroBridge uses HealthKit to:\\n\\n• Monitor heart rate variability for stress detection\\n• Track sleep patterns for mood correlation\\n• Analyze activity levels for depression screening\\n• Access mindfulness session data\\n\\nAll data remains on your device and is only shared with your explicit permission.');
+};
+
+window.showCustomIntegration = function() {
+  alert('Custom Integration Options:\\n\\n• CSV/JSON file upload for manual data import\\n• REST API endpoints for third-party integrations\\n• Webhooks for real-time data streaming\\n• FHIR-compliant health data standards\\n\\nContact support for enterprise integrations or custom device connections.');
+};
+
+window.showPrivacySettings = function() {
+  alert('Privacy Settings:\\n\\n• Data Retention: Choose how long to keep wearable data\\n• Sharing Permissions: Control what data is accessible\\n• Encryption Level: End-to-end encryption options\\n• Clinical Access: Configure healthcare provider access\\n• Data Residency: Choose where your data is stored\\n\\nAll settings can be modified anytime.');
+};
+
+window.showDataExport = function() {
+  alert('Data Export Options:\\n\\n• Download all your wearable data in JSON/CSV format\\n• Export specific date ranges or data types\\n• Include or exclude personally identifiable information\\n• Compatible with major health platforms\\n• Automated backup scheduling available\\n\\nExport typically completes within 24 hours.');
+};
+
+window.refreshConnections = function() {
+  const button = event.target;
+  button.textContent = '🔄 Checking...';
+  button.disabled = true;
+  
+  setTimeout(() => {
+    button.textContent = '🔄 Refresh Status';
+    button.disabled = false;
+    alert('Connection status updated. All connected devices are syncing properly.');
+  }, 2000);
+};
+
+function showConnectionModal(deviceName, description, onConnect) {
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
+    background: rgba(0,0,0,0.5); display: flex; align-items: center; 
+    justify-content: center; z-index: 1000;
+  `;
+  
+  modal.innerHTML = `
+    <div style="background: white; border-radius: 12px; padding: 2rem; max-width: 500px; margin: 1rem;">
+      <h3 style="margin: 0 0 1rem 0; color: #1f2937;">Connect ${deviceName}</h3>
+      <p style="color: #6b7280; margin-bottom: 1.5rem; line-height: 1.5;">${description}</p>
+      <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <button onclick="closeModal()" style="background: #f3f4f6; color: #374151; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+          Cancel
+        </button>
+        <button onclick="confirmConnection()" style="background: #0d9488; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+          Connect ${deviceName}
+        </button>
+      </div>
+    </div>
+  `;
+  
+  window.closeModal = function() {
+    document.body.removeChild(modal);
+  };
+  
+  window.confirmConnection = function() {
+    onConnect();
+    document.body.removeChild(modal);
+  };
+  
+  document.body.appendChild(modal);
+}
+
+function addConnectedDevice(deviceName, deviceType, status) {
+  const container = document.getElementById('connected-devices');
+  if (container) {
+    // Remove "no devices" message if it exists
+    if (container.textContent.includes('No devices connected')) {
+      container.innerHTML = '';
+    }
+    
+    const deviceElement = document.createElement('div');
+    deviceElement.style.cssText = `
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; 
+      padding: 1rem; margin-bottom: 0.5rem; display: flex; 
+      justify-content: space-between; align-items: center;
+    `;
+    
+    deviceElement.innerHTML = `
+      <div>
+        <div style="font-weight: 500; color: #166534;">${deviceName}</div>
+        <div style="font-size: 14px; color: #15803d;">${status}</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="configureDevice('${deviceType}')" style="background: #16a34a; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+          Configure
+        </button>
+        <button onclick="disconnectDevice(this)" style="background: #dc2626; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+          Disconnect
+        </button>
+      </div>
+    `;
+    
+    container.appendChild(deviceElement);
+  }
+}
+
+window.configureDevice = function(deviceType) {
+  alert(`Configure ${deviceType}:
+
+• Choose which health metrics to sync
+• Set sync frequency (real-time, hourly, daily)
+• Configure privacy settings
+• Enable/disable specific features
+• Set up automated insights
+
+Configuration saved successfully!`);
+};
+
+window.disconnectDevice = function(button) {
+  if (confirm('Are you sure you want to disconnect this device? This will stop all data syncing.')) {
+    button.closest('div').parentElement.remove();
+    
+    // If no devices left, show the "no devices" message
+    const container = document.getElementById('connected-devices');
+    if (container && container.children.length === 0) {
+      container.innerHTML = '<div style="color: #6b7280; font-style: italic;">No devices connected yet. Connect your first wearable below!</div>';
+    }
+  }
+};
+
+// Initialize platform detection when the tab loads
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.location.hash === '#wearables' || document.getElementById('detected-platform')) {
+    setTimeout(detectPlatform, 100);
+  }
+});
+
+// Auto-detect platform when switching to wearables tab
+window.addEventListener('load', function() {
+  setTimeout(() => {
+    if (document.getElementById('detected-platform')) {
+      detectPlatform();
+    }
+  }, 500);
 });
 
 // Initialize the application

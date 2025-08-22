@@ -113,6 +113,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   stressLevels: many(stressLevels),
   meditationSessions: many(meditationSessions),
   wearableData: many(wearableData),
+  wearableDevices: many(wearableDevices),
   riskAssessments: many(riskAssessments),
 }));
 
@@ -185,9 +186,52 @@ export const insertRiskAssessmentSchema = createInsertSchema(riskAssessments).om
   createdAt: true,
 });
 
+// Wearable Device Integration Tables (using serial IDs to match existing pattern)
+export const wearableDevices = pgTable("wearable_devices", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  deviceType: varchar("device_type").notNull(), // 'fitbit', 'apple_watch', 'google_watch', 'samsung_watch', 'garmin', 'other'
+  deviceName: varchar("device_name").notNull(),
+  deviceId: varchar("device_id").notNull(),
+  platform: varchar("platform").notNull(), // 'ios', 'android', 'windows', 'macos', 'web'
+  isConnected: boolean("is_connected").default(false),
+  lastSyncAt: timestamp("last_sync_at"),
+  accessToken: varchar("access_token"), // Encrypted access token
+  refreshToken: varchar("refresh_token"), // Encrypted refresh token
+  tokenExpiresAt: timestamp("token_expires_at"),
+  settings: jsonb("settings").default({}), // Device-specific settings
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const deviceSyncLogs = pgTable("device_sync_logs", {
+  id: serial("id").primaryKey(),
+  deviceId: integer("device_id").notNull().references(() => wearableDevices.id),
+  syncType: varchar("sync_type").notNull(), // 'manual', 'scheduled', 'realtime'
+  status: varchar("status").notNull(), // 'success', 'failed', 'partial'
+  recordsSync: integer("records_sync").default(0),
+  errorMessage: varchar("error_message"),
+  syncDuration: integer("sync_duration"), // milliseconds
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type WearableDevice = typeof wearableDevices.$inferSelect;
+export type InsertWearableDevice = typeof wearableDevices.$inferInsert;
+export type DeviceSyncLog = typeof deviceSyncLogs.$inferSelect;
+
+// Wearable device relations (after table definitions)
+export const wearableDevicesRelations = relations(wearableDevices, ({ one, many }) => ({
+  user: one(users, { fields: [wearableDevices.userId], references: [users.id] }),
+  syncLogs: many(deviceSyncLogs),
+}));
+
+export const deviceSyncLogsRelations = relations(deviceSyncLogs, ({ one }) => ({
+  device: one(wearableDevices, { fields: [deviceSyncLogs.deviceId], references: [wearableDevices.id] }),
+}));
+
 export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
 export type ChatMessage = typeof chatMessages.$inferSelect;

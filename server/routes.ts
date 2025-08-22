@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { WearableService } from "./services/wearableService";
 import { authRateLimit } from "./middleware/security";
 import { csrfProtection, generateCSRFToken, provideCSRFToken } from "./middleware/csrf";
 import { generateChatResponse, analyzeSentiment } from "./services/openai";
@@ -29,6 +30,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupAuth(app);
 
   // Temporarily disable security middleware for debugging
+  
+  const wearableService = new WearableService();
+
+  // Wearable device routes
+  app.get('/api/wearables/devices', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const devices = await wearableService.getConnectedDevices(userId);
+      res.json(devices);
+    } catch (error) {
+      console.error('Error fetching devices:', error);
+      res.status(500).json({ message: 'Failed to fetch devices' });
+    }
+  });
+
+  app.post('/api/wearables/connect', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const device = await wearableService.connectDevice(userId, req.body);
+      res.json(device);
+    } catch (error) {
+      console.error('Error connecting device:', error);
+      res.status(500).json({ message: 'Failed to connect device' });
+    }
+  });
+
+  app.delete('/api/wearables/devices/:deviceId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      await wearableService.disconnectDevice(userId, req.params.deviceId);
+      res.json({ message: 'Device disconnected successfully' });
+    } catch (error) {
+      console.error('Error disconnecting device:', error);
+      res.status(500).json({ message: 'Failed to disconnect device' });
+    }
+  });
+
+  app.get('/api/wearables/data', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const data = await wearableService.getDeviceData(userId, req.query);
+      res.json(data);
+    } catch (error) {
+      console.error('Error fetching wearable data:', error);
+      res.status(500).json({ message: 'Failed to fetch wearable data' });
+    }
+  });
 
   // CSRF token endpoint
   app.get('/api/csrf-token', provideCSRFToken);
