@@ -15,13 +15,16 @@ import {
 
 const app = express();
 
-// Security middleware (applied first)
+// Basic middleware for development
 app.use(corsOptions);
-app.use(securityHeaders);
-app.use(requestSizeLimiter);
-app.use(sanitizeInput);
-app.use(securityAuditLog);
-app.use(globalRateLimit);
+if (process.env.NODE_ENV === 'production') {
+  // Apply full security only in production
+  app.use(securityHeaders);
+  app.use(requestSizeLimiter);
+  app.use(sanitizeInput);
+  app.use(securityAuditLog);
+  app.use(globalRateLimit);
+}
 
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));
@@ -58,23 +61,22 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Register API routes first
   const server = await registerRoutes(app);
 
-  // Add health check endpoint (before other middleware)
-  app.get('/health', secureHealthCheck);
-  app.get('/api/health', secureHealthCheck);
-
-  // Secure error handling
-  app.use(secureErrorHandler);
-
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
+  // Setup Vite after routes in development
   if (app.get("env") === "development") {
     await setupVite(app, server);
   } else {
     serveStatic(app);
   }
+
+  // Add health check endpoints
+  app.get('/health', secureHealthCheck);
+  app.get('/api/health', secureHealthCheck);
+
+  // Secure error handling (last)
+  app.use(secureErrorHandler);
 
   // ALWAYS serve the app on the port specified in the environment variable PORT
   // Other ports are firewalled. Default to 5000 if not specified.
