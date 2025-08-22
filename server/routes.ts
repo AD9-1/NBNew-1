@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { authRateLimit } from "./middleware/security";
+import { csrfProtection, generateCSRFToken, provideCSRFToken } from "./middleware/csrf";
 import { generateChatResponse, analyzeSentiment } from "./services/openai";
 import { assessRisk } from "./services/riskAssessment";
 import {
@@ -25,6 +27,22 @@ import {
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
+
+  // Apply security middleware
+  app.use('/api/login', authRateLimit);
+  app.use('/api/auth/login', authRateLimit);
+  app.use(generateCSRFToken);
+  
+  // Skip CSRF for GET requests and specific endpoints
+  app.use('/api/', (req, res, next) => {
+    if (req.method === 'GET' || req.path.includes('/auth/') || req.path.includes('/health')) {
+      return next();
+    }
+    return csrfProtection(req, res, next);
+  });
+
+  // CSRF token endpoint
+  app.get('/api/csrf-token', provideCSRFToken);
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
