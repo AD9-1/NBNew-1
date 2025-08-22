@@ -218,21 +218,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Score the assessment
       let result;
-      switch (assessmentData.type.toLowerCase()) {
+      const assessmentType = assessmentData.type.toLowerCase();
+      switch (assessmentType) {
         case 'phq-9':
+        case 'phq9':
           result = scorePHQ9(assessmentData.responses as Record<string, number>);
           break;
         case 'gad-7':
+        case 'gad7':
           result = scoreGAD7(assessmentData.responses as Record<string, number>);
           break;
         case 'pc-ptsd-5':
+        case 'pcptsd5':
           result = scorePCPTSD5(assessmentData.responses as Record<string, number>);
           break;
         case 'bdi-ii':
+        case 'bdi2':
           result = scoreBDI2(assessmentData.responses as Record<string, number>);
           break;
         default:
-          return res.status(400).json({ message: "Invalid assessment type" });
+          console.error("Invalid assessment type received:", assessmentData.type);
+          return res.status(400).json({ message: `Invalid assessment type: ${assessmentData.type}` });
       }
 
       // Save assessment

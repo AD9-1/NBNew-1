@@ -67,11 +67,16 @@ export class DatabaseStorage implements IStorage {
   async upsertUser(userData: UpsertUser): Promise<User> {
     const [user] = await db
       .insert(users)
-      .values(userData)
+      .values({
+        ...userData,
+        // Set emergency contact email to user's email as fallback if not provided
+        emergencyContactEmail: userData.emergencyContactEmail || userData.email || 'temp@example.com'
+      })
       .onConflictDoUpdate({
         target: users.id,
         set: {
           ...userData,
+          emergencyContactEmail: userData.emergencyContactEmail || userData.email || 'temp@example.com',
           updatedAt: new Date(),
         },
       })

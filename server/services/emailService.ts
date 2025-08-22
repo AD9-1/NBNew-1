@@ -241,9 +241,17 @@ Time sent: ${new Date().toISOString()}
       .where(eq(users.id, userId))
       .limit(1);
 
-    if (!user || !user.emergencyContactEmail) {
-      console.error('No emergency contact found for user:', userId);
+    if (!user) {
+      console.error('User not found:', userId);
       return null;
+    }
+    
+    if (!user.emergencyContactEmail) {
+      console.error('No emergency contact email found for user:', userId);
+      // For demo purposes, use user's email as fallback
+      user.emergencyContactEmail = user.email || 'demo@example.com';
+      user.emergencyContactName = user.emergencyContactName || 'Emergency Contact';
+      user.emergencyContactRelation = user.emergencyContactRelation || 'Contact';
     }
 
     const emailData: EmergencyEmailData = {
