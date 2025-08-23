@@ -35,7 +35,7 @@ function renderAuthenticatedApp(user) {
             <div style="display: flex; flex-direction: column;">
               <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #0d9488; cursor: pointer;" onclick="showAboutNeuroBridge()">NeuroBridge</h1>
               <div style="font-size: 12px; color: #6b7280;">
-                powered by <a href="https://www.innovia-technology.com" target="_blank" style="color: #0d9488; text-decoration: none; font-weight: 600;">InnovIA Technology</a>
+                powered by <a href="https://www.innovia-technologies.com" target="_blank" style="color: #0d9488; text-decoration: none; font-weight: 600;">InnovIA Technology</a>
               </div>
             </div>
           </div>
@@ -1336,7 +1336,7 @@ window.showAboutNeuroBridge = function() {
         
         <div style="text-align: center; margin-top: 24px;">
           <p style="color: #6b7280; font-size: 14px; margin: 0;">Developed with ❤️ for mental health equity worldwide</p>
-          <p style="color: #6b7280; font-size: 12px; margin: 8px 0 0 0;">Powered by <a href="https://www.innovia-technology.com" target="_blank" style="color: #0d9488; text-decoration: none; font-weight: 600;">InnovIA Technology</a></p>
+          <p style="color: #6b7280; font-size: 12px; margin: 8px 0 0 0;">Powered by <a href="https://www.innovia-technologies.com" target="_blank" style="color: #0d9488; text-decoration: none; font-weight: 600;">InnovIA Technology</a></p>
         </div>
       </div>
     </div>
