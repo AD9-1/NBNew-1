@@ -297,7 +297,6 @@ const tabManager = {
 
     const contentMap: Record<string, string> = {
       'home': this.renderHomeTab(),
-      'brain-health': this.renderBrainHealthTab(),
       'chat': this.renderChatTab(),
       'assessments': this.renderAssessmentsTab(),
       'tracking': this.renderTrackingTab(),
@@ -316,9 +315,6 @@ const tabManager = {
       case 'wearables':
         bluetoothService.checkSupport();
         setTimeout(() => brainHealthService.refreshMonitoringStatus(), 100);
-        break;
-      case 'brain-health':
-        setTimeout(() => brainHealthService.loadStressDashboard(), 100);
         break;
       // Add other tab initializations as needed
     }
@@ -496,49 +492,6 @@ const tabManager = {
     `;
   },
 
-  renderBrainHealthTab(): string {
-    return `
-      <div>
-        <h2 style="color: ${COLORS.text}; margin-bottom: 1.5rem;">🧠 Brain Health Education</h2>
-        
-        <!-- Educational Content -->
-        <div style="display: grid; gap: 1.5rem;">
-          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid ${COLORS.primary};">
-            <h3 style="color: ${COLORS.primary}; margin: 0 0 1rem 0;">Understanding Your Brain Health</h3>
-            <p style="color: ${COLORS.text}; line-height: 1.6; margin: 0 0 1rem 0;">Your brain is your body's command center, controlling everything from thoughts and emotions to movement and memory. Monitoring your brain health through various biomarkers helps identify patterns and optimize your mental wellness.</p>
-            <ul style="color: ${COLORS.textSecondary}; padding-left: 1.5rem;">
-              <li><strong>EEG (Brainwaves):</strong> Measures electrical activity and cognitive states</li>
-              <li><strong>HRV (Heart Rate Variability):</strong> Indicates autonomic nervous system balance</li>
-              <li><strong>EDA (Skin Conductance):</strong> Tracks sympathetic nervous system activity</li>
-              <li><strong>Sleep Patterns:</strong> Essential for memory consolidation and mental health</li>
-            </ul>
-          </div>
-          
-          <div style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 12px; padding: 1.5rem;">
-            <h3 style="color: ${COLORS.primary}; margin: 0 0 1rem 0;">🎯 Personalized Insights</h3>
-            <p style="color: ${COLORS.text}; margin: 0 0 1rem 0;">Connect wearable devices to unlock personalized brain health insights:</p>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
-              <div style="background: white; padding: 1rem; border-radius: 8px;">
-                <div style="font-weight: 600; color: ${COLORS.primary}; margin-bottom: 0.5rem;">🧠 Cognitive Load</div>
-                <div style="font-size: 14px; color: ${COLORS.textSecondary};">Real-time mental effort tracking</div>
-              </div>
-              <div style="background: white; padding: 1rem; border-radius: 8px;">
-                <div style="font-weight: 600; color: ${COLORS.primary}; margin-bottom: 0.5rem;">😰 Stress Detection</div>
-                <div style="font-size: 14px; color: ${COLORS.textSecondary};">AI-powered stress pattern analysis</div>
-              </div>
-              <div style="background: white; padding: 1rem; border-radius: 8px;">
-                <div style="font-weight: 600; color: ${COLORS.primary}; margin-bottom: 0.5rem;">💤 Sleep Quality</div>
-                <div style="font-size: 14px; color: ${COLORS.textSecondary};">Comprehensive sleep stage analysis</div>
-              </div>
-            </div>
-            <button onclick="window.showTab('wearables')" style="background: ${COLORS.primary}; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-top: 1rem; font-weight: 600;">
-              🔗 Connect Your Devices
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-  },
 
   renderChatTab(): string {
     return `
@@ -1289,7 +1242,6 @@ const renderMainApp = (user: User): string => {
         <div style="background: linear-gradient(135deg, #ffffff, #f8fafc); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.06); perspective: 1000px;">
           <div style="display: flex; gap: 0.5rem; margin-bottom: 2rem; transform-style: preserve-3d;">
             ${renderTabButton('home', '🏠 Home', true)}
-            ${renderTabButton('brain-health', '🧠 Brain Health')}
             ${renderTabButton('chat', '💬 AI Chat')}
             ${renderTabButton('assessments', '📋 Assessments')}
             ${renderTabButton('tracking', '📊 Progress')}
