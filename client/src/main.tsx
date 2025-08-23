@@ -57,28 +57,224 @@ function renderAuthenticatedApp(user) {
       <!-- Main Content -->
       <div style="max-width: 1200px; margin: 0 auto; padding: 2rem;">
         <!-- Navigation Tabs -->
-        <div style="background: white; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-          <div style="display: flex; gap: 1rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 1.5rem;">
-            <button onclick="showTab('home')" id="tab-home" class="tab-button" style="padding: 12px 24px; border: none; background: #0d9488; color: white; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
-              🏠 Home
+        <div style="background: linear-gradient(135deg, #ffffff, #f8fafc); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.06); perspective: 1000px;">
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 2rem; transform-style: preserve-3d;">
+            <button onclick="showTab('home')" id="tab-home" class="tab-button-3d" style="
+              padding: 16px 28px; 
+              border: none; 
+              background: linear-gradient(145deg, #0d9488, #0f766e, #134e4a); 
+              color: white; 
+              border-radius: 12px 12px 4px 4px; 
+              cursor: pointer; 
+              font-weight: 600; 
+              font-size: 15px;
+              transform: rotateX(-5deg) translateZ(20px);
+              box-shadow: 
+                0 8px 25px rgba(13, 148, 136, 0.4),
+                0 4px 12px rgba(13, 148, 136, 0.2),
+                inset 0 2px 0 rgba(255,255,255,0.2),
+                inset 0 -2px 0 rgba(0,0,0,0.1);
+              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+              position: relative;
+              overflow: hidden;
+            ">
+              <span style="position: relative; z-index: 2;">🏠 Home</span>
+              <div style="
+                position: absolute; 
+                top: 0; left: 0; right: 0; bottom: 0; 
+                background: linear-gradient(145deg, transparent, rgba(255,255,255,0.1)); 
+                opacity: 0; 
+                transition: opacity 0.3s ease;
+              "></div>
             </button>
-            <button onclick="showTab('brain-health')" id="tab-brain-health" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
-              🧠 Brain Health
+            <button onclick="showTab('brain-health')" id="tab-brain-health" class="tab-button-3d" style="
+              padding: 16px 28px; 
+              border: none; 
+              background: linear-gradient(145deg, #e2e8f0, #cbd5e1, #94a3b8); 
+              color: #475569; 
+              border-radius: 12px 12px 4px 4px; 
+              cursor: pointer; 
+              font-weight: 600; 
+              font-size: 15px;
+              transform: rotateX(-5deg) translateZ(8px);
+              box-shadow: 
+                0 4px 15px rgba(148, 163, 184, 0.3),
+                0 2px 8px rgba(148, 163, 184, 0.15),
+                inset 0 2px 0 rgba(255,255,255,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.05);
+              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+              position: relative;
+              overflow: hidden;
+            " 
+            onmouseover="
+              if (!this.style.background.includes('0d9488')) {
+                this.style.transform = 'rotateX(-8deg) translateZ(15px) scale(1.02)';
+                this.style.boxShadow = '0 6px 20px rgba(148, 163, 184, 0.4), 0 3px 12px rgba(148, 163, 184, 0.25), inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2px 0 rgba(0,0,0,0.08)';
+                this.querySelector('div').style.opacity = '0.6';
+              } else {
+                this.style.transform = 'rotateX(-8deg) translateZ(25px) scale(1.02)';
+                this.style.boxShadow = '0 12px 30px rgba(13, 148, 136, 0.5), 0 6px 18px rgba(13, 148, 136, 0.3), inset 0 2px 0 rgba(255,255,255,0.3), inset 0 -2px 0 rgba(0,0,0,0.15)';
+              }
+            "
+            onmouseout="
+              if (!this.style.background.includes('0d9488')) {
+                this.style.transform = 'rotateX(-5deg) translateZ(8px)';
+                this.style.boxShadow = '0 4px 15px rgba(148, 163, 184, 0.3), 0 2px 8px rgba(148, 163, 184, 0.15), inset 0 2px 0 rgba(255,255,255,0.3), inset 0 -2px 0 rgba(0,0,0,0.05)';
+                this.querySelector('div').style.opacity = '0';
+              } else {
+                this.style.transform = 'rotateX(-5deg) translateZ(20px)';
+                this.style.boxShadow = '0 8px 25px rgba(13, 148, 136, 0.4), 0 4px 12px rgba(13, 148, 136, 0.2), inset 0 2px 0 rgba(255,255,255,0.2), inset 0 -2px 0 rgba(0,0,0,0.1)';
+              }
+            "
+            >
+              <span style="position: relative; z-index: 2;">🧠 Brain Health</span>
+              <div style="
+                position: absolute; 
+                top: 0; left: 0; right: 0; bottom: 0; 
+                background: linear-gradient(145deg, transparent, rgba(255,255,255,0.2)); 
+                opacity: 0; 
+                transition: opacity 0.3s ease;
+              "></div>
             </button>
-            <button onclick="showTab('chat')" id="tab-chat" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
-              💬 AI Chat
+            <button onclick="showTab('chat')" id="tab-chat" class="tab-button-3d" style="
+              padding: 16px 28px; 
+              border: none; 
+              background: linear-gradient(145deg, #e2e8f0, #cbd5e1, #94a3b8); 
+              color: #475569; 
+              border-radius: 12px 12px 4px 4px; 
+              cursor: pointer; 
+              font-weight: 600; 
+              font-size: 15px;
+              transform: rotateX(-5deg) translateZ(8px);
+              box-shadow: 
+                0 4px 15px rgba(148, 163, 184, 0.3),
+                0 2px 8px rgba(148, 163, 184, 0.15),
+                inset 0 2px 0 rgba(255,255,255,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.05);
+              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+              position: relative;
+              overflow: hidden;
+            ">
+              <span style="position: relative; z-index: 2;">💬 AI Chat</span>
+              <div style="
+                position: absolute; 
+                top: 0; left: 0; right: 0; bottom: 0; 
+                background: linear-gradient(145deg, transparent, rgba(255,255,255,0.2)); 
+                opacity: 0; 
+                transition: opacity 0.3s ease;
+              "></div>
             </button>
-            <button onclick="showTab('assessments')" id="tab-assessments" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
-              📋 Assessments
+            <button onclick="showTab('assessments')" id="tab-assessments" class="tab-button-3d" style="
+              padding: 16px 28px; 
+              border: none; 
+              background: linear-gradient(145deg, #e2e8f0, #cbd5e1, #94a3b8); 
+              color: #475569; 
+              border-radius: 12px 12px 4px 4px; 
+              cursor: pointer; 
+              font-weight: 600; 
+              font-size: 15px;
+              transform: rotateX(-5deg) translateZ(8px);
+              box-shadow: 
+                0 4px 15px rgba(148, 163, 184, 0.3),
+                0 2px 8px rgba(148, 163, 184, 0.15),
+                inset 0 2px 0 rgba(255,255,255,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.05);
+              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+              position: relative;
+              overflow: hidden;
+            ">
+              <span style="position: relative; z-index: 2;">📋 Assessments</span>
+              <div style="
+                position: absolute; 
+                top: 0; left: 0; right: 0; bottom: 0; 
+                background: linear-gradient(145deg, transparent, rgba(255,255,255,0.2)); 
+                opacity: 0; 
+                transition: opacity 0.3s ease;
+              "></div>
             </button>
-            <button onclick="showTab('tracking')" id="tab-tracking" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
-              📊 Progress
+            <button onclick="showTab('tracking')" id="tab-tracking" class="tab-button-3d" style="
+              padding: 16px 28px; 
+              border: none; 
+              background: linear-gradient(145deg, #e2e8f0, #cbd5e1, #94a3b8); 
+              color: #475569; 
+              border-radius: 12px 12px 4px 4px; 
+              cursor: pointer; 
+              font-weight: 600; 
+              font-size: 15px;
+              transform: rotateX(-5deg) translateZ(8px);
+              box-shadow: 
+                0 4px 15px rgba(148, 163, 184, 0.3),
+                0 2px 8px rgba(148, 163, 184, 0.15),
+                inset 0 2px 0 rgba(255,255,255,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.05);
+              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+              position: relative;
+              overflow: hidden;
+            ">
+              <span style="position: relative; z-index: 2;">📊 Progress</span>
+              <div style="
+                position: absolute; 
+                top: 0; left: 0; right: 0; bottom: 0; 
+                background: linear-gradient(145deg, transparent, rgba(255,255,255,0.2)); 
+                opacity: 0; 
+                transition: opacity 0.3s ease;
+              "></div>
             </button>
-            <button onclick="showTab('meditation')" id="tab-meditation" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
-              🧘 Meditation
+            <button onclick="showTab('meditation')" id="tab-meditation" class="tab-button-3d" style="
+              padding: 16px 28px; 
+              border: none; 
+              background: linear-gradient(145deg, #e2e8f0, #cbd5e1, #94a3b8); 
+              color: #475569; 
+              border-radius: 12px 12px 4px 4px; 
+              cursor: pointer; 
+              font-weight: 600; 
+              font-size: 15px;
+              transform: rotateX(-5deg) translateZ(8px);
+              box-shadow: 
+                0 4px 15px rgba(148, 163, 184, 0.3),
+                0 2px 8px rgba(148, 163, 184, 0.15),
+                inset 0 2px 0 rgba(255,255,255,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.05);
+              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+              position: relative;
+              overflow: hidden;
+            ">
+              <span style="position: relative; z-index: 2;">🧘 Meditation</span>
+              <div style="
+                position: absolute; 
+                top: 0; left: 0; right: 0; bottom: 0; 
+                background: linear-gradient(145deg, transparent, rgba(255,255,255,0.2)); 
+                opacity: 0; 
+                transition: opacity 0.3s ease;
+              "></div>
             </button>
-            <button onclick="showTab('wearables')" id="tab-wearables" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
-              ⌚ Wearables
+            <button onclick="showTab('wearables')" id="tab-wearables" class="tab-button-3d" style="
+              padding: 16px 28px; 
+              border: none; 
+              background: linear-gradient(145deg, #e2e8f0, #cbd5e1, #94a3b8); 
+              color: #475569; 
+              border-radius: 12px 12px 4px 4px; 
+              cursor: pointer; 
+              font-weight: 600; 
+              font-size: 15px;
+              transform: rotateX(-5deg) translateZ(8px);
+              box-shadow: 
+                0 4px 15px rgba(148, 163, 184, 0.3),
+                0 2px 8px rgba(148, 163, 184, 0.15),
+                inset 0 2px 0 rgba(255,255,255,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.05);
+              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+              position: relative;
+              overflow: hidden;
+            ">
+              <span style="position: relative; z-index: 2;">⌚ Wearables</span>
+              <div style="
+                position: absolute; 
+                top: 0; left: 0; right: 0; bottom: 0; 
+                background: linear-gradient(145deg, transparent, rgba(255,255,255,0.2)); 
+                opacity: 0; 
+                transition: opacity 0.3s ease;
+              "></div>
             </button>
           </div>
 
@@ -110,13 +306,44 @@ function renderAuthenticatedApp(user) {
 
   // Add tab switching functionality
   window.showTab = function(tabName) {
-    // Update tab buttons
-    document.querySelectorAll('.tab-button').forEach(btn => {
-      btn.style.background = '#f1f5f9';
-      btn.style.color = '#64748b';
+    // Update tab buttons with 3D effects
+    document.querySelectorAll('.tab-button-3d').forEach(btn => {
+      // Inactive state - lower elevation, muted colors
+      btn.style.background = 'linear-gradient(145deg, #e2e8f0, #cbd5e1, #94a3b8)';
+      btn.style.color = '#475569';
+      btn.style.transform = 'rotateX(-5deg) translateZ(8px)';
+      btn.style.boxShadow = `
+        0 4px 15px rgba(148, 163, 184, 0.3),
+        0 2px 8px rgba(148, 163, 184, 0.15),
+        inset 0 2px 0 rgba(255,255,255,0.3),
+        inset 0 -2px 0 rgba(0,0,0,0.05)
+      `;
+      
+      // Reset hover overlay
+      const overlay = btn.querySelector('div');
+      if (overlay) overlay.style.opacity = '0';
     });
-    document.getElementById('tab-' + tabName).style.background = '#0d9488';
-    document.getElementById('tab-' + tabName).style.color = 'white';
+    
+    // Active state - higher elevation, vibrant colors
+    const activeTab = document.getElementById('tab-' + tabName);
+    if (activeTab) {
+      activeTab.style.background = 'linear-gradient(145deg, #0d9488, #0f766e, #134e4a)';
+      activeTab.style.color = 'white';
+      activeTab.style.transform = 'rotateX(-5deg) translateZ(20px)';
+      activeTab.style.boxShadow = `
+        0 8px 25px rgba(13, 148, 136, 0.4),
+        0 4px 12px rgba(13, 148, 136, 0.2),
+        inset 0 2px 0 rgba(255,255,255,0.2),
+        inset 0 -2px 0 rgba(0,0,0,0.1)
+      `;
+      
+      // Add subtle glow overlay
+      const overlay = activeTab.querySelector('div');
+      if (overlay) {
+        overlay.style.background = 'linear-gradient(145deg, transparent, rgba(255,255,255,0.1))';
+        overlay.style.opacity = '0.3';
+      }
+    }
 
     // Update content
     const content = document.getElementById('tab-content');
