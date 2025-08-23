@@ -991,40 +991,7 @@ const tabManager = {
               <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
                 <div style="display: flex; align-items: center; gap: 1rem;">
                   <div style="background: #1f2937; border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center;">
-                    <div style="
-                      width: 20px;
-                      height: 24px;
-                      position: relative;
-                      transform: scale(1.2);
-                    ">
-                      <!-- Apple logo shape using CSS -->
-                      <div style="
-                        width: 16px;
-                        height: 20px;
-                        background: white;
-                        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-                        position: relative;
-                      "></div>
-                      <div style="
-                        position: absolute;
-                        top: -2px;
-                        right: 4px;
-                        width: 6px;
-                        height: 8px;
-                        background: white;
-                        border-radius: 50% 50% 50% 0% / 60% 60% 40% 0%;
-                        transform: rotate(-30deg);
-                      "></div>
-                      <div style="
-                        position: absolute;
-                        top: -4px;
-                        right: 6px;
-                        width: 3px;
-                        height: 4px;
-                        background: #1f2937;
-                        border-radius: 50%;
-                      "></div>
-                    </div>
+                    <i class="fas fa-watch" style="font-size: 24px; color: white;"></i>
                   </div>
                   <div>
                     <h4 style="color: #1f2937; margin: 0; font-size: 18px; font-weight: 700;">Apple Watch (Series, Ultra, SE)</h4>
@@ -1040,40 +1007,7 @@ const tabManager = {
                 <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #1f2937; text-align: center;">⌨️ Typing Speed Analysis</div>
               </div>
               <button onclick="window.connectAppleWatch && window.connectAppleWatch()" style="background: #1f2937; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px;">
-                <div style="
-                  width: 16px;
-                  height: 20px;
-                  position: relative;
-                  flex-shrink: 0;
-                ">
-                  <!-- Apple logo shape using CSS -->
-                  <div style="
-                    width: 14px;
-                    height: 17px;
-                    background: white;
-                    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-                    position: relative;
-                  "></div>
-                  <div style="
-                    position: absolute;
-                    top: -2px;
-                    right: 3px;
-                    width: 5px;
-                    height: 7px;
-                    background: white;
-                    border-radius: 50% 50% 50% 0% / 60% 60% 40% 0%;
-                    transform: rotate(-30deg);
-                  "></div>
-                  <div style="
-                    position: absolute;
-                    top: -3px;
-                    right: 4px;
-                    width: 2px;
-                    height: 3px;
-                    background: #1f2937;
-                    border-radius: 50%;
-                  "></div>
-                </div>
+                <i class="fas fa-watch" style="font-size: 16px; color: white;"></i>
                 Connect Apple HealthKit
               </button>
             </div>
