@@ -1,68 +1,91 @@
-// Style constants for NeuroBridge
+// Style constants for NeuroBridge - Modern Mental Wellness Design
 export const COLORS = {
-  primary: '#0d9488',
-  primaryDark: '#0f766e',
-  primaryDarker: '#134e4a',
-  secondary: '#7c3aed',
-  inactive: '#e2e8f0',
-  inactiveDark: '#cbd5e1',
-  inactiveDarker: '#94a3b8',
-  text: '#1f2937',
-  textSecondary: '#6b7280',
-  textInactive: '#475569',
-  danger: '#dc2626',
-  success: '#059669',
-  warning: '#d97706',
-  info: '#0ea5e9',
+  primary: '#7dd3fc',        // Soft sky blue - calming and trustworthy
+  primaryDark: '#38bdf8',    // Medium sky blue
+  primaryDarker: '#0284c7',  // Deeper blue for depth
+  secondary: '#86efac',      // Soft mint green - healing and balance
+  accent: '#c4b5fd',         // Soft lavender - peaceful and soothing
+  
+  // Wellness state colors
+  inactive: '#f1f5f9',       // Very soft blue-gray
+  inactiveDark: '#e2e8f0',   // Light gray
+  inactiveDarker: '#cbd5e1', // Medium gray
+  
+  // Traffic light stress indicators (calming versions)
+  stressLow: '#a7f3d0',      // Soft green - calm state
+  stressMed: '#fde68a',      // Soft yellow - alert state  
+  stressHigh: '#fecaca',     // Soft coral - high stress (not alarming)
+  
+  // Text colors - warmer and gentler
+  text: '#374151',           // Warm dark gray - readable but not harsh
+  textSecondary: '#9ca3af',  // Soft gray - gentle secondary text
+  textInactive: '#6b7280',   // Medium gray for inactive states
+  
+  // Status colors - softer and more supportive
+  danger: '#f87171',         // Soft red - supportive not alarming
+  success: '#6ee7b7',        // Soft green - positive well-being
+  warning: '#fde68a',        // Soft yellow - gentle attention
+  info: '#7dd3fc',           // Soft blue - informational
+} as const;
+
+// Modern design system for mental wellness
+export const SPACING = {
+  xs: '0.25rem',    // 4px
+  sm: '0.5rem',     // 8px  
+  md: '1rem',       // 16px
+  lg: '1.5rem',     // 24px
+  xl: '2rem',       // 32px
+  xxl: '3rem'       // 48px
+} as const;
+
+export const SHADOWS = {
+  soft: '0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05)',
+  medium: '0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.03)',
+  large: '0 10px 15px rgba(0, 0, 0, 0.05), 0 4px 6px rgba(0, 0, 0, 0.03)',
+  xl: '0 20px 25px rgba(0, 0, 0, 0.08), 0 10px 10px rgba(0, 0, 0, 0.02)'
+} as const;
+
+export const RADIUS = {
+  sm: '0.5rem',     // 8px - gentle curves
+  md: '0.75rem',    // 12px - medium curves
+  lg: '1rem',       // 16px - large curves
+  xl: '1.5rem',     // 24px - extra large
+  xxl: '2rem'       // 32px - very rounded
 } as const;
 
 export const TAB_STYLES = {
   active: `
-    background: linear-gradient(145deg, ${COLORS.primary}, ${COLORS.primaryDark}, ${COLORS.primaryDarker});
+    background: linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark});
     color: white;
-    transform: rotateX(-5deg) translateZ(20px);
-    box-shadow: 
-      0 8px 25px rgba(13, 148, 136, 0.4),
-      0 4px 12px rgba(13, 148, 136, 0.2),
-      inset 0 2px 0 rgba(255,255,255,0.2),
-      inset 0 -2px 0 rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+    box-shadow: ${SHADOWS.medium};
+    border-radius: ${RADIUS.lg};
   `,
   inactive: `
-    background: linear-gradient(145deg, ${COLORS.inactive}, ${COLORS.inactiveDark}, ${COLORS.inactiveDarker});
+    background: ${COLORS.inactive};
     color: ${COLORS.textInactive};
-    transform: rotateX(-5deg) translateZ(8px);
-    box-shadow: 
-      0 4px 15px rgba(148, 163, 184, 0.3),
-      0 2px 8px rgba(148, 163, 184, 0.15),
-      inset 0 2px 0 rgba(255,255,255,0.3),
-      inset 0 -2px 0 rgba(0,0,0,0.05);
+    transform: translateY(0px);
+    box-shadow: ${SHADOWS.soft};
+    border-radius: ${RADIUS.lg};
   `,
   hoverActive: `
-    transform: rotateX(-8deg) translateZ(25px) scale(1.02);
-    box-shadow: 
-      0 12px 30px rgba(13, 148, 136, 0.5),
-      0 6px 18px rgba(13, 148, 136, 0.3),
-      inset 0 2px 0 rgba(255,255,255,0.3),
-      inset 0 -2px 0 rgba(0,0,0,0.15);
+    transform: translateY(-3px);
+    box-shadow: ${SHADOWS.large};
   `,
   hoverInactive: `
-    transform: rotateX(-8deg) translateZ(15px) scale(1.02);
-    box-shadow: 
-      0 6px 20px rgba(148, 163, 184, 0.4),
-      0 3px 12px rgba(148, 163, 184, 0.25),
-      inset 0 2px 0 rgba(255,255,255,0.4),
-      inset 0 -2px 0 rgba(0,0,0,0.08);
+    transform: translateY(-1px);
+    box-shadow: ${SHADOWS.medium};
+    background: ${COLORS.inactiveDark};
   `,
   base: `
-    padding: 16px 28px;
+    padding: ${SPACING.lg} ${SPACING.xl};
     border: none;
-    border-radius: 12px 12px 4px 4px;
     cursor: pointer;
     font-weight: 600;
     font-size: 15px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.2s ease-out;
     position: relative;
-    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
   `
 } as const;
 

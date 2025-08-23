@@ -1,5 +1,5 @@
 import './types/global.d.ts';
-import { COLORS, TAB_STYLES, HOVER_EVENTS } from './styles/constants';
+import { COLORS, TAB_STYLES, HOVER_EVENTS, SPACING, SHADOWS, RADIUS } from './styles/constants';
 
 // =============================================================================
 // UTILITY FUNCTIONS
@@ -326,32 +326,171 @@ const tabManager = {
 
   renderHomeTab(): string {
     return `
-      <div>
-        <h2 style="color: ${COLORS.text}; margin-bottom: 1rem;">Welcome to NeuroBridge</h2>
-        <p style="color: ${COLORS.textSecondary}; margin-bottom: 2rem;">Your comprehensive mental health support platform with AI-powered brain health monitoring.</p>
-        
-        <!-- Quick Actions -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-          <div onclick="window.showTab('chat')" style="background: linear-gradient(135deg, #e0f2fe, #e1f5fe); border: 2px solid #0ea5e9; border-radius: 12px; padding: 1.5rem; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
-            <h3 style="color: #0369a1; margin: 0 0 1rem 0; font-size: 18px;">💬 Start AI Chat</h3>
-            <p style="color: #0369a1; margin: 0; font-size: 14px;">Get instant mental health support from our AI assistant</p>
+      <div style="max-width: 900px; margin: 0 auto; padding: ${SPACING.xl};">
+        <!-- Welcome Section with Breathing Animation -->
+        <div style="text-align: center; margin-bottom: ${SPACING.xxl};">
+          <div style="
+            width: 120px; 
+            height: 120px; 
+            margin: 0 auto ${SPACING.xl} auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, ${COLORS.primary}, ${COLORS.secondary});
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: breathe 4s ease-in-out infinite;
+            box-shadow: ${SHADOWS.xl};
+          ">
+            <span style="font-size: 56px; filter: drop-shadow(0 4px 8px rgba(255,255,255,0.3));">🌱</span>
           </div>
-          
-          <div onclick="window.showTab('assessments')" style="background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border: 2px solid #10b981; border-radius: 12px; padding: 1.5rem; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
-            <h3 style="color: #047857; margin: 0 0 1rem 0; font-size: 18px;">📋 Take Assessment</h3>
-            <p style="color: #047857; margin: 0; font-size: 14px;">Complete standardized mental health questionnaires</p>
-          </div>
-          
-          <div onclick="window.showTab('wearables')" style="background: linear-gradient(135deg, #fef7ff, #fdf4ff); border: 2px solid #a855f7; border-radius: 12px; padding: 1.5rem; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
-            <h3 style="color: #7c3aed; margin: 0 0 1rem 0; font-size: 18px;">⌚ Connect Device</h3>
-            <p style="color: #7c3aed; margin: 0; font-size: 14px;">Link wearables for health monitoring and insights</p>
-          </div>
+          <h1 style="color: ${COLORS.text}; margin: 0 0 ${SPACING.md} 0; font-size: 32px; font-weight: 300; letter-spacing: -1px;">Welcome to Your Wellness Journey</h1>
+          <p style="color: ${COLORS.textSecondary}; font-size: 20px; margin: 0 0 ${SPACING.sm} 0; line-height: 1.6;">
+            Take a deep breath. You're in a safe space designed to support your mental well-being.
+          </p>
+          <p style="color: ${COLORS.textSecondary}; font-size: 16px; margin: 0; opacity: 0.8; font-style: italic;">
+            Your journey to better mental health starts with small, gentle steps.
+          </p>
         </div>
         
-        <!-- Recent Activity -->
-        <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0;">
-          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0; font-size: 18px;">📊 Your Journey</h3>
-          <p style="color: ${COLORS.textSecondary}; margin: 0;">Start your mental health journey today with personalized assessments, AI support, and real-time wellness tracking.</p>
+        <!-- Wellness Check-in -->
+        <div style="background: white; border-radius: ${RADIUS.xxl}; padding: ${SPACING.xl}; margin-bottom: ${SPACING.xl}; box-shadow: ${SHADOWS.medium}; text-align: center;">
+          <h2 style="color: ${COLORS.text}; margin: 0 0 ${SPACING.lg} 0; font-size: 24px; font-weight: 400;">How are you feeling today?</h2>
+          <div style="display: flex; justify-content: center; gap: ${SPACING.lg}; margin-bottom: ${SPACING.lg};">
+            <div style="
+              width: 80px; 
+              height: 80px; 
+              border-radius: 50%; 
+              background: ${COLORS.stressLow}; 
+              display: flex; 
+              align-items: center; 
+              justify-content: center; 
+              cursor: pointer;
+              transition: all 0.2s ease;
+              box-shadow: ${SHADOWS.soft};
+            " onclick="this.style.transform='scale(0.95)'; setTimeout(() => this.style.transform='scale(1)', 150);" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+              <span style="font-size: 32px;">😌</span>
+            </div>
+            <div style="
+              width: 80px; 
+              height: 80px; 
+              border-radius: 50%; 
+              background: ${COLORS.stressMed}; 
+              display: flex; 
+              align-items: center; 
+              justify-content: center; 
+              cursor: pointer;
+              transition: all 0.2s ease;
+              box-shadow: ${SHADOWS.soft};
+            " onclick="this.style.transform='scale(0.95)'; setTimeout(() => this.style.transform='scale(1)', 150);" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+              <span style="font-size: 32px;">🤔</span>
+            </div>
+            <div style="
+              width: 80px; 
+              height: 80px; 
+              border-radius: 50%; 
+              background: ${COLORS.stressHigh}; 
+              display: flex; 
+              align-items: center; 
+              justify-content: center; 
+              cursor: pointer;
+              transition: all 0.2s ease;
+              box-shadow: ${SHADOWS.soft};
+            " onclick="this.style.transform='scale(0.95)'; setTimeout(() => this.style.transform='scale(1)', 150);" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+              <span style="font-size: 32px;">😰</span>
+            </div>
+          </div>
+          <p style="color: ${COLORS.textSecondary}; margin: 0; font-size: 14px;">Your feelings are valid. We're here to support you.</p>
+        </div>
+        
+        <!-- Gentle Action Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: ${SPACING.xl}; margin-bottom: ${SPACING.xl};">
+          <div onclick="window.showTab('chat')" style="
+            background: linear-gradient(135deg, rgba(125, 211, 252, 0.1), rgba(125, 211, 252, 0.05)); 
+            border: 2px solid ${COLORS.primary}; 
+            border-radius: ${RADIUS.xl}; 
+            padding: ${SPACING.xl}; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: ${SHADOWS.soft};
+          " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='${SHADOWS.large}'" onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='${SHADOWS.soft}'">
+            <div style="
+              width: 60px; 
+              height: 60px; 
+              margin: 0 auto ${SPACING.md} auto; 
+              border-radius: 50%; 
+              background: ${COLORS.primary}; 
+              display: flex; 
+              align-items: center; 
+              justify-content: center;
+              animation: pulse 2s ease-in-out infinite;
+            ">
+              <span style="font-size: 28px; color: white;">💬</span>
+            </div>
+            <h3 style="margin: 0 0 ${SPACING.sm} 0; color: ${COLORS.text}; font-size: 18px; font-weight: 600;">Talk with AI Companion</h3>
+            <p style="color: ${COLORS.textSecondary}; margin: 0; font-size: 14px; line-height: 1.5;">Share your thoughts and feelings in a judgment-free space</p>
+          </div>
+          
+          <div onclick="window.showTab('assessments')" style="
+            background: linear-gradient(135deg, rgba(134, 239, 172, 0.1), rgba(134, 239, 172, 0.05)); 
+            border: 2px solid ${COLORS.secondary}; 
+            border-radius: ${RADIUS.xl}; 
+            padding: ${SPACING.xl}; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: ${SHADOWS.soft};
+          " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='${SHADOWS.large}'" onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='${SHADOWS.soft}'">
+            <div style="
+              width: 60px; 
+              height: 60px; 
+              margin: 0 auto ${SPACING.md} auto; 
+              border-radius: 50%; 
+              background: ${COLORS.secondary}; 
+              display: flex; 
+              align-items: center; 
+              justify-content: center;
+              animation: pulse 2s ease-in-out infinite 0.5s;
+            ">
+              <span style="font-size: 28px; color: white;">📋</span>
+            </div>
+            <h3 style="margin: 0 0 ${SPACING.sm} 0; color: ${COLORS.text}; font-size: 18px; font-weight: 600;">Check Your Wellness</h3>
+            <p style="color: ${COLORS.textSecondary}; margin: 0; font-size: 14px; line-height: 1.5;">Gentle assessments to understand your current state</p>
+          </div>
+          
+          <div onclick="window.showTab('wearables')" style="
+            background: linear-gradient(135deg, rgba(196, 181, 253, 0.1), rgba(196, 181, 253, 0.05)); 
+            border: 2px solid ${COLORS.accent}; 
+            border-radius: ${RADIUS.xl}; 
+            padding: ${SPACING.xl}; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: ${SHADOWS.soft};
+          " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='${SHADOWS.large}'" onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='${SHADOWS.soft}'">
+            <div style="
+              width: 60px; 
+              height: 60px; 
+              margin: 0 auto ${SPACING.md} auto; 
+              border-radius: 50%; 
+              background: ${COLORS.accent}; 
+              display: flex; 
+              align-items: center; 
+              justify-content: center;
+              animation: pulse 2s ease-in-out infinite 1s;
+            ">
+              <span style="font-size: 28px; color: white;">⌚</span>
+            </div>
+            <h3 style="margin: 0 0 ${SPACING.sm} 0; color: ${COLORS.text}; font-size: 18px; font-weight: 600;">Connect Your Devices</h3>
+            <p style="color: ${COLORS.textSecondary}; margin: 0; font-size: 14px; line-height: 1.5;">Sync with wearables for personalized insights</p>
+          </div>
+        </div>
+
+        <!-- Daily Affirmation -->
+        <div style="background: linear-gradient(135deg, ${COLORS.accent}, rgba(196, 181, 253, 0.6)); border-radius: ${RADIUS.xl}; padding: ${SPACING.xl}; text-align: center; border: 1px solid rgba(196, 181, 253, 0.2);">
+          <div style="font-size: 32px; margin-bottom: ${SPACING.md};">✨</div>
+          <h3 style="color: white; margin: 0 0 ${SPACING.sm} 0; font-size: 18px; font-weight: 600;">Today's Wellness Reminder</h3>
+          <p style="color: rgba(255,255,255,0.95); margin: 0; font-size: 16px; font-style: italic; line-height: 1.5;">\"You are capable of managing stress and finding peace within yourself. Every breath is a new opportunity for calm.\"</p>
         </div>
       </div>
     `;
@@ -1097,21 +1236,47 @@ const setupEventListeners = (): void => {
 
 const renderMainApp = (user: User): string => {
   return `
-    <div style="min-height: 100vh; background: linear-gradient(135deg, #f0fdfa, #f0f9ff);">
+    <div style="min-height: 100vh; background: linear-gradient(135deg, rgba(125, 211, 252, 0.1), rgba(134, 239, 172, 0.1), rgba(196, 181, 253, 0.1)); font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;">
       <!-- Header -->
-      <header style="background: white; padding: 1rem 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-        <div style="max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center;">
-          <div style="display: flex; align-items: center; gap: 1rem;">
+      <header style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: ${SPACING.lg} 0; box-shadow: ${SHADOWS.soft};">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 ${SPACING.xl}; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: ${SPACING.lg};">
+            <div style="
+              width: 50px; 
+              height: 50px; 
+              border-radius: ${RADIUS.lg}; 
+              background: linear-gradient(135deg, ${COLORS.primary}, ${COLORS.secondary}); 
+              display: flex; 
+              align-items: center; 
+              justify-content: center;
+              animation: float 6s ease-in-out infinite;
+              box-shadow: ${SHADOWS.medium};
+            ">
+              <span style="font-size: 24px; filter: drop-shadow(0 2px 4px rgba(255,255,255,0.3));">🧠</span>
+            </div>
             <div style="display: flex; flex-direction: column;">
-              <h1 onclick="window.showAboutNeuroBridge && window.showAboutNeuroBridge()" style="margin: 0; font-size: 24px; font-weight: 700; color: ${COLORS.primary}; cursor: pointer;">NeuroBridge</h1>
-              <div style="font-size: 12px; color: ${COLORS.textSecondary};">
-                powered by <a href="https://www.innovia-technologies.com" target="_blank" style="color: ${COLORS.primary}; text-decoration: none; font-weight: 600;">InnovIA Technology</a>
+              <h1 onclick="window.showAboutNeuroBridge && window.showAboutNeuroBridge()" style="margin: 0; font-size: 28px; font-weight: 300; color: ${COLORS.text}; cursor: pointer; letter-spacing: -0.5px;">NeuroBridge</h1>
+              <div style="font-size: 13px; color: ${COLORS.textSecondary}; font-weight: 500;">
+                Mental Wellness Platform · powered by <a href="https://www.innovia-technologies.com" target="_blank" style="color: ${COLORS.primary}; text-decoration: none; font-weight: 600;">InnovIA Technology</a>
               </div>
             </div>
           </div>
-          <div style="display: flex; align-items: center; gap: 20px;">
-            <span style="color: ${COLORS.textSecondary};">Welcome, ${user.firstName || user.email || 'User'}</span>
-            <button onclick="window.location.href='/api/logout'" style="background: ${COLORS.danger}; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">
+          <div style="display: flex; align-items: center; gap: ${SPACING.lg};">
+            <div style="text-align: right;">
+              <div style="color: ${COLORS.text}; font-weight: 600; font-size: 16px;">Hello, ${user.firstName || 'Friend'}</div>
+              <div style="color: ${COLORS.textSecondary}; font-size: 14px;">Your wellness journey continues</div>
+            </div>
+            <button onclick="window.location.href='/api/logout'" style="
+              background: linear-gradient(135deg, ${COLORS.danger}, rgba(248, 113, 113, 0.8)); 
+              color: white; 
+              border: none; 
+              padding: ${SPACING.md} ${SPACING.lg}; 
+              border-radius: ${RADIUS.lg}; 
+              cursor: pointer;
+              font-weight: 600;
+              box-shadow: ${SHADOWS.soft};
+              transition: all 0.2s ease;
+            " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='${SHADOWS.medium}'" onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='${SHADOWS.soft}'">
               Sign Out
             </button>
           </div>
@@ -1316,7 +1481,7 @@ window.showAboutNeuroBridge = (): void => {
     }
   });
 
-  // Add slide-in animation CSS
+  // Add wellness animations CSS
   const style = document.createElement('style');
   style.textContent = `
     @keyframes slideIn {
@@ -1327,6 +1492,32 @@ window.showAboutNeuroBridge = (): void => {
       to {
         opacity: 1;
         transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes breathe {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.8;
+      }
+      50% {
+        transform: scale(1.1);
+        opacity: 1;
+      }
+    }
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
       }
     }
   `;
