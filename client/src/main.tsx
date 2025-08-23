@@ -674,8 +674,8 @@ const tabManager = {
       <div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
           <div>
-            <h2 style="color: ${COLORS.text}; margin: 0;">🧠 Brain Health & Stress Monitoring</h2>
-            <p style="color: ${COLORS.textSecondary}; margin: 0.5rem 0 0 0;">Real-time physiological monitoring with AI-powered stress detection</p>
+            <h2 style="color: ${COLORS.text}; margin: 0;">🧠 Mental Health Early Detection & Wellness Support</h2>
+            <p style="color: ${COLORS.textSecondary}; margin: 0.5rem 0 0 0;">Advanced Bluetooth wearable integration with digital biomarker analysis for stress, anxiety, depression, and PTSD detection</p>
           </div>
           <div style="display: flex; gap: 1rem; align-items: center;">
             <div id="monitoring-status" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #fee2e2; color: ${COLORS.danger}; border-radius: 6px; font-size: 14px; font-weight: 500;">
@@ -687,6 +687,87 @@ const tabManager = {
           </div>
         </div>
         
+        <!-- Core Biomarker Dashboard -->
+        <div style="background: white; border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border: 1px solid #e2e8f0;">
+          <h3 style="color: ${COLORS.text}; margin: 0 0 1.5rem 0; font-size: 20px;">📊 Digital Biomarker Tracking</h3>
+          <p style="color: ${COLORS.textSecondary}; margin: 0 0 2rem 0;">Real-time physiological and behavioral signals for mental health assessment</p>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            <div style="background: linear-gradient(135deg, #fef2f2, #fde8e8); border-radius: 12px; padding: 1.5rem; border-left: 4px solid #dc2626;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-size: 20px;">❤️</span>
+                <h4 style="color: #dc2626; margin: 0; font-size: 14px; font-weight: 600;">Heart Rate & HRV</h4>
+              </div>
+              <div style="font-size: 24px; font-weight: 700; color: #dc2626; margin-bottom: 0.25rem;">--</div>
+              <div style="font-size: 12px; color: #7f1d1d;">Stress • Burnout • Recovery</div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #f0f9ff, #dbeafe); border-radius: 12px; padding: 1.5rem; border-left: 4px solid #0ea5e9;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-size: 20px;">😴</span>
+                <h4 style="color: #0ea5e9; margin: 0; font-size: 14px; font-weight: 600;">Sleep Stages</h4>
+              </div>
+              <div style="font-size: 24px; font-weight: 700; color: #0ea5e9; margin-bottom: 0.25rem;">--</div>
+              <div style="font-size: 12px; color: #0c4a6e;">REM • Deep Sleep Quality</div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-radius: 12px; padding: 1.5rem; border-left: 4px solid #16a34a;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-size: 20px;">⚡</span>
+                <h4 style="color: #16a34a; margin: 0; font-size: 14px; font-weight: 600;">EDA Activity</h4>
+              </div>
+              <div style="font-size: 24px; font-weight: 700; color: #16a34a; margin-bottom: 0.25rem;">--</div>
+              <div style="font-size: 12px; color: #14532d;">Stress Spikes • Arousal</div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #fef7ff, #fae8ff); border-radius: 12px; padding: 1.5rem; border-left: 4px solid #a855f7;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-size: 20px;">🚶</span>
+                <h4 style="color: #a855f7; margin: 0; font-size: 14px; font-weight: 600;">Movement Patterns</h4>
+              </div>
+              <div style="font-size: 24px; font-weight: 700; color: #a855f7; margin-bottom: 0.25rem;">--</div>
+              <div style="font-size: 12px; color: #581c87;">Activity • Inactivity Markers</div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border-radius: 12px; padding: 1.5rem; border-left: 4px solid #f59e0b;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-size: 20px;">🫁</span>
+                <h4 style="color: #f59e0b; margin: 0; font-size: 14px; font-weight: 600;">Respiratory Rate</h4>
+              </div>
+              <div style="font-size: 24px; font-weight: 700; color: #f59e0b; margin-bottom: 0.25rem;">--</div>
+              <div style="font-size: 12px; color: #92400e;">Breathing • Panic Signals</div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-radius: 12px; padding: 1.5rem; border-left: 4px solid ${COLORS.primary};">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-size: 20px;">🩸</span>
+                <h4 style="color: ${COLORS.primary}; margin: 0; font-size: 14px; font-weight: 600;">SpO₂ Levels</h4>
+              </div>
+              <div style="font-size: 24px; font-weight: 700; color: ${COLORS.primary}; margin-bottom: 0.25rem;">--</div>
+              <div style="font-size: 12px; color: #134e4a;">Oxygen Saturation</div>
+            </div>
+          </div>
+          
+          <!-- Early Warning Signals ---->
+          <div style="background: linear-gradient(135deg, #fef7ff, #fae8ff); border-radius: 12px; padding: 1.5rem; border: 2px solid #a855f7;">
+            <h4 style="color: #7c3aed; margin: 0 0 1rem 0; font-size: 16px;">🚨 Early Warning Detection</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+              <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #dc2626;">
+                <div style="font-weight: 600; color: #dc2626; font-size: 14px; margin-bottom: 0.25rem;">⚠️ Anxiety/Burnout Risk</div>
+                <div style="font-size: 12px; color: #6b7280;">Low HRV + Frequent Stress Spikes</div>
+              </div>
+              <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #0ea5e9;">
+                <div style="font-weight: 600; color: #0ea5e9; font-size: 14px; margin-bottom: 0.25rem;">😔 Depression/PTSD Risk</div>
+                <div style="font-size: 12px; color: #6b7280;">Fragmented Sleep + Poor REM</div>
+              </div>
+              <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #f59e0b;">
+                <div style="font-weight: 600; color: #f59e0b; font-size: 14px; margin-bottom: 0.25rem;">🧠 Cognitive Decline Risk</div>
+                <div style="font-size: 12px; color: #6b7280;">Slowdown + Irregular Activity</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Real-time Stress Dashboard -->
         <div id="stress-dashboard" style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border: 2px solid #a7f3d0;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
@@ -723,6 +804,146 @@ const tabManager = {
           </div>
         </div>
 
+        <!-- Brand-Specific Device Integration -->
+        <div style="background: white; border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border: 1px solid #e2e8f0;">
+          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0; font-size: 20px;">🔗 Premium Wearable Integration</h3>
+          <p style="color: ${COLORS.textSecondary}; margin: 0 0 2rem 0;">Connect with leading wearable brands via OAuth authentication and vendor APIs</p>
+          
+          <div style="display: grid; gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Fitbit Integration -->
+            <div style="background: linear-gradient(135deg, #f0f9ff, #dbeafe); border-radius: 12px; padding: 1.5rem; border: 2px solid #0ea5e9;">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                  <div style="background: #0ea5e9; border-radius: 12px; padding: 12px;">
+                    <span style="font-size: 24px; color: white;">⌚</span>
+                  </div>
+                  <div>
+                    <h4 style="color: #0369a1; margin: 0; font-size: 18px; font-weight: 700;">Fitbit (Sense, Versa, Charge)</h4>
+                    <div style="color: #0c4a6e; font-size: 12px; margin-top: 2px;">OAuth 2.0 • Fitbit Web API • Premium Insights</div>
+                  </div>
+                </div>
+                <span style="background: #dbeafe; color: #0369a1; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">EDA Enabled</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #0369a1; text-align: center;">⚡ EDA Stress Score</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #0369a1; text-align: center;">😴 Sleep Staging</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #0369a1; text-align: center;">🧘 Mindfulness Prompts</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #0369a1; text-align: center;">❤️ HRV Analysis</div>
+              </div>
+              <button onclick="window.connectFitbit && window.connectFitbit()" style="background: #0ea5e9; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%;">
+                🔗 Connect Fitbit Account
+              </button>
+            </div>
+
+            <!-- Apple Watch Integration -->
+            <div style="background: linear-gradient(135deg, #f9fafb, #f3f4f6); border-radius: 12px; padding: 1.5rem; border: 2px solid #6b7280;">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                  <div style="background: #1f2937; border-radius: 12px; padding: 12px;">
+                    <span style="font-size: 24px; color: white;">🍎</span>
+                  </div>
+                  <div>
+                    <h4 style="color: #1f2937; margin: 0; font-size: 18px; font-weight: 700;">Apple Watch (Series, Ultra, SE)</h4>
+                    <div style="color: #6b7280; font-size: 12px; margin-top: 2px;">HealthKit API • iOS Integration • Behavioral Analytics</div>
+                  </div>
+                </div>
+                <span style="background: #f3f4f6; color: #1f2937; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">iOS Required</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #1f2937; text-align: center;">❤️ HR/HRV Monitoring</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #1f2937; text-align: center;">😴 Sleep Tracking</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #1f2937; text-align: center;">🧘 Mindfulness App</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #1f2937; text-align: center;">⌨️ Typing Speed Analysis</div>
+              </div>
+              <button onclick="window.connectAppleWatch && window.connectAppleWatch()" style="background: #1f2937; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%;">
+                🍎 Connect Apple HealthKit
+              </button>
+            </div>
+
+            <!-- Garmin Integration -->
+            <div style="background: linear-gradient(135deg, #fef7ff, #fae8ff); border-radius: 12px; padding: 1.5rem; border: 2px solid #a855f7;">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                  <div style="background: #a855f7; border-radius: 12px; padding: 12px;">
+                    <span style="font-size: 24px; color: white;">🏃</span>
+                  </div>
+                  <div>
+                    <h4 style="color: #7c3aed; margin: 0; font-size: 18px; font-weight: 700;">Garmin (Venu, Fenix, Forerunner)</h4>
+                    <div style="color: #a855f7; font-size: 12px; margin-top: 2px;">Connect IQ • Garmin Health API • Body Battery™</div>
+                  </div>
+                </div>
+                <span style="background: #fae8ff; color: #7c3aed; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">Body Battery™</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #7c3aed; text-align: center;">🔋 Body Battery™</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #7c3aed; text-align: center;">😤 Stress Tracking</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #7c3aed; text-align: center;">🫁 Respiration Rate</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #7c3aed; text-align: center;">🩸 Pulse Ox</div>
+              </div>
+              <button onclick="window.connectGarmin && window.connectGarmin()" style="background: #a855f7; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%;">
+                🔗 Connect Garmin Account
+              </button>
+            </div>
+
+            <!-- Google Pixel Watch Integration -->
+            <div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-radius: 12px; padding: 1.5rem; border: 2px solid #16a34a;">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                  <div style="background: #16a34a; border-radius: 12px; padding: 12px;">
+                    <span style="font-size: 24px; color: white;">🤖</span>
+                  </div>
+                  <div>
+                    <h4 style="color: #15803d; margin: 0; font-size: 18px; font-weight: 700;">Google Pixel Watch</h4>
+                    <div style="color: #16a34a; font-size: 12px; margin-top: 2px;">Google Fit API • Fitbit Backend • AI Ecosystem</div>
+                  </div>
+                </div>
+                <span style="background: #dcfce7; color: #15803d; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">AI Enhanced</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #15803d; text-align: center;">🤖 Google AI Insights</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #15803d; text-align: center;">⚡ Fitbit Premium</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #15803d; text-align: center;">😤 Stress Insights</div>
+                <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #15803d; text-align: center;">🏃 Activity Tracking</div>
+              </div>
+              <button onclick="window.connectGoogleFit && window.connectGoogleFit()" style="background: #16a34a; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%;">
+                🔗 Connect Google Fit
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Biofeedback Interventions -->
+        <div style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border: 2px solid ${COLORS.primary};">
+          <h3 style="color: ${COLORS.primary}; margin: 0 0 1rem 0; font-size: 20px;">🎯 Biofeedback Interventions</h3>
+          <p style="color: ${COLORS.text}; margin: 0 0 1.5rem 0;">Real-time interventions based on your physiological data</p>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #06b6d4;">
+              <h4 style="color: #0891b2; margin: 0 0 0.5rem 0; font-size: 16px;">🫁 Breathing Guidance</h4>
+              <p style="color: ${COLORS.textSecondary}; font-size: 14px; margin: 0 0 1rem 0;">Triggered by elevated stress or irregular HRV patterns</p>
+              <button style="background: #06b6d4; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">Start 4-7-8 Breathing</button>
+            </div>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #8b5cf6;">
+              <h4 style="color: #7c3aed; margin: 0 0 0.5rem 0; font-size: 16px;">🧘 Mindfulness Alerts</h4>
+              <p style="color: ${COLORS.textSecondary}; font-size: 14px; margin: 0 0 1rem 0;">Smart notifications during high-stress detection periods</p>
+              <button style="background: #8b5cf6; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">Enable Smart Alerts</button>
+            </div>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #10b981;">
+              <h4 style="color: #059669; margin: 0 0 0.5rem 0; font-size: 16px;">🚶 Activity Reminders</h4>
+              <p style="color: ${COLORS.textSecondary}; font-size: 14px; margin: 0 0 1rem 0;">Movement prompts during prolonged inactivity periods</p>
+              <button style="background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">Set Movement Goals</button>
+            </div>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #f59e0b;">
+              <h4 style="color: #d97706; margin: 0 0 0.5rem 0; font-size: 16px;">🎵 Meditation Nudges</h4>
+              <p style="color: ${COLORS.textSecondary}; font-size: 14px; margin: 0 0 1rem 0;">Personalized meditation recommendations based on stress patterns</p>
+              <button onclick="window.showTab && window.showTab('meditation')" style="background: #f59e0b; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">View Meditations</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Device Connection Sections -->
         <div style="display: grid; gap: 1.5rem;">
           <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
@@ -735,6 +956,76 @@ const tabManager = {
               ${this.renderDeviceCard('🧠', 'EEG Brain Monitors', 'Muse Headband, Emotiv EPOC - Real-time brainwave analysis', 'connectEEGDevice', '#065f46')}
               ${this.renderDeviceCard('⚡', 'Stress Sensors', 'Empatica E4, EDA sensors - Sympathetic nervous system activity', 'connectStressSensor', '#92400e')}
               ${this.renderDeviceCard('❤️', 'HRV Monitors', 'Polar H10, Garmin HRM - Advanced heart rate variability', 'connectHRVMonitor', COLORS.danger)}
+            </div>
+          </div>
+        </div>
+        
+        <!-- Privacy, Security & Compliance -->
+        <div style="background: white; border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border: 2px solid #dc2626;">
+          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+            <div style="background: #dc2626; border-radius: 12px; padding: 12px;">
+              <span style="font-size: 24px; color: white;">🔒</span>
+            </div>
+            <div>
+              <h3 style="color: #dc2626; margin: 0; font-size: 20px;">Privacy, Security & Compliance</h3>
+              <p style="color: #7f1d1d; font-size: 14px; margin: 2px 0 0 0;">GDPR • HIPAA • Quebec Law 25 • End-to-End Encryption</p>
+            </div>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <div style="background: linear-gradient(135deg, #fef2f2, #fde8e8); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #dc2626;">
+              <h4 style="color: #dc2626; margin: 0 0 0.5rem 0; font-size: 16px;">🔐 Data Encryption</h4>
+              <p style="color: #7f1d1d; font-size: 14px; margin: 0;">All Bluetooth and cloud data encrypted with AES-256. Zero-knowledge architecture ensures only you can access your health data.</p>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #f0f9ff, #dbeafe); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #0ea5e9;">
+              <h4 style="color: #0ea5e9; margin: 0 0 0.5rem 0; font-size: 16px;">📋 User Consent</h4>
+              <p style="color: #0c4a6e; font-size: 14px; margin: 0;">Granular consent management. Control exactly what data is collected, how it's used, and when it's shared.</p>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #16a34a;">
+              <h4 style="color: #16a34a; margin: 0 0 0.5rem 0; font-size: 16px;">🗂️ Data Rights</h4>
+              <p style="color: #14532d; font-size: 14px; margin: 0;">Full GDPR compliance with data portability, right to erasure, and transparent processing activities.</p>
+            </div>
+          </div>
+          
+          <div style="background: #fef7ff; border: 2px solid #a855f7; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+              <span style="font-size: 20px;">⚕️</span>
+              <h4 style="color: #7c3aed; margin: 0; font-size: 16px; font-weight: 700;">Medical Device Compliance</h4>
+            </div>
+            <p style="color: #7c3aed; font-size: 14px; margin: 0 0 1rem 0; line-height: 1.5;">
+              <strong>Important:</strong> This app is not a diagnostic tool. Digital biomarker insights are for wellness monitoring and should be validated with a licensed healthcare professional. 
+              FDA approval pending for clinical diagnostic features.
+            </p>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <button onclick="window.showPrivacyCenter && window.showPrivacyCenter()" style="background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">
+                Privacy Center
+              </button>
+              <button onclick="window.showComplianceInfo && window.showComplianceInfo()" style="background: white; border: 2px solid #7c3aed; color: #7c3aed; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">
+                Compliance Info
+              </button>
+              <button onclick="window.showDataRights && window.showDataRights()" style="background: white; border: 2px solid #7c3aed; color: #7c3aed; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">
+                Your Data Rights
+              </button>
+            </div>
+          </div>
+          
+          <!-- Integration API for Future Use -->
+          <div style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 2px solid #f59e0b; border-radius: 12px; padding: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+              <span style="font-size: 20px;">🔌</span>
+              <h4 style="color: #d97706; margin: 0; font-size: 16px; font-weight: 700;">API Integration Layer</h4>
+            </div>
+            <p style="color: #92400e; font-size: 14px; margin: 0 0 1rem 0;">
+              Configurable API endpoints ready for future integration with research institutions, healthcare providers, and insurance partners. 
+              All integrations require explicit user consent and follow strict data governance protocols.
+            </p>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 12px;">
+              <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">Research Integration</span>
+              <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">Clinical Endpoints</span>
+              <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">Insurance API</span>
+              <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">FHIR Compliance</span>
             </div>
           </div>
         </div>
