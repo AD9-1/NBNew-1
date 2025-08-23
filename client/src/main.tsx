@@ -316,6 +316,10 @@ const tabManager = {
         bluetoothService.checkSupport();
         setTimeout(() => brainHealthService.refreshMonitoringStatus(), 100);
         break;
+      case 'chat':
+        // Load chat history when chat tab is opened
+        setTimeout(() => window.loadChatHistory && window.loadChatHistory(), 100);
+        break;
       // Add other tab initializations as needed
     }
   },
@@ -2171,6 +2175,214 @@ window.submitMoodCheckIn = async (): Promise<void> => {
   }, 3000);
 };
 
+// Chat functionality
+window.sendMessage = async (): Promise<void> => {
+  const input = document.getElementById('chat-input') as HTMLInputElement;
+  const messagesContainer = document.getElementById('chat-messages');
+  
+  if (!input || !messagesContainer) return;
+  
+  const message = input.value.trim();
+  if (!message) return;
+  
+  // Clear input
+  input.value = '';
+  
+  // Show user message
+  const userMessageDiv = document.createElement('div');
+  userMessageDiv.style.cssText = `
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+  `;
+  userMessageDiv.innerHTML = `
+    <div style="
+      background: ${COLORS.primary};
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: 18px 18px 4px 18px;
+      max-width: 70%;
+      word-wrap: break-word;
+    ">
+      ${message}
+    </div>
+  `;
+  messagesContainer.appendChild(userMessageDiv);
+  
+  // Show typing indicator
+  const typingDiv = document.createElement('div');
+  typingDiv.id = 'typing-indicator';
+  typingDiv.style.cssText = `
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 1rem;
+  `;
+  typingDiv.innerHTML = `
+    <div style="
+      background: #f1f5f9;
+      color: ${COLORS.text};
+      padding: 0.75rem 1rem;
+      border-radius: 18px 18px 18px 4px;
+      max-width: 70%;
+      border: 1px solid #e2e8f0;
+    ">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div style="
+          width: 8px;
+          height: 8px;
+          background: ${COLORS.primary};
+          border-radius: 50%;
+          animation: pulse 1s ease-in-out infinite;
+        "></div>
+        <span style="color: ${COLORS.textSecondary};">AI is thinking...</span>
+      </div>
+    </div>
+  `;
+  messagesContainer.appendChild(typingDiv);
+  
+  // Scroll to bottom
+  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  
+  try {
+    // Send message to backend
+    const response = await fetch('/api/chat/message', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message }),
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to send message');
+    }
+    
+    const data = await response.json();
+    
+    // Remove typing indicator
+    const indicator = document.getElementById('typing-indicator');
+    if (indicator) indicator.remove();
+    
+    // Show AI response
+    const aiMessageDiv = document.createElement('div');
+    aiMessageDiv.style.cssText = `
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 1rem;
+    `;
+    aiMessageDiv.innerHTML = `
+      <div style="
+        background: #f1f5f9;
+        color: ${COLORS.text};
+        padding: 0.75rem 1rem;
+        border-radius: 18px 18px 18px 4px;
+        max-width: 70%;
+        border: 1px solid #e2e8f0;
+        line-height: 1.5;
+      ">
+        ${data.message.content.replace(/\n/g, '<br>')}
+      </div>
+    `;
+    messagesContainer.appendChild(aiMessageDiv);
+    
+    // Show risk warning if needed
+    if (data.riskAssessment?.requiresEscalation) {
+      const warningDiv = document.createElement('div');
+      warningDiv.style.cssText = `
+        background: rgba(248, 113, 113, 0.1);
+        border: 2px solid rgba(248, 113, 113, 0.3);
+        border-radius: 8px;
+        padding: 1rem;
+        margin: 1rem 0;
+        text-align: center;
+      `;
+      warningDiv.innerHTML = `
+        <div style="color: #dc2626; font-weight: 600; margin-bottom: 0.5rem;">
+          ⚠️ Important: Crisis Support Available
+        </div>
+        <div style="color: #374151; font-size: 14px;">
+          If you're experiencing a crisis, please contact emergency services or call 988 (U.S. Crisis Hotline) immediately.
+        </div>
+      `;
+      messagesContainer.appendChild(warningDiv);
+    }
+    
+  } catch (error) {
+    // Remove typing indicator
+    const indicator = document.getElementById('typing-indicator');
+    if (indicator) indicator.remove();
+    
+    // Show error message
+    const errorDiv = document.createElement('div');
+    errorDiv.style.cssText = `
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 1rem;
+    `;
+    errorDiv.innerHTML = `
+      <div style="
+        background: rgba(248, 113, 113, 0.1);
+        color: #dc2626;
+        padding: 0.75rem 1rem;
+        border-radius: 18px 18px 18px 4px;
+        max-width: 70%;
+        border: 1px solid rgba(248, 113, 113, 0.3);
+      ">
+        Sorry, I'm having trouble responding right now. Please try again.
+      </div>
+    `;
+    messagesContainer.appendChild(errorDiv);
+  }
+  
+  // Scroll to bottom
+  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+};
+
+// Load chat history
+window.loadChatHistory = async (): Promise<void> => {
+  const messagesContainer = document.getElementById('chat-messages');
+  if (!messagesContainer) return;
+  
+  try {
+    const response = await fetch('/api/chat/messages');
+    if (!response.ok) return;
+    
+    const messages = await response.json();
+    
+    messagesContainer.innerHTML = '';
+    
+    messages.forEach((msg: any) => {
+      const isUser = msg.role === 'user';
+      const messageDiv = document.createElement('div');
+      messageDiv.style.cssText = `
+        display: flex;
+        justify-content: ${isUser ? 'flex-end' : 'flex-start'};
+        margin-bottom: 1rem;
+      `;
+      messageDiv.innerHTML = `
+        <div style="
+          background: ${isUser ? COLORS.primary : '#f1f5f9'};
+          color: ${isUser ? 'white' : COLORS.text};
+          padding: 0.75rem 1rem;
+          border-radius: ${isUser ? '18px 18px 4px 18px' : '18px 18px 18px 4px'};
+          max-width: 70%;
+          word-wrap: break-word;
+          ${!isUser ? 'border: 1px solid #e2e8f0;' : ''}
+          line-height: 1.5;
+        ">
+          ${msg.content.replace(/\n/g, '<br>')}
+        </div>
+      `;
+      messagesContainer.appendChild(messageDiv);
+    });
+    
+    // Scroll to bottom
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  } catch (error) {
+    console.log('Could not load chat history');
+  }
+};
+
 // Assign all functions to window for global access
 Object.assign(window, {
   showTab: tabManager.showTab.bind(tabManager),
@@ -2182,6 +2394,8 @@ Object.assign(window, {
   selectEnergy: window.selectEnergy,
   selectStress: window.selectStress,
   submitMoodCheckIn: window.submitMoodCheckIn,
+  sendMessage: window.sendMessage,
+  loadChatHistory: window.loadChatHistory,
   refreshMonitoringStatus: brainHealthService.refreshMonitoringStatus.bind(brainHealthService),
   loadStressDashboard: brainHealthService.loadStressDashboard.bind(brainHealthService),
   connectEEGDevice: bluetoothService.connectEEGDevice.bind(bluetoothService),
