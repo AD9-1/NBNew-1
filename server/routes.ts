@@ -80,6 +80,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bluetooth device routes
+  app.post('/api/wearables/bluetooth/connect', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { deviceId, deviceName, deviceType, bluetoothId, services } = req.body;
+      
+      const device = await wearableService.connectDevice(userId, {
+        deviceType: deviceType || 'bluetooth_device',
+        deviceName: deviceName || 'Bluetooth Device',
+        deviceId: bluetoothId || deviceId,
+        platform: 'bluetooth',
+        settings: { services: services || [], bluetoothId }
+      });
+      
+      res.json(device);
+    } catch (error) {
+      console.error('Error connecting Bluetooth device:', error);
+      res.status(500).json({ message: 'Failed to connect Bluetooth device' });
+    }
+  });
+
+  app.post('/api/wearables/bluetooth/sync', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { deviceId, dataType, value, unit, timestamp } = req.body;
+      
+      const data = await wearableService.syncDeviceData(deviceId, {
+        dataType,
+        value: parseFloat(value),
+        recordedAt: new Date(timestamp || Date.now()),
+        source: unit || 'bluetooth'
+      });
+      
+      res.json(data);
+    } catch (error) {
+      console.error('Error syncing Bluetooth data:', error);
+      res.status(500).json({ message: 'Failed to sync Bluetooth data' });
+    }
+  });
+
+  app.get('/api/wearables/bluetooth/supported', async (req, res) => {
+    try {
+      const supportedDevices = {
+        heartRateMonitors: [
+          { name: 'Heart Rate Monitor', service: '0x180d', characteristic: '0x2a37' },
+          { name: 'Fitness Tracker', service: '0x180f', characteristic: '0x2a19' }
+        ],
+        fitnessTrackers: [
+          { name: 'Generic Fitness Device', service: '0x1826', characteristic: '0x2a63' }
+        ],
+        smartWatches: [
+          { name: 'Generic Bluetooth Watch', service: '0x180d', characteristic: '0x2a37' }
+        ]
+      };
+      res.json(supportedDevices);
+    } catch (error) {
+      console.error('Error fetching supported devices:', error);
+      res.status(500).json({ message: 'Failed to fetch supported devices' });
+    }
+  });
+
   // CSRF token endpoint
   app.get('/api/csrf-token', provideCSRFToken);
 

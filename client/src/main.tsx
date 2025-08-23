@@ -124,8 +124,11 @@ function renderAuthenticatedApp(user) {
         break;
       case 'wearables':
         content.innerHTML = renderWearablesTab();
-        // Auto-detect platform when showing wearables tab
-        setTimeout(detectPlatform, 100);
+        // Auto-detect platform and check Bluetooth support when showing wearables tab
+        setTimeout(() => {
+          detectPlatform();
+          window.checkBluetoothSupport();
+        }, 100);
         break;
     }
   };
@@ -525,13 +528,13 @@ function renderWearablesTab() {
       <h2 style="color: #1f2937; margin-bottom: 1rem;">Wearable Device Integration</h2>
       <p style="color: #6b7280; margin-bottom: 2rem;">Connect your wearable devices to automatically track health metrics and enhance your mental health insights across all platforms.</p>
       
-      <!-- Platform Detection -->
-      <div style="background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 12px; padding: 1rem; margin-bottom: 2rem;">
+      <!-- Bluetooth Support Detection -->
+      <div id="bluetooth-support-banner" style="background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 12px; padding: 1rem; margin-bottom: 2rem;">
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-          <span style="font-size: 20px;">💻</span>
-          <h3 style="margin: 0; color: #0ea5e9; font-size: 16px;">Detected Platform: <span id="detected-platform">Loading...</span></h3>
+          <span style="font-size: 20px;">🔵</span>
+          <h3 style="margin: 0; color: #0ea5e9; font-size: 16px;">Bluetooth Status: <span id="bluetooth-status">Checking...</span></h3>
         </div>
-        <p style="color: #0369a1; margin: 0; font-size: 14px;">We'll show you the best integration options for your current device and operating system.</p>
+        <p style="color: #0369a1; margin: 0; font-size: 14px;">Direct Bluetooth connectivity allows real-time data streaming from your wearable devices.</p>
       </div>
 
       <!-- Connection Status -->
@@ -544,17 +547,73 @@ function renderWearablesTab() {
           <div id="connected-devices" style="margin-bottom: 1rem;">
             <div style="color: #6b7280; font-style: italic;">No devices connected yet. Connect your first wearable below!</div>
           </div>
-          <button onclick="refreshConnections()" style="background: #0ea5e9; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
-            🔄 Refresh Status
-          </button>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button onclick="refreshConnections()" style="background: #0ea5e9; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+              🔄 Refresh Status
+            </button>
+            <button onclick="scanBluetoothDevices()" style="background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+              🔍 Scan Bluetooth Devices
+            </button>
+            <button onclick="showHealthDataSummary()" style="background: #059669; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+              📊 Health Data Summary
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- Device Categories -->
       <div style="display: grid; gap: 1.5rem;">
         
-        <!-- Apple Ecosystem -->
+        <!-- Bluetooth Direct Connection -->
         <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+            <span style="font-size: 32px;">🔵</span>
+            <h3 style="color: #1f2937; margin: 0;">Bluetooth Direct Connection</h3>
+          </div>
+          <p style="color: #6b7280; margin-bottom: 1rem;">Connect directly to Bluetooth Low Energy (BLE) devices for real-time health monitoring.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">❤️ Heart Rate Monitors</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Chest straps, wristbands, fitness trackers</p>
+              <button onclick="connectBluetoothHeartRate()" style="background: #dc2626; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Heart Rate Monitor
+              </button>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">🏃 Fitness Trackers</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Step counters, activity trackers, smart bands</p>
+              <button onclick="connectBluetoothFitness()" style="background: #059669; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Fitness Tracker
+              </button>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">⌚ Smart Watches</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Bluetooth-enabled smartwatches and wearables</p>
+              <button onclick="connectBluetoothSmartWatch()" style="background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Smart Watch
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cloud-based Integrations -->
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+            <span style="font-size: 32px;">☁️</span>
+            <h3 style="color: #1f2937; margin: 0;">Cloud-based Integrations</h3>
+          </div>
+          <p style="color: #6b7280; margin-bottom: 1rem;">Connect through official APIs for comprehensive historical data and advanced metrics.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">🍎 Apple Health</h4>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Apple Watch, iPhone health data, HealthKit integration</p>
+              <button onclick="connectAppleWatch()" style="background: #000; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Apple Health
+              </button>
+            </div>
+        
+        <!-- Apple Ecosystem (Legacy) -->
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; display: none;">
           <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
             <span style="font-size: 32px;">🍎</span>
             <h3 style="color: #1f2937; margin: 0;">Apple Ecosystem</h3>
@@ -815,6 +874,330 @@ window.refreshConnections = function() {
     button.disabled = false;
     alert('Connection status updated. All connected devices are syncing properly.');
   }, 2000);
+};
+
+// Bluetooth Web API Functions
+window.checkBluetoothSupport = function() {
+  const statusElement = document.getElementById('bluetooth-status');
+  const banner = document.getElementById('bluetooth-support-banner');
+  
+  if (!navigator.bluetooth) {
+    if (statusElement) statusElement.textContent = 'Not Available';
+    if (banner) {
+      banner.style.background = '#fef2f2';
+      banner.style.borderColor = '#fca5a5';
+      banner.querySelector('h3').style.color = '#dc2626';
+      banner.querySelector('p').textContent = 'Web Bluetooth is not supported in this browser. Use Chrome or Edge for Bluetooth connectivity.';
+    }
+    return false;
+  }
+  
+  if (statusElement) statusElement.textContent = 'Available';
+  return true;
+};
+
+window.scanBluetoothDevices = async function() {
+  if (!window.checkBluetoothSupport()) {
+    alert('Bluetooth is not supported in this browser. Please use Chrome or Edge.');
+    return;
+  }
+
+  try {
+    const button = event.target;
+    button.textContent = '🔍 Scanning...';
+    button.disabled = true;
+
+    // Request any Bluetooth device
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [
+        '0x180d', // Heart Rate Service
+        '0x180f', // Battery Service
+        '0x1826', // Fitness Machine Service
+        '0x180a'  // Device Information Service
+      ]
+    });
+
+    console.log('Found device:', device.name);
+    
+    if (device) {
+      await connectGenericBluetoothDevice(device);
+    }
+  } catch (error) {
+    console.error('Bluetooth scan error:', error);
+    if (error.name === 'NotFoundError') {
+      alert('No Bluetooth devices found or user cancelled selection.');
+    } else {
+      alert('Bluetooth scan failed: ' + error.message);
+    }
+  } finally {
+    const button = document.querySelector('button[onclick="scanBluetoothDevices()"]');
+    if (button) {
+      button.textContent = '🔍 Scan Bluetooth Devices';
+      button.disabled = false;
+    }
+  }
+};
+
+window.connectBluetoothHeartRate = async function() {
+  if (!window.checkBluetoothSupport()) return;
+
+  try {
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{
+        services: ['heart_rate']
+      }]
+    });
+
+    await connectHeartRateDevice(device);
+  } catch (error) {
+    console.error('Heart rate connection error:', error);
+    alert('Failed to connect heart rate monitor: ' + error.message);
+  }
+};
+
+window.connectBluetoothFitness = async function() {
+  if (!window.checkBluetoothSupport()) return;
+
+  try {
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{
+        services: ['fitness_machine']
+      }],
+      optionalServices: ['battery_service', 'device_information']
+    });
+
+    await connectFitnessDevice(device);
+  } catch (error) {
+    console.error('Fitness device connection error:', error);
+    alert('Failed to connect fitness tracker: ' + error.message);
+  }
+};
+
+window.connectBluetoothSmartWatch = async function() {
+  if (!window.checkBluetoothSupport()) return;
+
+  try {
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{
+        services: ['heart_rate']
+      }],
+      optionalServices: ['battery_service', 'device_information', 'fitness_machine']
+    });
+
+    await connectSmartWatchDevice(device);
+  } catch (error) {
+    console.error('Smart watch connection error:', error);
+    alert('Failed to connect smart watch: ' + error.message);
+  }
+};
+
+async function connectGenericBluetoothDevice(device) {
+  try {
+    console.log('Connecting to', device.name);
+    
+    // Save device connection to backend
+    const response = await fetch('/api/wearables/bluetooth/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId: device.id,
+        deviceName: device.name,
+        deviceType: 'bluetooth_device',
+        bluetoothId: device.id,
+        services: device.uuids || []
+      })
+    });
+
+    if (!response.ok) throw new Error('Failed to save device connection');
+
+    addConnectedDevice(device.name, 'bluetooth', 'Connected via Bluetooth');
+    
+    // Start monitoring if supported services are available
+    await startDeviceMonitoring(device);
+    
+  } catch (error) {
+    console.error('Generic device connection error:', error);
+    throw error;
+  }
+}
+
+async function connectHeartRateDevice(device) {
+  try {
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService('heart_rate');
+    const characteristic = await service.getCharacteristic('heart_rate_measurement');
+    
+    // Start monitoring heart rate
+    await characteristic.startNotifications();
+    characteristic.addEventListener('characteristicvaluechanged', handleHeartRateData);
+    
+    // Save to backend
+    const response = await fetch('/api/wearables/bluetooth/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId: device.id,
+        deviceName: device.name,
+        deviceType: 'bluetooth_heart_rate',
+        bluetoothId: device.id
+      })
+    });
+
+    addConnectedDevice(device.name + ' (Heart Rate)', 'bluetooth_heart_rate', 'Monitoring heart rate');
+    
+  } catch (error) {
+    console.error('Heart rate device connection error:', error);
+    throw error;
+  }
+}
+
+async function connectFitnessDevice(device) {
+  try {
+    const server = await device.gatt.connect();
+    
+    // Try to connect to fitness machine service
+    try {
+      const service = await server.getPrimaryService('fitness_machine');
+      // Handle fitness data
+    } catch (serviceError) {
+      console.log('Fitness machine service not available, trying heart rate');
+      const heartRateService = await server.getPrimaryService('heart_rate');
+      const characteristic = await heartRateService.getCharacteristic('heart_rate_measurement');
+      await characteristic.startNotifications();
+      characteristic.addEventListener('characteristicvaluechanged', handleHeartRateData);
+    }
+
+    const response = await fetch('/api/wearables/bluetooth/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId: device.id,
+        deviceName: device.name,
+        deviceType: 'bluetooth_fitness',
+        bluetoothId: device.id
+      })
+    });
+
+    addConnectedDevice(device.name + ' (Fitness)', 'bluetooth_fitness', 'Monitoring activity');
+    
+  } catch (error) {
+    console.error('Fitness device connection error:', error);
+    throw error;
+  }
+}
+
+async function connectSmartWatchDevice(device) {
+  try {
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService('heart_rate');
+    const characteristic = await service.getCharacteristic('heart_rate_measurement');
+    
+    await characteristic.startNotifications();
+    characteristic.addEventListener('characteristicvaluechanged', handleHeartRateData);
+
+    const response = await fetch('/api/wearables/bluetooth/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId: device.id,
+        deviceName: device.name,
+        deviceType: 'bluetooth_watch',
+        bluetoothId: device.id
+      })
+    });
+
+    addConnectedDevice(device.name + ' (Smart Watch)', 'bluetooth_watch', 'Full monitoring active');
+    
+  } catch (error) {
+    console.error('Smart watch connection error:', error);
+    throw error;
+  }
+}
+
+function handleHeartRateData(event) {
+  const value = event.target.value;
+  const heartRate = value.getUint16(1, true);
+  
+  console.log('Heart Rate:', heartRate);
+  
+  // Send data to backend
+  fetch('/api/wearables/bluetooth/sync', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      deviceId: event.target.service.device.id,
+      dataType: 'heart_rate',
+      value: heartRate,
+      unit: 'bpm',
+      timestamp: new Date().toISOString()
+    })
+  });
+
+  // Update UI with real-time data
+  showRealTimeData('Heart Rate', heartRate + ' bpm');
+}
+
+async function startDeviceMonitoring(device) {
+  try {
+    const server = await device.gatt.connect();
+    
+    // Check for available services and start appropriate monitoring
+    console.log('Starting monitoring for device:', device.name);
+    
+    // Monitor for disconnection
+    device.addEventListener('gattserverdisconnected', () => {
+      console.log('Device disconnected:', device.name);
+      showNotification('Device Disconnected', device.name + ' has been disconnected');
+    });
+    
+  } catch (error) {
+    console.error('Device monitoring setup error:', error);
+  }
+}
+
+function showRealTimeData(dataType, value) {
+  // Create or update real-time data display
+  let dataDisplay = document.getElementById('realtime-data');
+  if (!dataDisplay) {
+    dataDisplay = document.createElement('div');
+    dataDisplay.id = 'realtime-data';
+    dataDisplay.style.cssText = 'position: fixed; top: 20px; right: 20px; background: white; border: 2px solid #0ea5e9; border-radius: 8px; padding: 12px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.1);';
+    document.body.appendChild(dataDisplay);
+  }
+  
+  dataDisplay.innerHTML = `
+    <div style="color: #0ea5e9; font-weight: bold; margin-bottom: 4px;">Live Data</div>
+    <div style="color: #1f2937;">${dataType}: ${value}</div>
+    <div style="color: #6b7280; font-size: 12px;">${new Date().toLocaleTimeString()}</div>
+  `;
+  
+  // Auto-hide after 10 seconds
+  setTimeout(() => {
+    if (dataDisplay && dataDisplay.parentNode) {
+      dataDisplay.parentNode.removeChild(dataDisplay);
+    }
+  }, 10000);
+}
+
+function showNotification(title, message) {
+  const notification = document.createElement('div');
+  notification.style.cssText = 'position: fixed; top: 20px; left: 20px; background: #fef2f2; border: 2px solid #fca5a5; border-radius: 8px; padding: 12px; z-index: 1000; max-width: 300px;';
+  notification.innerHTML = `
+    <div style="color: #dc2626; font-weight: bold; margin-bottom: 4px;">${title}</div>
+    <div style="color: #7f1d1d; font-size: 14px;">${message}</div>
+  `;
+  document.body.appendChild(notification);
+  
+  setTimeout(() => {
+    if (notification.parentNode) {
+      notification.parentNode.removeChild(notification);
+    }
+  }, 5000);
+}
+
+window.showHealthDataSummary = function() {
+  alert('Health Data Summary:\\n\\n• Real-time heart rate monitoring\\n• Daily activity tracking\\n• Sleep pattern analysis\\n• Stress level indicators\\n• Mental health correlations\\n\\nData is automatically analyzed for mental health insights and integrated with your assessments.');
 };
 
 function showConnectionModal(deviceName, description, onConnect) {

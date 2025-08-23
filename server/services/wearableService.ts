@@ -13,6 +13,27 @@ export interface WearableIntegrationConfig {
 
 // Platform-specific integration configurations
 export const WEARABLE_INTEGRATIONS: Record<string, WearableIntegrationConfig> = {
+  bluetooth_heart_rate: {
+    deviceType: 'bluetooth_heart_rate',
+    platform: 'bluetooth',
+    authMethod: 'sdk',
+    requiredScopes: ['heart_rate_measurement'],
+    dataTypes: ['heart_rate', 'battery_level']
+  },
+  bluetooth_fitness: {
+    deviceType: 'bluetooth_fitness',
+    platform: 'bluetooth',
+    authMethod: 'sdk',
+    requiredScopes: ['heart_rate_measurement', 'step_count', 'battery_level'],
+    dataTypes: ['heart_rate', 'steps', 'calories', 'distance', 'battery_level']
+  },
+  bluetooth_watch: {
+    deviceType: 'bluetooth_watch',
+    platform: 'bluetooth',
+    authMethod: 'sdk',
+    requiredScopes: ['heart_rate_measurement', 'device_information'],
+    dataTypes: ['heart_rate', 'steps', 'sleep', 'battery_level', 'device_info']
+  },
   apple_watch: {
     deviceType: 'apple_watch',
     platform: 'ios',
@@ -104,7 +125,7 @@ export class WearableService {
       })
       .returning();
 
-    await this.logSync(device.id, 'manual', 'success', 'Device connected successfully');
+    await this.logSync(device.id.toString(), 'manual', 'success', 'Device connected successfully');
     return device;
   }
 
@@ -118,7 +139,7 @@ export class WearableService {
         updatedAt: new Date()
       })
       .where(and(
-        eq(wearableDevices.id, deviceId),
+        eq(wearableDevices.id, parseInt(deviceId)),
         eq(wearableDevices.userId, userId)
       ));
 
@@ -128,14 +149,13 @@ export class WearableService {
   async syncDeviceData(deviceId: string, data: {
     dataType: string;
     value: any;
-    timestamp: Date;
-    source: string;
-    metadata?: any;
+    recordedAt: Date;
+    source?: string;
   }) {
     const device = await db
       .select()
       .from(wearableDevices)
-      .where(eq(wearableDevices.id, deviceId))
+      .where(eq(wearableDevices.id, parseInt(deviceId)))
       .limit(1);
 
     if (!device.length || !device[0].isConnected) {
@@ -145,13 +165,11 @@ export class WearableService {
     const [dataRecord] = await db
       .insert(wearableData)
       .values({
-        deviceId,
         userId: device[0].userId,
         dataType: data.dataType,
-        value: data.value,
-        timestamp: data.timestamp,
-        source: data.source,
-        metadata: data.metadata || {}
+        value: data.value.toString(),
+        unit: data.source || 'unit',
+        recordedAt: data.recordedAt
       })
       .returning();
 
@@ -159,7 +177,7 @@ export class WearableService {
     await db
       .update(wearableDevices)
       .set({ lastSyncAt: new Date() })
-      .where(eq(wearableDevices.id, deviceId));
+      .where(eq(wearableDevices.id, parseInt(deviceId)));
 
     return dataRecord;
   }
@@ -176,19 +194,11 @@ export class WearableService {
       .from(wearableData)
       .where(eq(wearableData.userId, userId));
 
-    if (options.deviceId) {
-      query = query.where(eq(wearableData.deviceId, options.deviceId));
-    }
-
     if (options.dataType) {
       query = query.where(eq(wearableData.dataType, options.dataType));
     }
 
-    if (options.startDate) {
-      query = query.where(eq(wearableData.timestamp, options.startDate));
-    }
-
-    query = query.orderBy(desc(wearableData.timestamp));
+    query = query.orderBy(desc(wearableData.recordedAt));
 
     if (options.limit) {
       query = query.limit(options.limit);
@@ -201,7 +211,7 @@ export class WearableService {
     await db
       .insert(deviceSyncLogs)
       .values({
-        deviceId,
+        deviceId: parseInt(deviceId),
         syncType,
         status,
         recordsSync,
@@ -214,7 +224,7 @@ export class WearableService {
     return await db
       .select()
       .from(deviceSyncLogs)
-      .where(eq(deviceSyncLogs.deviceId, deviceId))
+      .where(eq(deviceSyncLogs.deviceId, parseInt(deviceId)))
       .orderBy(desc(deviceSyncLogs.createdAt))
       .limit(limit);
   }
