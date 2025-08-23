@@ -34,6 +34,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   const wearableService = new WearableService();
   const emailService = new EmailService();
+  
+  // Import brain health services dynamically to avoid circular imports
+  let brainHealthService: any = null;
+  let bluetoothAutoConfigService: any = null;
+  
+  try {
+    const { BrainHealthService } = await import("./services/brainHealthService");
+    const { BluetoothAutoConfigService } = await import("./services/bluetoothAutoConfigService");
+    brainHealthService = new BrainHealthService();
+    bluetoothAutoConfigService = new BluetoothAutoConfigService();
+    console.log("[BrainHealth] Services initialized successfully");
+  } catch (error) {
+    console.error("[BrainHealth] Error initializing brain health services:", error);
+  }
 
   // Wearable device routes
   app.get('/api/wearables/devices', isAuthenticated, async (req: any, res) => {
@@ -132,12 +146,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ],
         smartWatches: [
           { name: 'Generic Bluetooth Watch', service: '0x180d', characteristic: '0x2a37' }
+        ],
+        brainHealthDevices: [
+          { name: 'Muse Headband', type: 'eeg_headband', capabilities: ['eeg', 'meditation'] },
+          { name: 'Emotiv EPOC', type: 'eeg_headset', capabilities: ['eeg', 'cognitive_load'] },
+          { name: 'Polar H10', type: 'heart_monitor', capabilities: ['heart_rate', 'hrv'] },
+          { name: 'Fitbit Sense', type: 'fitness_tracker', capabilities: ['heart_rate', 'hrv', 'eda', 'stress'] },
+          { name: 'Empatica E4', type: 'biomarker_sensor', capabilities: ['eda', 'stress', 'arousal'] }
         ]
       };
       res.json(supportedDevices);
     } catch (error) {
       console.error('Error fetching supported devices:', error);
       res.status(500).json({ message: 'Failed to fetch supported devices' });
+    }
+  });
+
+  // Brain Health Monitoring Routes
+  app.post('/api/brain-health/auto-configure', isAuthenticated, async (req: any, res) => {
+    try {
+      if (!bluetoothAutoConfigService) {
+        return res.status(503).json({ message: 'Brain health services not available' });
+      }
+
+      const userId = req.user.claims.sub;
+      const { deviceId, deviceName, bluetoothServices, manufacturerData } = req.body;
+      
+      const configuration = await bluetoothAutoConfigService.autoConfigureOnConnection(userId, {
+        deviceId,
+        deviceName,
+        bluetoothServices: bluetoothServices || [],
+        manufacturerData
+      });
+      
+      res.json(configuration);
+    } catch (error) {
+      console.error('Error auto-configuring brain health device:', error);
+      res.status(500).json({ message: 'Failed to configure brain health monitoring' });
+    }
+  });
+
+  app.post('/api/brain-health/physiological-data', isAuthenticated, async (req: any, res) => {
+    try {
+      if (!brainHealthService) {
+        return res.status(503).json({ message: 'Brain health services not available' });
+      }
+
+      const userId = req.user.claims.sub;
+      const physiologicalData = req.body;
+      
+      const result = await brainHealthService.processPhysiologicalData(userId, physiologicalData);
+      res.json(result);
+    } catch (error) {
+      console.error('Error processing physiological data:', error);
+      res.status(500).json({ message: 'Failed to process physiological data' });
+    }
+  });
+
+  app.get('/api/brain-health/stress-dashboard', isAuthenticated, async (req: any, res) => {
+    try {
+      if (!brainHealthService) {
+        return res.status(503).json({ message: 'Brain health services not available' });
+      }
+
+      const userId = req.user.claims.sub;
+      const hours = parseInt(req.query.hours as string) || 24;
+      
+      const dashboard = await brainHealthService.getStressDashboard(userId, hours);
+      res.json(dashboard);
+    } catch (error) {
+      console.error('Error fetching stress dashboard:', error);
+      res.status(500).json({ message: 'Failed to fetch stress dashboard' });
+    }
+  });
+
+  app.post('/api/brain-health/realtime-data', isAuthenticated, async (req: any, res) => {
+    try {
+      if (!bluetoothAutoConfigService) {
+        return res.status(503).json({ message: 'Brain health services not available' });
+      }
+
+      const userId = req.user.claims.sub;
+      const { deviceId, dataType, value, timestamp, quality } = req.body;
+      
+      const result = await bluetoothAutoConfigService.processRealtimeData(userId, deviceId, {
+        timestamp: timestamp || Date.now(),
+        dataType,
+        value,
+        quality: quality || 'good'
+      });
+      
+      res.json(result);
+    } catch (error) {
+      console.error('Error processing realtime data:', error);
+      res.status(500).json({ message: 'Failed to process realtime data' });
+    }
+  });
+
+  app.get('/api/brain-health/monitoring-status', isAuthenticated, async (req: any, res) => {
+    try {
+      if (!bluetoothAutoConfigService) {
+        return res.status(503).json({ message: 'Brain health services not available' });
+      }
+
+      const userId = req.user.claims.sub;
+      const status = await bluetoothAutoConfigService.getMonitoringStatus(userId);
+      res.json(status);
+    } catch (error) {
+      console.error('Error fetching monitoring status:', error);
+      res.status(500).json({ message: 'Failed to fetch monitoring status' });
     }
   });
 

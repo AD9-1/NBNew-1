@@ -703,8 +703,56 @@ document.addEventListener('keypress', function(e) {
 function renderWearablesTab() {
   return `
     <div>
-      <h2 style="color: #1f2937; margin-bottom: 1rem;">Wearable Device Integration</h2>
-      <p style="color: #6b7280; margin-bottom: 2rem;">Connect your wearable devices to automatically track health metrics and enhance your mental health insights across all platforms.</p>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+          <h2 style="color: #1f2937; margin: 0;">🧠 Brain Health & Stress Monitoring</h2>
+          <p style="color: #6b7280; margin: 0.5rem 0 0 0;">Real-time physiological monitoring with AI-powered stress detection</p>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <div id="monitoring-status" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #fee2e2; color: #dc2626; border-radius: 6px; font-size: 14px; font-weight: 500;">
+            <span>⭕</span> Monitoring Inactive
+          </div>
+          <button onclick="refreshMonitoringStatus()" style="background: #0d9488; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">
+            Refresh Status
+          </button>
+        </div>
+      </div>
+      
+      <!-- Real-time Stress Dashboard -->
+      <div id="stress-dashboard" style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border: 2px solid #a7f3d0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h3 style="color: #065f46; margin: 0; font-size: 20px;">📊 Real-Time Stress Analysis</h3>
+          <button onclick="loadStressDashboard()" style="background: #059669; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+            Update Dashboard
+          </button>
+        </div>
+        
+        <div id="stress-metrics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+          <div style="background: white; padding: 1.5rem; border-radius: 12px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <div style="font-size: 32px; font-weight: 700; color: #0d9488; margin-bottom: 0.5rem;" id="current-stress">--</div>
+            <div style="color: #6b7280; font-size: 14px;">Current Stress Level</div>
+          </div>
+          <div style="background: white; padding: 1.5rem; border-radius: 12px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <div style="font-size: 32px; font-weight: 700; color: #7c3aed; margin-bottom: 0.5rem;" id="avg-stress">--</div>
+            <div style="color: #6b7280; font-size: 14px;">24hr Average</div>
+          </div>
+          <div style="background: white; padding: 1.5rem; border-radius: 12px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <div style="font-size: 18px; font-weight: 600; margin-bottom: 0.5rem;" id="stress-trend">--</div>
+            <div style="color: #6b7280; font-size: 14px;">Trend</div>
+          </div>
+          <div style="background: white; padding: 1.5rem; border-radius: 12px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <div style="font-size: 18px; font-weight: 600; margin-bottom: 0.5rem;" id="active-interventions">--</div>
+            <div style="color: #6b7280; font-size: 14px;">Active Interventions</div>
+          </div>
+        </div>
+        
+        <div id="stress-recommendations" style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #0d9488;">
+          <h4 style="color: #0d9488; margin: 0 0 1rem 0; font-size: 16px;">💡 Personalized Recommendations</h4>
+          <ul id="recommendations-list" style="margin: 0; padding-left: 1.5rem; color: #374151; line-height: 1.6;">
+            <li>Connect a wearable device to start receiving personalized stress insights</li>
+          </ul>
+        </div>
+      </div>
       
       <!-- Bluetooth Support Detection -->
       <div id="bluetooth-support-banner" style="background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 12px; padding: 1rem; margin-bottom: 2rem;">
@@ -750,11 +798,25 @@ function renderWearablesTab() {
           </div>
           <p style="color: #6b7280; margin-bottom: 1rem;">Connect directly to Bluetooth Low Energy (BLE) devices for real-time health monitoring.</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
-            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
-              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">❤️ Heart Rate Monitors</h4>
-              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Chest straps, wristbands, fitness trackers</p>
-              <button onclick="connectBluetoothHeartRate()" style="background: #dc2626; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
-                Connect Heart Rate Monitor
+            <div style="border: 2px solid #065f46; border-radius: 12px; padding: 1rem; background: linear-gradient(135deg, #f0fdfa, #ecfeff);">
+              <h4 style="color: #065f46; margin: 0 0 0.5rem 0; font-size: 16px; font-weight: 600;">🧠 EEG Brain Monitors</h4>
+              <p style="color: #047857; margin: 0 0 1rem 0; font-size: 14px;">Muse Headband, Emotiv EPOC - Real-time brainwave analysis</p>
+              <button onclick="connectEEGDevice()" style="background: #065f46; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; width: 100%; font-weight: 600;">
+                🧠 Connect EEG Device
+              </button>
+            </div>
+            <div style="border: 2px solid #7c2d12; border-radius: 12px; padding: 1rem; background: linear-gradient(135deg, #fefbf2, #fef3c7);">
+              <h4 style="color: #92400e; margin: 0 0 0.5rem 0; font-size: 16px; font-weight: 600;">⚡ Stress Sensors</h4>
+              <p style="color: #a16207; margin: 0 0 1rem 0; font-size: 14px;">Empatica E4, EDA sensors - Sympathetic nervous system activity</p>
+              <button onclick="connectStressSensor()" style="background: #92400e; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; width: 100%; font-weight: 600;">
+                ⚡ Connect Stress Sensor
+              </button>
+            </div>
+            <div style="border: 2px solid #dc2626; border-radius: 12px; padding: 1rem; background: linear-gradient(135deg, #fef2f2, #fee2e2);">
+              <h4 style="color: #dc2626; margin: 0 0 0.5rem 0; font-size: 16px; font-weight: 600;">❤️ HRV Monitors</h4>
+              <p style="color: #b91c1c; margin: 0 0 1rem 0; font-size: 14px;">Polar H10, Garmin HRM - Advanced heart rate variability</p>
+              <button onclick="connectHRVMonitor()" style="background: #dc2626; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; width: 100%; font-weight: 600;">
+                ❤️ Connect HRV Monitor
               </button>
             </div>
             <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
@@ -1130,6 +1192,244 @@ window.refreshConnections = function() {
     button.disabled = false;
     alert('Connection status updated. All connected devices are syncing properly.');
   }, 2000);
+};
+
+// Brain Health Monitoring Functions
+window.refreshMonitoringStatus = async function() {
+  const statusElement = document.getElementById('monitoring-status');
+  const button = event.target;
+  
+  button.textContent = 'Checking...';
+  button.disabled = true;
+  
+  try {
+    const response = await fetch('/api/brain-health/monitoring-status', {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    
+    if (response.ok) {
+      const status = await response.json();
+      
+      if (status.monitoringActive && status.brainHealthDevices > 0) {
+        statusElement.innerHTML = '<span>🟢</span> Monitoring Active';
+        statusElement.style.background = '#dcfce7';
+        statusElement.style.color = '#166534';
+      } else {
+        statusElement.innerHTML = '<span>⭕</span> Monitoring Inactive';
+        statusElement.style.background = '#fee2e2';
+        statusElement.style.color = '#dc2626';
+      }
+      
+      console.log('[BrainHealth] Monitoring status:', status);
+    }
+  } catch (error) {
+    console.error('[BrainHealth] Error checking monitoring status:', error);
+    statusElement.innerHTML = '<span>⚠️</span> Status Unknown';
+  }
+  
+  button.textContent = 'Refresh Status';
+  button.disabled = false;
+};
+
+window.loadStressDashboard = async function() {
+  const button = event.target;
+  button.textContent = 'Loading...';
+  button.disabled = true;
+  
+  try {
+    const response = await fetch('/api/brain-health/stress-dashboard?hours=24', {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    
+    if (response.ok) {
+      const dashboard = await response.json();
+      updateStressDashboard(dashboard);
+    } else {
+      console.error('[BrainHealth] Failed to load stress dashboard');
+    }
+  } catch (error) {
+    console.error('[BrainHealth] Error loading stress dashboard:', error);
+  }
+  
+  button.textContent = 'Update Dashboard';
+  button.disabled = false;
+};
+
+function updateStressDashboard(dashboard) {
+  // Update stress metrics
+  document.getElementById('current-stress').textContent = dashboard.currentStressLevel || '--';
+  document.getElementById('avg-stress').textContent = dashboard.averageStressLevel || '--';
+  document.getElementById('active-interventions').textContent = dashboard.activeInterventions?.length || '0';
+  
+  // Update stress trend with emoji
+  const trendElement = document.getElementById('stress-trend');
+  switch(dashboard.stressTrend) {
+    case 'increasing':
+      trendElement.innerHTML = '📈 Rising';
+      trendElement.style.color = '#dc2626';
+      break;
+    case 'decreasing':
+      trendElement.innerHTML = '📉 Falling';
+      trendElement.style.color = '#059669';
+      break;
+    case 'stable':
+    default:
+      trendElement.innerHTML = '➡️ Stable';
+      trendElement.style.color = '#0d9488';
+  }
+  
+  // Update recommendations
+  const recommendationsList = document.getElementById('recommendations-list');
+  if (dashboard.recommendations && dashboard.recommendations.length > 0) {
+    recommendationsList.innerHTML = dashboard.recommendations.map(rec => `<li>${rec}</li>`).join('');
+  } else {
+    recommendationsList.innerHTML = '<li>Connect a wearable device to start receiving personalized stress insights</li>';
+  }
+  
+  console.log('[BrainHealth] Dashboard updated:', dashboard);
+}
+
+// Brain Health Device Connection Functions
+window.connectEEGDevice = async function() {
+  const button = event.target;
+  const originalText = button.textContent;
+  button.textContent = '🔍 Scanning...';
+  button.disabled = true;
+  
+  try {
+    if (!navigator.bluetooth) {
+      throw new Error('Bluetooth not supported in this browser');
+    }
+    
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ['battery_service', 'device_information']
+    });
+    
+    console.log('[BrainHealth] EEG Device found:', device.name);
+    
+    // Auto-configure with our brain health service
+    const response = await fetch('/api/brain-health/auto-configure', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId: device.id,
+        deviceName: device.name,
+        bluetoothServices: ['battery_service'],
+        manufacturerData: 'eeg_device'
+      })
+    });
+    
+    if (response.ok) {
+      const config = await response.json();
+      alert(`🧠 EEG Device Connected!\\n\\n${config.message}\\n\\nMonitoring: ${config.dataTypes.join(', ')}`);
+      refreshMonitoringStatus();
+    } else {
+      throw new Error('Failed to configure EEG device');
+    }
+  } catch (error) {
+    console.error('[BrainHealth] EEG connection error:', error);
+    alert('EEG Connection Failed: ' + error.message + '\\n\\nPlease ensure your EEG device is powered on and in pairing mode.');
+  }
+  
+  button.textContent = originalText;
+  button.disabled = false;
+};
+
+window.connectStressSensor = async function() {
+  const button = event.target;
+  const originalText = button.textContent;
+  button.textContent = '🔍 Scanning...';
+  button.disabled = true;
+  
+  try {
+    if (!navigator.bluetooth) {
+      throw new Error('Bluetooth not supported in this browser');
+    }
+    
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ['heart_rate', 'battery_service']
+    });
+    
+    console.log('[BrainHealth] Stress Sensor found:', device.name);
+    
+    const response = await fetch('/api/brain-health/auto-configure', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId: device.id,
+        deviceName: device.name,
+        bluetoothServices: ['heart_rate'],
+        manufacturerData: 'stress_sensor'
+      })
+    });
+    
+    if (response.ok) {
+      const config = await response.json();
+      alert(`⚡ Stress Sensor Connected!\\n\\n${config.message}\\n\\nMonitoring: ${config.dataTypes.join(', ')}`);
+      refreshMonitoringStatus();
+    } else {
+      throw new Error('Failed to configure stress sensor');
+    }
+  } catch (error) {
+    console.error('[BrainHealth] Stress sensor connection error:', error);
+    alert('Stress Sensor Connection Failed: ' + error.message + '\\n\\nEnsure device is on and ready for pairing.');
+  }
+  
+  button.textContent = originalText;
+  button.disabled = false;
+};
+
+window.connectHRVMonitor = async function() {
+  const button = event.target;
+  const originalText = button.textContent;
+  button.textContent = '🔍 Scanning...';
+  button.disabled = true;
+  
+  try {
+    if (!navigator.bluetooth) {
+      throw new Error('Bluetooth not supported in this browser');
+    }
+    
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [
+        { services: ['heart_rate'] },
+        { namePrefix: 'Polar' },
+        { namePrefix: 'Garmin' }
+      ],
+      optionalServices: ['heart_rate', 'battery_service', 'device_information']
+    });
+    
+    console.log('[BrainHealth] HRV Monitor found:', device.name);
+    
+    const response = await fetch('/api/brain-health/auto-configure', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId: device.id,
+        deviceName: device.name,
+        bluetoothServices: ['heart_rate'],
+        manufacturerData: 'hrv_monitor'
+      })
+    });
+    
+    if (response.ok) {
+      const config = await response.json();
+      alert(`❤️ HRV Monitor Connected!\\n\\n${config.message}\\n\\nMonitoring: ${config.dataTypes.join(', ')}\\n\\nAdvanced heart rate variability analysis is now active.`);
+      refreshMonitoringStatus();
+    } else {
+      throw new Error('Failed to configure HRV monitor');
+    }
+  } catch (error) {
+    console.error('[BrainHealth] HRV monitor connection error:', error);
+    alert('HRV Monitor Connection Failed: ' + error.message + '\\n\\nMake sure your heart rate monitor is on and discoverable.');
+  }
+  
+  button.textContent = originalText;
+  button.disabled = false;
 };
 
 // Bluetooth Web API Functions

@@ -87,26 +87,174 @@ export const meditationSessions = pgTable("meditation_sessions", {
   completedAt: timestamp("completed_at"),
 });
 
-// Wearable data (mock for MVP)
+// Enhanced wearable data for comprehensive brain health monitoring
 export const wearableData = pgTable("wearable_data", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
-  dataType: varchar("data_type").notNull(), // hrv, rhr, sleep, activity
-  value: decimal("value", { precision: 10, scale: 3 }).notNull(),
+  dataType: varchar("data_type").notNull(), // hrv, rhr, sleep, activity, eeg, eda, spo2, fnirs
+  value: text("value").notNull(), // JSON string for complex data structures
   unit: varchar("unit").notNull(),
+  deviceId: varchar("device_id"), // Bluetooth device identifier
+  quality: varchar("quality").default("good"), // good, fair, poor
   recordedAt: timestamp("recorded_at").defaultNow(),
 });
 
-// Risk assessments
+// Physiological monitoring data
+export const physiologicalData = pgTable("physiological_data", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  sessionId: varchar("session_id"), // Links related measurements
+  heartRate: integer("heart_rate"), // BPM
+  hrv: decimal("hrv", { precision: 10, scale: 3 }), // Heart Rate Variability in ms
+  eegAlpha: decimal("eeg_alpha", { precision: 10, scale: 6 }), // Alpha waves (8-12 Hz)
+  eegBeta: decimal("eeg_beta", { precision: 10, scale: 6 }), // Beta waves (13-30 Hz) 
+  eegTheta: decimal("eeg_theta", { precision: 10, scale: 6 }), // Theta waves (4-7 Hz)
+  eegGamma: decimal("eeg_gamma", { precision: 10, scale: 6 }), // Gamma waves (>30 Hz)
+  edaLevel: decimal("eda_level", { precision: 10, scale: 6 }), // Electrodermal activity μS
+  spo2: integer("spo2"), // Blood oxygen saturation %
+  brainOxygenation: decimal("brain_oxygenation", { precision: 5, scale: 2 }), // fNIRS data
+  skinTemperature: decimal("skin_temperature", { precision: 4, scale: 1 }), // °C
+  respirationRate: integer("respiration_rate"), // breaths per minute
+  recordedAt: timestamp("recorded_at").defaultNow(),
+});
+
+// Sleep stage tracking
+export const sleepStages = pgTable("sleep_stages", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  sleepSessionId: varchar("sleep_session_id"),
+  stage: varchar("stage").notNull(), // awake, light, deep, rem
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  duration: integer("duration").notNull(), // minutes
+  quality: integer("quality"), // 1-100 quality score
+  recordedAt: timestamp("recorded_at").defaultNow(),
+});
+
+// Behavioral and movement data
+export const behavioralData = pgTable("behavioral_data", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  dataType: varchar("data_type").notNull(), // posture, gait, restlessness, voice_tone
+  accelerometerX: decimal("accelerometer_x", { precision: 10, scale: 6 }),
+  accelerometerY: decimal("accelerometer_y", { precision: 10, scale: 6 }),
+  accelerometerZ: decimal("accelerometer_z", { precision: 10, scale: 6 }),
+  gyroscopeX: decimal("gyroscope_x", { precision: 10, scale: 6 }),
+  gyroscopeY: decimal("gyroscope_y", { precision: 10, scale: 6 }),
+  gyroscopeZ: decimal("gyroscope_z", { precision: 10, scale: 6 }),
+  voicePitch: decimal("voice_pitch", { precision: 8, scale: 2 }), // Hz
+  voiceVariation: decimal("voice_variation", { precision: 5, scale: 3 }), // coefficient
+  speechPauses: integer("speech_pauses"), // number of pauses per minute
+  movementIntensity: decimal("movement_intensity", { precision: 5, scale: 3 }),
+  postureScore: integer("posture_score"), // 1-100 posture quality
+  recordedAt: timestamp("recorded_at").defaultNow(),
+});
+
+// Digital biomarkers
+export const digitalBiomarkers = pgTable("digital_biomarkers", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  reactionTime: integer("reaction_time"), // milliseconds
+  typingSpeed: integer("typing_speed"), // words per minute
+  typingVariability: decimal("typing_variability", { precision: 5, scale: 3 }),
+  deviceInteractionFreq: integer("device_interaction_freq"), // interactions per hour
+  appUsagePatterns: jsonb("app_usage_patterns"), // JSON with app usage data
+  cognitiveLoad: integer("cognitive_load"), // 1-100 estimated cognitive load
+  attentionSpan: integer("attention_span"), // seconds of sustained attention
+  recordedAt: timestamp("recorded_at").defaultNow(),
+});
+
+// Real-time stress detection
+export const stressDetection = pgTable("stress_detection", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  stressLevel: integer("stress_level").notNull(), // 1-100 stress intensity
+  detectionMethod: varchar("detection_method").notNull(), // hrv, eda, eeg, composite
+  confidence: decimal("confidence", { precision: 5, scale: 3 }).notNull(), // 0-1
+  triggeringFactors: jsonb("triggering_factors"), // JSON with data points that triggered detection
+  physiologicalMarkers: jsonb("physiological_markers"), // Raw sensor data
+  contextualData: jsonb("contextual_data"), // Time, location, activity context
+  interventionTriggered: boolean("intervention_triggered").default(false),
+  recordedAt: timestamp("recorded_at").defaultNow(),
+});
+
+// Personalized interventions
+export const interventions = pgTable("interventions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  stressDetectionId: integer("stress_detection_id").references(() => stressDetection.id),
+  interventionType: varchar("intervention_type").notNull(), // breathing, meditation, movement, notification
+  title: varchar("title").notNull(),
+  description: text("description").notNull(),
+  duration: integer("duration"), // seconds
+  effectiveness: integer("effectiveness"), // 1-5 user rating
+  completed: boolean("completed").default(false),
+  triggeredAt: timestamp("triggered_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+// Biofeedback sessions
+export const biofeedbackSessions = pgTable("biofeedback_sessions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  sessionType: varchar("session_type").notNull(), // breathing, hrv_training, meditation_guided
+  targetMetric: varchar("target_metric").notNull(), // hrv, heart_rate, eda
+  baselineValue: decimal("baseline_value", { precision: 10, scale: 3 }),
+  targetValue: decimal("target_value", { precision: 10, scale: 3 }),
+  achievedValue: decimal("achieved_value", { precision: 10, scale: 3 }),
+  duration: integer("duration").notNull(), // seconds
+  success: boolean("success"),
+  realTimeData: jsonb("real_time_data"), // Array of timestamped measurements
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+// Data consent management for Quebec Law 25 compliance
+export const dataConsent = pgTable("data_consent", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  consentType: varchar("consent_type").notNull(), // physiological, behavioral, voice, sharing
+  purpose: varchar("purpose").notNull(), // stress_monitoring, research, clinical_care
+  granted: boolean("granted").notNull(),
+  explicitConsent: boolean("explicit_consent").default(true), // Quebec Law 25 requirement
+  withdrawable: boolean("withdrawable").default(true),
+  expiresAt: timestamp("expires_at"), // Consent expiration
+  consentVersion: varchar("consent_version").default("1.0"),
+  ipAddress: varchar("ip_address"),
+  userAgent: text("user_agent"),
+  grantedAt: timestamp("granted_at").defaultNow(),
+  withdrawnAt: timestamp("withdrawn_at"),
+});
+
+// Cognitive decline screening data
+export const cognitiveScreening = pgTable("cognitive_screening", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  screeningType: varchar("screening_type").notNull(), // reaction_time, memory, attention, executive
+  testResults: jsonb("test_results").notNull(),
+  baselineScore: integer("baseline_score"),
+  currentScore: integer("current_score").notNull(),
+  percentileChange: decimal("percentile_change", { precision: 5, scale: 2 }),
+  flaggedForReview: boolean("flagged_for_review").default(false),
+  testDuration: integer("test_duration"), // seconds
+  completedAt: timestamp("completed_at").defaultNow(),
+});
+
+// Risk assessments (enhanced)
 export const riskAssessments = pgTable("risk_assessments", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
   assessmentId: integer("assessment_id").references(() => assessments.id),
   chatMessageId: integer("chat_message_id").references(() => chatMessages.id),
-  riskLevel: varchar("risk_level").notNull(), // none, mild, moderate, high
+  stressDetectionId: integer("stress_detection_id").references(() => stressDetection.id),
+  riskLevel: varchar("risk_level").notNull(), // none, mild, moderate, high, critical
   riskFactors: jsonb("risk_factors").notNull(),
   score: integer("score").notNull(),
+  physiologicalRisk: integer("physiological_risk"), // 1-100
+  behavioralRisk: integer("behavioral_risk"), // 1-100
+  cognitiveRisk: integer("cognitive_risk"), // 1-100
   clinicianNotified: boolean("clinician_notified").default(false),
+  emergencyProtocol: boolean("emergency_protocol").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -119,6 +267,15 @@ export const usersRelations = relations(users, ({ many }) => ({
   wearableData: many(wearableData),
   wearableDevices: many(wearableDevices),
   riskAssessments: many(riskAssessments),
+  physiologicalData: many(physiologicalData),
+  sleepStages: many(sleepStages),
+  behavioralData: many(behavioralData),
+  digitalBiomarkers: many(digitalBiomarkers),
+  stressDetection: many(stressDetection),
+  interventions: many(interventions),
+  biofeedbackSessions: many(biofeedbackSessions),
+  dataConsent: many(dataConsent),
+  cognitiveScreening: many(cognitiveScreening),
 }));
 
 export const assessmentsRelations = relations(assessments, ({ one, many }) => ({
@@ -147,6 +304,47 @@ export const riskAssessmentsRelations = relations(riskAssessments, ({ one }) => 
   user: one(users, { fields: [riskAssessments.userId], references: [users.id] }),
   assessment: one(assessments, { fields: [riskAssessments.assessmentId], references: [assessments.id] }),
   chatMessage: one(chatMessages, { fields: [riskAssessments.chatMessageId], references: [chatMessages.id] }),
+  stressDetection: one(stressDetection, { fields: [riskAssessments.stressDetectionId], references: [stressDetection.id] }),
+}));
+
+// New table relations
+export const physiologicalDataRelations = relations(physiologicalData, ({ one }) => ({
+  user: one(users, { fields: [physiologicalData.userId], references: [users.id] }),
+}));
+
+export const sleepStagesRelations = relations(sleepStages, ({ one }) => ({
+  user: one(users, { fields: [sleepStages.userId], references: [users.id] }),
+}));
+
+export const behavioralDataRelations = relations(behavioralData, ({ one }) => ({
+  user: one(users, { fields: [behavioralData.userId], references: [users.id] }),
+}));
+
+export const digitalBiomarkersRelations = relations(digitalBiomarkers, ({ one }) => ({
+  user: one(users, { fields: [digitalBiomarkers.userId], references: [users.id] }),
+}));
+
+export const stressDetectionRelations = relations(stressDetection, ({ one, many }) => ({
+  user: one(users, { fields: [stressDetection.userId], references: [users.id] }),
+  interventions: many(interventions),
+  riskAssessments: many(riskAssessments),
+}));
+
+export const interventionsRelations = relations(interventions, ({ one }) => ({
+  user: one(users, { fields: [interventions.userId], references: [users.id] }),
+  stressDetection: one(stressDetection, { fields: [interventions.stressDetectionId], references: [stressDetection.id] }),
+}));
+
+export const biofeedbackSessionsRelations = relations(biofeedbackSessions, ({ one }) => ({
+  user: one(users, { fields: [biofeedbackSessions.userId], references: [users.id] }),
+}));
+
+export const dataConsentRelations = relations(dataConsent, ({ one }) => ({
+  user: one(users, { fields: [dataConsent.userId], references: [users.id] }),
+}));
+
+export const cognitiveScreeningRelations = relations(cognitiveScreening, ({ one }) => ({
+  user: one(users, { fields: [cognitiveScreening.userId], references: [users.id] }),
 }));
 
 // Insert schemas
@@ -192,6 +390,52 @@ export const insertWearableDataSchema = createInsertSchema(wearableData).omit({
 export const insertRiskAssessmentSchema = createInsertSchema(riskAssessments).omit({
   id: true,
   createdAt: true,
+});
+
+// New insert schemas
+export const insertPhysiologicalDataSchema = createInsertSchema(physiologicalData).omit({
+  id: true,
+  recordedAt: true,
+});
+
+export const insertSleepStagesSchema = createInsertSchema(sleepStages).omit({
+  id: true,
+  recordedAt: true,
+});
+
+export const insertBehavioralDataSchema = createInsertSchema(behavioralData).omit({
+  id: true,
+  recordedAt: true,
+});
+
+export const insertDigitalBiomarkersSchema = createInsertSchema(digitalBiomarkers).omit({
+  id: true,
+  recordedAt: true,
+});
+
+export const insertStressDetectionSchema = createInsertSchema(stressDetection).omit({
+  id: true,
+  recordedAt: true,
+});
+
+export const insertInterventionsSchema = createInsertSchema(interventions).omit({
+  id: true,
+  triggeredAt: true,
+});
+
+export const insertBiofeedbackSessionsSchema = createInsertSchema(biofeedbackSessions).omit({
+  id: true,
+  startedAt: true,
+});
+
+export const insertDataConsentSchema = createInsertSchema(dataConsent).omit({
+  id: true,
+  grantedAt: true,
+});
+
+export const insertCognitiveScreeningSchema = createInsertSchema(cognitiveScreening).omit({
+  id: true,
+  completedAt: true,
 });
 
 // Wearable Device Integration Tables (using serial IDs to match existing pattern)
@@ -275,3 +519,23 @@ export type WearableData = typeof wearableData.$inferSelect;
 export type InsertWearableData = z.infer<typeof insertWearableDataSchema>;
 export type RiskAssessment = typeof riskAssessments.$inferSelect;
 export type InsertRiskAssessment = z.infer<typeof insertRiskAssessmentSchema>;
+
+// New types
+export type PhysiologicalData = typeof physiologicalData.$inferSelect;
+export type InsertPhysiologicalData = z.infer<typeof insertPhysiologicalDataSchema>;
+export type SleepStages = typeof sleepStages.$inferSelect;
+export type InsertSleepStages = z.infer<typeof insertSleepStagesSchema>;
+export type BehavioralData = typeof behavioralData.$inferSelect;
+export type InsertBehavioralData = z.infer<typeof insertBehavioralDataSchema>;
+export type DigitalBiomarkers = typeof digitalBiomarkers.$inferSelect;
+export type InsertDigitalBiomarkers = z.infer<typeof insertDigitalBiomarkersSchema>;
+export type StressDetection = typeof stressDetection.$inferSelect;
+export type InsertStressDetection = z.infer<typeof insertStressDetectionSchema>;
+export type Interventions = typeof interventions.$inferSelect;
+export type InsertInterventions = z.infer<typeof insertInterventionsSchema>;
+export type BiofeedbackSessions = typeof biofeedbackSessions.$inferSelect;
+export type InsertBiofeedbackSessions = z.infer<typeof insertBiofeedbackSessionsSchema>;
+export type DataConsent = typeof dataConsent.$inferSelect;
+export type InsertDataConsent = z.infer<typeof insertDataConsentSchema>;
+export type CognitiveScreening = typeof cognitiveScreening.$inferSelect;
+export type InsertCognitiveScreening = z.infer<typeof insertCognitiveScreeningSchema>;

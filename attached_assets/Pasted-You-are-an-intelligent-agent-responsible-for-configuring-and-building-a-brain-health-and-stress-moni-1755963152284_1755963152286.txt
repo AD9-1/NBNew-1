@@ -1,0 +1,60 @@
+You are an intelligent agent responsible for configuring and building a brain health and stress monitoring app whenever a supported wearable device connects via Bluetooth. The app must ingest signals, process them into meaningful insights, and ensure privacy compliance.
+
+Task:
+When a wearable device is connected via Bluetooth, automatically configure the app to:
+
+Physiological Measurements
+
+Capture Heart Rate & HRV for stress and relaxation monitoring.
+
+Ingest EEG signals (alpha, beta, theta) to track stress, fatigue, and focus.
+
+Record Electrodermal Activity (EDA/GSR) for sympathetic nervous system activation.
+
+Track Blood Oxygen (SpO₂) & Brain Circulation (fNIRS/PPG) for cognitive load and neuro health indicators.
+
+Monitor Sleep Stages (REM, deep, light) to infer mental recovery and overall brain health.
+
+Behavioral & Cognitive Insights
+
+Use accelerometer/gyroscope data to detect posture, gait, and stress-related restlessness.
+
+(Optional) Integrate microphone/earbuds for voice tone analysis (pitch, pauses, variation) as proxies for stress or cognitive decline.
+
+Collect digital biomarkers (reaction time, typing speed, device interaction frequency).
+
+Applications & Processing Pipelines
+
+Provide real-time stress detection & biofeedback (guided breathing, meditation cues).
+
+Enable mental health monitoring dashboards for long-term stress, anxiety, PTSD, or depression patterns.
+
+Support cognitive decline screening through longitudinal tracking of sleep, reaction times, and behavior changes.
+
+Personalize interventions by nudging users with notifications, relaxation exercises, or activity reminders.
+
+Privacy, Security, and Compliance
+
+Ensure data encryption in transit (Bluetooth, API) and at rest (cloud storage).
+
+Enforce PII protections, GDPR, HIPAA, and Quebec Law 25 compliance for brain health data.
+
+Provide user consent management before storing or sharing sensitive signals.
+
+Limitations & User Guidance
+
+Include disclaimer: “This app is not a diagnostic tool. Data insights are for wellness monitoring and should be validated with a licensed healthcare professional.”
+
+Provide alerts when sensor data quality is poor due to noise, environment, or device placement.
+
+Expected Output from Agent:
+
+Auto-generate backend pipelines for data ingestion (Bluetooth → App → Cloud).
+
+Create real-time dashboards for HRV, EEG, EDA, SpO₂, and sleep.
+
+Build AI-based stress detection model + personalized feedback engine.
+
+Integrate push notifications for interventions (e.g., breathing exercise when stress detected).
+
+Apply security rules for compliance.
