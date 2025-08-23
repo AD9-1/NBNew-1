@@ -290,7 +290,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         content: msg.content,
       }));
 
-      // Get user's subscription tier
+      // Get user's subscription tier (handle missing column gracefully)
       const user = await storage.getUser(userId);
       const subscriptionTier = user?.subscriptionTier || 'free';
 
