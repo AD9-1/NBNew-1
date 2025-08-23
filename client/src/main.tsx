@@ -605,12 +605,57 @@ function renderWearablesTab() {
           <p style="color: #6b7280; margin-bottom: 1rem;">Connect through official APIs for comprehensive historical data and advanced metrics.</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
             <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
-              <h4 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 16px;">🍎 Apple Health</h4>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem;">
+                <div style="width: 24px; height: 24px; background: linear-gradient(135deg, #007AFF, #5856D6); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px;"></div>
+                <h4 style="color: #374151; margin: 0; font-size: 16px;">Apple Health</h4>
+              </div>
               <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Apple Watch, iPhone health data, HealthKit integration</p>
               <button onclick="connectAppleWatch()" style="background: #000; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
                 Connect Apple Health
               </button>
             </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem;">
+                <div style="width: 24px; height: 24px; background: linear-gradient(135deg, #00D4AA, #00A693); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px;">F</div>
+                <h4 style="color: #374151; margin: 0; font-size: 16px;">Fitbit</h4>
+              </div>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Activity, sleep, heart rate, stress management</p>
+              <button onclick="connectFitbit()" style="background: #00b0b9; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Fitbit
+              </button>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem;">
+                <div style="width: 24px; height: 24px; background: linear-gradient(135deg, #007CC3, #004F99); border-radius: 3px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 10px;">G</div>
+                <h4 style="color: #374151; margin: 0; font-size: 16px;">Garmin</h4>
+              </div>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Advanced fitness metrics, stress, recovery data</p>
+              <button onclick="connectGarmin()" style="background: #007cc3; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Garmin
+              </button>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem;">
+                <div style="width: 24px; height: 24px; background: linear-gradient(135deg, #4285F4, #34A853, #FBBC05, #EA4335); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px;">G</div>
+                <h4 style="color: #374151; margin: 0; font-size: 16px;">Google Fit</h4>
+              </div>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Android fitness data, Google Health integration</p>
+              <button onclick="connectGoogleFit()" style="background: #4285F4; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Google Fit
+              </button>
+            </div>
+            <div style="border: 1px solid #f3f4f6; border-radius: 8px; padding: 1rem;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem;">
+                <div style="width: 24px; height: 24px; background: linear-gradient(135deg, #3DDC84, #1B5E20); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 10px;">🤖</div>
+                <h4 style="color: #374151; margin: 0; font-size: 16px;">Samsung Health</h4>
+              </div>
+              <p style="color: #6b7280; margin: 0 0 1rem 0; font-size: 14px;">Galaxy Watch, Samsung devices, comprehensive health tracking</p>
+              <button onclick="connectSamsungHealth()" style="background: #1f5582; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; width: 100%;">
+                Connect Samsung Health
+              </button>
+            </div>
+          </div>
+        </div>
         
         <!-- Apple Ecosystem (Legacy) -->
         <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; display: none;">
@@ -845,6 +890,12 @@ window.connectGarmin = function() {
 window.connectSamsungHealth = function() {
   showConnectionModal('Samsung Health', 'Samsung Health integration for Galaxy devices and Samsung wearables.', function() {
     addConnectedDevice('Samsung Health', 'samsung_health', 'Connected via Samsung API');
+  });
+};
+
+window.connectGoogleFit = function() {
+  showConnectionModal('Google Fit', 'Google Fit integration provides Android health data, activity tracking, and fitness insights from your Google account.', function() {
+    addConnectedDevice('Google Fit', 'google_fit', 'Connected via Google Fit API');
   });
 };
 
