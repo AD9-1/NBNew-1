@@ -958,8 +958,8 @@ const tabManager = {
             <div style="background: linear-gradient(135deg, #f9fafb, #f3f4f6); border-radius: 12px; padding: 1.5rem; border: 2px solid #6b7280;">
               <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
                 <div style="display: flex; align-items: center; gap: 1rem;">
-                  <div style="background: #1f2937; border-radius: 12px; padding: 12px;">
-                    <span style="font-size: 24px; color: white;">🍎</span>
+                  <div style="background: #1f2937; border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center;">
+                    <img src="@assets/image_1755967526776.png" alt="Apple" style="width: 24px; height: 24px; object-fit: contain;" />
                   </div>
                   <div>
                     <h4 style="color: #1f2937; margin: 0; font-size: 18px; font-weight: 700;">Apple Watch (Series, Ultra, SE)</h4>
@@ -974,8 +974,9 @@ const tabManager = {
                 <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #1f2937; text-align: center;">🧘 Mindfulness App</div>
                 <div style="background: white; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #1f2937; text-align: center;">⌨️ Typing Speed Analysis</div>
               </div>
-              <button onclick="window.connectAppleWatch && window.connectAppleWatch()" style="background: #1f2937; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%;">
-                🍎 Connect Apple HealthKit
+              <button onclick="window.connectAppleWatch && window.connectAppleWatch()" style="background: #1f2937; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <img src="@assets/image_1755967526776.png" alt="Apple" style="width: 20px; height: 20px; object-fit: contain;" />
+                Connect Apple HealthKit
               </button>
             </div>
 
