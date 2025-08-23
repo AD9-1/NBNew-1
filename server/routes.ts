@@ -162,6 +162,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // OAuth Authentication Routes for Wearables
+  app.get('/api/wearables/auth/fitbit', isAuthenticated, async (req: any, res) => {
+    try {
+      const auth = await wearableService.initializeFitbitAuth();
+      res.json(auth);
+    } catch (error) {
+      console.error('Error initializing Fitbit auth:', error);
+      res.status(500).json({ message: 'Failed to initialize Fitbit authentication' });
+    }
+  });
+
+  app.get('/api/wearables/auth/google', isAuthenticated, async (req: any, res) => {
+    try {
+      const auth = await wearableService.initializeGoogleFitAuth();
+      res.json(auth);
+    } catch (error) {
+      console.error('Error initializing Google Fit auth:', error);
+      res.status(500).json({ message: 'Failed to initialize Google Fit authentication' });
+    }
+  });
+
+  app.get('/api/wearables/auth/garmin', isAuthenticated, async (req: any, res) => {
+    try {
+      const auth = await wearableService.initializeGarminAuth();
+      res.json(auth);
+    } catch (error) {
+      console.error('Error initializing Garmin auth:', error);
+      res.status(500).json({ message: 'Failed to initialize Garmin authentication' });
+    }
+  });
+
+  app.get('/api/wearables/auth/apple', isAuthenticated, async (req: any, res) => {
+    try {
+      // Apple HealthKit uses native iOS SDK, not web OAuth
+      res.json({ 
+        message: 'Apple HealthKit requires native iOS app integration',
+        platform: 'ios',
+        authMethod: 'sdk'
+      });
+    } catch (error) {
+      console.error('Error with Apple HealthKit:', error);
+      res.status(500).json({ message: 'Apple HealthKit integration requires iOS app' });
+    }
+  });
+
   // Brain Health Monitoring Routes
   app.post('/api/brain-health/auto-configure', isAuthenticated, async (req: any, res) => {
     try {

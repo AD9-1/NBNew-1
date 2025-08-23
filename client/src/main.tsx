@@ -1268,7 +1268,13 @@ const renderMainApp = (user: User): string => {
               <span style="font-size: 24px; filter: drop-shadow(0 2px 4px rgba(255,255,255,0.3));">🧠</span>
             </div>
             <div style="display: flex; flex-direction: column;">
-              <h1 onclick="window.showAboutNeuroBridge && window.showAboutNeuroBridge()" style="margin: 0; font-size: 28px; font-weight: 300; color: ${COLORS.text}; cursor: pointer; letter-spacing: -0.5px;">NeuroBridge</h1>
+              <h1 onclick="window.showAboutNeuroBridge && window.showAboutNeuroBridge()" style="margin: 0; font-size: 28px; font-weight: 300; color: ${COLORS.text}; cursor: pointer; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px;">
+                NeuroBridge 
+                <span style="display: flex; align-items: center; gap: 4px;">
+                  <i class="fas fa-heart" style="color: #dc2626; font-size: 20px;"></i>
+                  <i class="fas fa-plus" style="color: #dc2626; font-size: 16px;"></i>
+                </span>
+              </h1>
               <div style="font-size: 13px; color: ${COLORS.textSecondary}; font-weight: 500;">
                 Mental Wellness Platform · powered by <a href="https://www.innovia-technologies.com" target="_blank" style="color: ${COLORS.primary}; text-decoration: none; font-weight: 600;">InnovIA Technology</a>
               </div>
@@ -2335,6 +2341,54 @@ Object.assign(window, {
   connectEEGDevice: bluetoothService.connectEEGDevice.bind(bluetoothService),
   connectStressSensor: bluetoothService.connectStressSensor.bind(bluetoothService),
   connectHRVMonitor: bluetoothService.connectHRVMonitor.bind(bluetoothService),
+  connectAppleWatch: async () => {
+    try {
+      const response = await apiRequest('/api/wearables/auth/apple', { method: 'GET' });
+      if (response.authUrl) {
+        window.open(response.authUrl, '_blank', 'width=600,height=700');
+      } else {
+        showNotification('Apple HealthKit connection will be available once authentication is set up.', 'info');
+      }
+    } catch (error) {
+      showNotification('Unable to connect to Apple HealthKit. Please try again later.', 'error');
+    }
+  },
+  connectGarmin: async () => {
+    try {
+      const response = await apiRequest('/api/wearables/auth/garmin', { method: 'GET' });
+      if (response.authUrl) {
+        window.open(response.authUrl, '_blank', 'width=600,height=700');
+      } else {
+        showNotification('Garmin connection will be available once authentication is set up.', 'info');
+      }
+    } catch (error) {
+      showNotification('Unable to connect to Garmin. Please try again later.', 'error');
+    }
+  },
+  connectGoogleFit: async () => {
+    try {
+      const response = await apiRequest('/api/wearables/auth/google', { method: 'GET' });
+      if (response.authUrl) {
+        window.open(response.authUrl, '_blank', 'width=600,height=700');
+      } else {
+        showNotification('Google Fit connection will be available once authentication is set up.', 'info');
+      }
+    } catch (error) {
+      showNotification('Unable to connect to Google Fit. Please try again later.', 'error');
+    }
+  },
+  connectFitbit: async () => {
+    try {
+      const response = await apiRequest('/api/wearables/auth/fitbit', { method: 'GET' });
+      if (response.authUrl) {
+        window.open(response.authUrl, '_blank', 'width=600,height=700');
+      } else {
+        showNotification('Fitbit connection will be available once authentication is set up.', 'info');
+      }
+    } catch (error) {
+      showNotification('Unable to connect to Fitbit. Please try again later.', 'error');
+    }
+  },
 });
 
 // Initialize application when DOM is ready
