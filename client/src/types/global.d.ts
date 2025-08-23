@@ -12,6 +12,18 @@ interface Window {
   
   // Chat functions
   sendMessage: () => void;
+  loadChatHistory: () => Promise<void>;
+  
+  // Subscription functions
+  showSubscriptionModal: () => void;
+  upgradeToPremium: () => void;
+  
+  // Mood tracking functions
+  showDailyMoodCheckIn: () => void;
+  selectMood: (mood: number) => void;
+  selectEnergy: (energy: number) => void;
+  selectStress: (stress: number) => void;
+  submitMoodCheckIn: () => void;
   
   // Device connections
   checkBluetoothSupport: () => void;
@@ -62,6 +74,7 @@ interface User {
   firstName?: string;
   lastName?: string;
   role?: string;
+  subscriptionTier?: string;
 }
 
 // Dashboard data
@@ -89,3 +102,37 @@ interface MonitoringStatus {
   activeDevices: number;
   capabilities: string[];
 }
+
+// Bluetooth Web API type definitions
+interface RequestDeviceOptions {
+  filters?: BluetoothLEScanFilter[];
+  optionalServices?: BluetoothServiceUUID[];
+  acceptAllDevices?: boolean;
+}
+
+interface BluetoothLEScanFilter {
+  services?: BluetoothServiceUUID[];
+  name?: string;
+  namePrefix?: string;
+  manufacturerData?: BluetoothManufacturerDataFilter[];
+  serviceData?: BluetoothServiceDataFilter[];
+}
+
+interface BluetoothDevice {
+  id: string;
+  name?: string;
+  gatt?: BluetoothRemoteGATTServer;
+}
+
+interface Navigator {
+  bluetooth?: Bluetooth;
+}
+
+interface Bluetooth {
+  requestDevice(options: RequestDeviceOptions): Promise<BluetoothDevice>;
+}
+
+type BluetoothServiceUUID = number | string;
+type BluetoothManufacturerDataFilter = any;
+type BluetoothServiceDataFilter = any;
+type BluetoothRemoteGATTServer = any;
