@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { ChatAssessmentService } from "./chatAssessments";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
@@ -19,6 +20,11 @@ export async function generateChatResponse(
   subscriptionTier = "free"
 ): Promise<ChatResponse> {
   try {
+    // Get relevant assessment questions for premium users
+    const conversationContext = chatHistory.map(msg => msg.content);
+    const relevantQuestions = ChatAssessmentService.getRelevantQuestions(conversationContext, subscriptionTier);
+    const assessmentPrompt = ChatAssessmentService.generateAssessmentPrompt(relevantQuestions);
+
     const systemPrompt = `You are NeuroBridge, a digital mental wellness assistant. You are NOT a medical device, NOT a doctor, and NOT a substitute for professional healthcare. You provide basic relaxation, mindfulness, and stress awareness support.
 
 SUBSCRIPTION TIER: ${subscriptionTier.toUpperCase()}
@@ -56,6 +62,9 @@ PREMIUM TIER FEATURES:
 - Can suggest wearable device integration for better insights
 - Offer detailed progress tracking suggestions
 - Provide family wellness guidance (when appropriate)
+- ASSESSMENT INTEGRATION: You can ask human-friendly wellness check-in questions to better understand their situation and provide more personalized support. These are NOT medical assessments but conversational wellness check-ins.
+
+${assessmentPrompt ? `\n\nCONVERSATIONAL WELLNESS CHECK-IN FOR THIS RESPONSE:\n${assessmentPrompt}` : ''}
 `}
 
 STYLE & TONE:
@@ -81,11 +90,26 @@ Return JSON with:
 Language: ${language}
 Always respond in the user's language if not English.`;
 
+    // Build conversation context with assessment integration
     const messages = [
       { role: "system", content: systemPrompt },
-      ...chatHistory.slice(-10), // Last 10 messages for context
+      ...chatHistory.slice(-8), // Keep room for assessment context
       { role: "user", content: userMessage }
     ];
+
+    // For premium users, add assessment analysis context if relevant
+    if (subscriptionTier === 'premium' && relevantQuestions.length > 0) {
+      const lastUserMessage = chatHistory[chatHistory.length - 1]?.content || userMessage;
+      if (lastUserMessage && relevantQuestions.length > 0) {
+        const analysisResult = ChatAssessmentService.analyzeResponse(relevantQuestions[0].id, lastUserMessage);
+        if (analysisResult.severity !== 'low') {
+          messages.push({
+            role: "system", 
+            content: `WELLNESS CONTEXT: User response indicates ${analysisResult.severity} severity symptoms. Risk factors: ${analysisResult.riskFactors.join(', ')}. Provide gentle, supportive response and consider their current state.`
+          });
+        }
+      }
+    }
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
@@ -106,9 +130,30 @@ Always respond in the user's language if not English.`;
       return text;
     };
 
+    // Enhance risk factors with assessment insights for premium users
+    let enhancedRiskFactors = result.riskFactors || [];
+    
+    if (subscriptionTier === 'premium' && relevantQuestions.length > 0) {
+      const lastUserMessage = chatHistory[chatHistory.length - 1]?.content || userMessage;
+      if (lastUserMessage) {
+        const analysisResult = ChatAssessmentService.analyzeResponse(relevantQuestions[0].id, lastUserMessage);
+        enhancedRiskFactors = [...enhancedRiskFactors, ...analysisResult.riskFactors];
+        
+        // Check for high severity and update escalation if needed
+        if (analysisResult.severity === 'high' && analysisResult.riskFactors.some(factor => factor.includes('CRISIS'))) {
+          return {
+            content: ensureDisclaimer(content),
+            riskFactors: enhancedRiskFactors,
+            sentiment: Math.max(-1, Math.min(1, result.sentiment || 0)),
+            requiresEscalation: true,
+          };
+        }
+      }
+    }
+
     return {
       content: ensureDisclaimer(content),
-      riskFactors: result.riskFactors || [],
+      riskFactors: enhancedRiskFactors,
       sentiment: Math.max(-1, Math.min(1, result.sentiment || 0)),
       requiresEscalation: result.requiresEscalation || false,
     };
