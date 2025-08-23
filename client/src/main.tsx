@@ -453,6 +453,34 @@ const tabManager = {
             <h3 style="margin: 0 0 ${SPACING.sm} 0; color: ${COLORS.text}; font-size: 18px; font-weight: 600;">Check Your Wellness</h3>
             <p style="color: ${COLORS.textSecondary}; margin: 0; font-size: 14px; line-height: 1.5;">Gentle assessments to understand your current state</p>
           </div>
+
+          <!-- Daily Mood Check-in Card -->
+          <div onclick="window.showDailyMoodCheckIn && window.showDailyMoodCheckIn()" style="
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(251, 191, 36, 0.05)); 
+            border: 2px solid #fbbf24; 
+            border-radius: ${RADIUS.xl}; 
+            padding: ${SPACING.xl}; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: ${SHADOWS.soft};
+          " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='${SHADOWS.large}'" onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='${SHADOWS.soft}'">
+            <div style="
+              width: 60px; 
+              height: 60px; 
+              margin: 0 auto ${SPACING.md} auto; 
+              border-radius: 50%; 
+              background: #fbbf24; 
+              display: flex; 
+              align-items: center; 
+              justify-content: center;
+              animation: pulse 2s ease-in-out infinite 0.3s;
+            ">
+              <span style="font-size: 28px; color: white;">😊</span>
+            </div>
+            <h3 style="margin: 0 0 ${SPACING.sm} 0; color: ${COLORS.text}; font-size: 18px; font-weight: 600;">Daily Mood Check-In</h3>
+            <p style="color: ${COLORS.textSecondary}; margin: 0; font-size: 14px; line-height: 1.5;">Track your mood, energy, and stress levels daily</p>
+          </div>
           
           <div onclick="window.showTab('wearables')" style="
             background: linear-gradient(135deg, rgba(196, 181, 253, 0.1), rgba(196, 181, 253, 0.05)); 
@@ -1309,6 +1337,21 @@ const renderMainApp = (user: User): string => {
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: ${SPACING.lg};">
+            <!-- Subscription Status Badge -->
+            <div style="
+              background: ${(user.subscriptionTier === 'premium') ? 'linear-gradient(135deg, #fbbf24, #f59e0b)' : 'linear-gradient(135deg, ' + COLORS.primary + ', ' + COLORS.primaryDark + ')'}; 
+              color: white; 
+              padding: ${SPACING.sm} ${SPACING.md}; 
+              border-radius: ${RADIUS.lg}; 
+              font-size: 12px; 
+              font-weight: 600; 
+              text-transform: uppercase;
+              box-shadow: ${SHADOWS.soft};
+              cursor: pointer;
+              transition: all 0.2s ease;
+            " onclick="window.showSubscriptionModal && window.showSubscriptionModal()" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+              ${(user.subscriptionTier === 'premium') ? '✨ Premium' : '🆓 Free Plan'}
+            </div>
             <div style="text-align: right;">
               <div style="color: ${COLORS.text}; font-weight: 600; font-size: 16px;">Hello, ${user.firstName || 'Friend'}</div>
               <div style="color: ${COLORS.textSecondary}; font-size: 14px;">Your wellness journey continues</div>
@@ -1570,10 +1613,575 @@ window.showAboutNeuroBridge = (): void => {
   document.head.appendChild(style);
 };
 
+// Subscription modal functionality
+window.showSubscriptionModal = (): void => {
+  const modalOverlay = document.createElement('div');
+  modalOverlay.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  `;
+
+  // Get user subscription tier (default to 'free' if not available)
+  const userTier = (window as any).currentUser?.subscriptionTier || 'free';
+  const isPremium = userTier === 'premium';
+
+  modalOverlay.innerHTML = `
+    <div style="
+      background: linear-gradient(135deg, #ffffff, #fafafa);
+      border-radius: 20px;
+      padding: 2.5rem;
+      width: 90%;
+      max-width: 700px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    ">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="
+          margin: 0 0 1rem 0;
+          font-size: 2rem;
+          font-weight: 300;
+          color: #1f2937;
+          letter-spacing: -0.5px;
+        ">Choose Your Plan</h2>
+        <p style="
+          margin: 0;
+          color: #6b7280;
+          font-size: 1.1rem;
+          line-height: 1.6;
+        ">Unlock your full wellness potential with personalized AI coaching</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        
+        <!-- Free Plan -->
+        <div style="
+          background: ${isPremium ? '#f3f4f6' : 'linear-gradient(135deg, #3b82f6, #1d4ed8)'};
+          color: ${isPremium ? '#374151' : 'white'};
+          border-radius: 16px;
+          padding: 2rem;
+          text-align: center;
+          position: relative;
+          border: ${isPremium ? '2px solid #e5e7eb' : '3px solid #60a5fa'};
+          opacity: ${isPremium ? '0.7' : '1'};
+        ">
+          ${!isPremium ? '<div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase;">Current Plan</div>' : ''}
+          
+          <div style="font-size: 2rem; margin-bottom: 1rem;">🆓</div>
+          <h3 style="margin: 0 0 0.5rem 0; font-size: 1.5rem; font-weight: 600;">Free Plan</h3>
+          <div style="font-size: 2rem; font-weight: 300; margin-bottom: 1.5rem;">
+            $0<span style="font-size: 1rem; opacity: 0.8;">/month</span>
+          </div>
+          
+          <div style="text-align: left; margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.8;">
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #10b981; margin-right: 0.5rem;">✓</span>
+              Basic chatbot access
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #10b981; margin-right: 0.5rem;">✓</span>
+              Daily mood tracking
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #10b981; margin-right: 0.5rem;">✓</span>
+              Wellness check-ins
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #10b981; margin-right: 0.5rem;">✓</span>
+              Basic mindfulness exercises
+            </div>
+          </div>
+        </div>
+
+        <!-- Premium Plan -->
+        <div style="
+          background: ${isPremium ? 'linear-gradient(135deg, #fbbf24, #f59e0b)' : 'linear-gradient(135deg, #fbbf24, #f59e0b)'};
+          color: white;
+          border-radius: 16px;
+          padding: 2rem;
+          text-align: center;
+          position: relative;
+          border: 3px solid #fcd34d;
+          transform: ${isPremium ? 'scale(1.05)' : 'scale(1)'};
+          box-shadow: 0 10px 25px rgba(251, 191, 36, 0.3);
+        ">
+          ${isPremium ? '<div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase;">Current Plan</div>' : '<div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #ef4444; color: white; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase;">Most Popular</div>'}
+          
+          <div style="font-size: 2rem; margin-bottom: 1rem;">✨</div>
+          <h3 style="margin: 0 0 0.5rem 0; font-size: 1.5rem; font-weight: 600;">Premium Plan</h3>
+          <div style="font-size: 2rem; font-weight: 300; margin-bottom: 1.5rem;">
+            $9.99<span style="font-size: 1rem; opacity: 0.8;">/month</span>
+          </div>
+          
+          <div style="text-align: left; margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.8;">
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #ffffff; margin-right: 0.5rem;">✓</span>
+              Everything in Free Plan
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #ffffff; margin-right: 0.5rem;">✨</span>
+              Personalized AI coaching
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #ffffff; margin-right: 0.5rem;">⌚</span>
+              Wearable device integration
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #ffffff; margin-right: 0.5rem;">📊</span>
+              PDF wellness reports
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #ffffff; margin-right: 0.5rem;">👨‍👩‍👧</span>
+              Family monitoring dashboard
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+              <span style="color: #ffffff; margin-right: 0.5rem;">🎯</span>
+              Advanced analytics & insights
+            </div>
+          </div>
+
+          ${!isPremium ? `
+            <button onclick="window.upgradeToPremium && window.upgradeToPremium()" style="
+              background: rgba(255, 255, 255, 0.2);
+              color: white;
+              border: 2px solid rgba(255, 255, 255, 0.3);
+              padding: 12px 24px;
+              border-radius: 8px;
+              cursor: pointer;
+              font-weight: 600;
+              font-size: 1rem;
+              width: 100%;
+              backdrop-filter: blur(10px);
+              transition: all 0.2s ease;
+            " onmouseover="this.style.background='rgba(255, 255, 255, 0.3)'" onmouseout="this.style.background='rgba(255, 255, 255, 0.2)'">
+              Upgrade to Premium
+            </button>
+          ` : `
+            <div style="
+              background: rgba(255, 255, 255, 0.2);
+              color: white;
+              padding: 12px 24px;
+              border-radius: 8px;
+              font-weight: 600;
+              font-size: 1rem;
+              border: 2px solid rgba(255, 255, 255, 0.3);
+            ">
+              ✅ Active Premium Member
+            </div>
+          `}
+        </div>
+      </div>
+
+      <div style="text-align: center; padding: 1.5rem; background: #f8fafc; border-radius: 12px; margin-bottom: 2rem;">
+        <p style="margin: 0; color: #64748b; font-size: 0.9rem; line-height: 1.6;">
+          <strong style="color: #1f2937;">⚠️ Important:</strong> NeuroBridge is a wellness tool, not a medical device. 
+          Always consult healthcare professionals for medical concerns. Crisis support available 24/7.
+        </p>
+      </div>
+
+      <div style="text-align: center;">
+        <button onclick="document.body.removeChild(this.closest('.modal-overlay'))" style="
+          background: #6b7280;
+          color: white;
+          border: none;
+          padding: 12px 32px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 600;
+          transition: all 0.2s ease;
+        " onmouseover="this.style.background='#4b5563'" onmouseout="this.style.background='#6b7280'">
+          Close
+        </button>
+      </div>
+    </div>
+  `;
+
+  modalOverlay.className = 'modal-overlay';
+  document.body.appendChild(modalOverlay);
+
+  // Animate in
+  requestAnimationFrame(() => {
+    modalOverlay.style.opacity = '1';
+    const modal = modalOverlay.querySelector('div') as HTMLElement;
+    if (modal) modal.style.transform = 'scale(1)';
+  });
+
+  // Close on background click
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) {
+      document.body.removeChild(modalOverlay);
+    }
+  });
+};
+
+// Upgrade to premium functionality
+window.upgradeToPremium = (): void => {
+  // Close existing modal
+  const existingModal = document.querySelector('.modal-overlay');
+  if (existingModal) {
+    document.body.removeChild(existingModal);
+  }
+
+  // In a real app, this would integrate with a payment processor like Stripe
+  // For now, we'll show a coming soon message
+  const upgradeModal = document.createElement('div');
+  upgradeModal.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  `;
+
+  upgradeModal.innerHTML = `
+    <div style="
+      background: linear-gradient(135deg, #ffffff, #fafafa);
+      border-radius: 20px;
+      padding: 2.5rem;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    ">
+      <div style="font-size: 4rem; margin-bottom: 1rem;">🚧</div>
+      <h2 style="margin: 0 0 1rem 0; font-size: 1.8rem; font-weight: 600; color: #1f2937;">
+        Payment Integration Coming Soon!
+      </h2>
+      <p style="margin: 0 0 2rem 0; color: #6b7280; line-height: 1.6;">
+        We're working on integrating secure payment processing with Stripe. 
+        Premium features will be available soon with subscription management.
+      </p>
+      <button onclick="document.body.removeChild(this.closest('div').parentElement)" style="
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        border: none;
+        padding: 12px 32px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1rem;
+      ">
+        Got It
+      </button>
+    </div>
+  `;
+
+  upgradeModal.className = 'modal-overlay';
+  document.body.appendChild(upgradeModal);
+
+  requestAnimationFrame(() => {
+    upgradeModal.style.opacity = '1';
+    const modal = upgradeModal.querySelector('div') as HTMLElement;
+    if (modal) modal.style.transform = 'scale(1)';
+  });
+};
+
+// Daily mood check-in functionality
+window.showDailyMoodCheckIn = (): void => {
+  const modalOverlay = document.createElement('div');
+  modalOverlay.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  `;
+
+  let selectedMood = 0;
+  let selectedEnergy = 0;
+  let selectedStress = 0;
+
+  modalOverlay.innerHTML = `
+    <div style="
+      background: linear-gradient(135deg, #ffffff, #fafafa);
+      border-radius: 20px;
+      padding: 2.5rem;
+      width: 90%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    ">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="margin: 0 0 0.5rem 0; font-size: 1.8rem; font-weight: 600; color: #1f2937;">
+          Daily Wellness Check-In
+        </h2>
+        <p style="margin: 0; color: #6b7280; font-size: 1rem;">
+          How are you feeling today? Your input helps personalize your wellness journey.
+        </p>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="margin: 0 0 1rem 0; font-size: 1.2rem; font-weight: 600; color: #374151;">
+          Overall Mood 😊
+        </h3>
+        <div id="mood-selector" style="display: flex; justify-content: space-between; gap: 0.5rem;">
+          ${[1,2,3,4,5].map(i => `
+            <button onclick="window.selectMood(${i})" data-mood="${i}" style="
+              flex: 1;
+              padding: 1rem;
+              border: 2px solid #e5e7eb;
+              border-radius: 12px;
+              background: white;
+              cursor: pointer;
+              text-align: center;
+              transition: all 0.2s ease;
+              font-size: 1.5rem;
+            " onmouseover="this.style.borderColor='#3b82f6'" onmouseout="if(!this.classList.contains('selected')) this.style.borderColor='#e5e7eb'">
+              ${['😢','😐','🙂','😊','😄'][i-1]}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="margin: 0 0 1rem 0; font-size: 1.2rem; font-weight: 600; color: #374151;">
+          Energy Level ⚡
+        </h3>
+        <div id="energy-selector" style="display: flex; justify-content: space-between; gap: 0.5rem;">
+          ${[1,2,3,4,5].map(i => `
+            <button onclick="window.selectEnergy(${i})" data-energy="${i}" style="
+              flex: 1;
+              padding: 1rem;
+              border: 2px solid #e5e7eb;
+              border-radius: 12px;
+              background: white;
+              cursor: pointer;
+              text-align: center;
+              transition: all 0.2s ease;
+              font-size: 1.2rem;
+              font-weight: 600;
+            " onmouseover="this.style.borderColor='#10b981'" onmouseout="if(!this.classList.contains('selected')) this.style.borderColor='#e5e7eb'">
+              ${i}
+            </button>
+          `).join('')}
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.8rem; color: #6b7280;">
+          <span>Very Low</span>
+          <span>Very High</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="margin: 0 0 1rem 0; font-size: 1.2rem; font-weight: 600; color: #374151;">
+          Stress Level 😰
+        </h3>
+        <div id="stress-selector" style="display: flex; justify-content: space-between; gap: 0.5rem;">
+          ${[1,2,3,4,5].map(i => `
+            <button onclick="window.selectStress(${i})" data-stress="${i}" style="
+              flex: 1;
+              padding: 1rem;
+              border: 2px solid #e5e7eb;
+              border-radius: 12px;
+              background: white;
+              cursor: pointer;
+              text-align: center;
+              transition: all 0.2s ease;
+              font-size: 1.2rem;
+              font-weight: 600;
+            " onmouseover="this.style.borderColor='#ef4444'" onmouseout="if(!this.classList.contains('selected')) this.style.borderColor='#e5e7eb'">
+              ${i}
+            </button>
+          `).join('')}
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.8rem; color: #6b7280;">
+          <span>Very Low</span>
+          <span>Very High</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="margin: 0 0 1rem 0; font-size: 1.2rem; font-weight: 600; color: #374151;">
+          Optional Reflection
+        </h3>
+        <textarea id="reflection-note" placeholder="How are you feeling today? What's on your mind? (Optional)" style="
+          width: 100%;
+          min-height: 100px;
+          padding: 1rem;
+          border: 2px solid #e5e7eb;
+          border-radius: 12px;
+          font-family: inherit;
+          font-size: 1rem;
+          resize: vertical;
+          box-sizing: border-box;
+        "></textarea>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <button onclick="document.body.removeChild(this.closest('.modal-overlay'))" style="
+          background: #6b7280;
+          color: white;
+          border: none;
+          padding: 12px 24px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 600;
+        ">
+          Cancel
+        </button>
+        <button onclick="window.submitMoodCheckIn()" style="
+          background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+          color: white;
+          border: none;
+          padding: 12px 24px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 600;
+        ">
+          Submit Check-In
+        </button>
+      </div>
+    </div>
+  `;
+
+  modalOverlay.className = 'modal-overlay';
+  document.body.appendChild(modalOverlay);
+
+  requestAnimationFrame(() => {
+    modalOverlay.style.opacity = '1';
+    const modal = modalOverlay.querySelector('div') as HTMLElement;
+    if (modal) modal.style.transform = 'scale(1)';
+  });
+};
+
+// Helper functions for mood check-in
+window.selectMood = (mood: number): void => {
+  document.querySelectorAll('#mood-selector button').forEach((btn, index) => {
+    btn.classList.remove('selected');
+    (btn as HTMLElement).style.borderColor = '#e5e7eb';
+    (btn as HTMLElement).style.background = 'white';
+  });
+  
+  const selectedBtn = document.querySelector(`[data-mood="${mood}"]`) as HTMLElement;
+  if (selectedBtn) {
+    selectedBtn.classList.add('selected');
+    selectedBtn.style.borderColor = '#3b82f6';
+    selectedBtn.style.background = '#eff6ff';
+    (window as any).selectedMood = mood;
+  }
+};
+
+window.selectEnergy = (energy: number): void => {
+  document.querySelectorAll('#energy-selector button').forEach((btn) => {
+    btn.classList.remove('selected');
+    (btn as HTMLElement).style.borderColor = '#e5e7eb';
+    (btn as HTMLElement).style.background = 'white';
+  });
+  
+  const selectedBtn = document.querySelector(`[data-energy="${energy}"]`) as HTMLElement;
+  if (selectedBtn) {
+    selectedBtn.classList.add('selected');
+    selectedBtn.style.borderColor = '#10b981';
+    selectedBtn.style.background = '#ecfdf5';
+    (window as any).selectedEnergy = energy;
+  }
+};
+
+window.selectStress = (stress: number): void => {
+  document.querySelectorAll('#stress-selector button').forEach((btn) => {
+    btn.classList.remove('selected');
+    (btn as HTMLElement).style.borderColor = '#e5e7eb';
+    (btn as HTMLElement).style.background = 'white';
+  });
+  
+  const selectedBtn = document.querySelector(`[data-stress="${stress}"]`) as HTMLElement;
+  if (selectedBtn) {
+    selectedBtn.classList.add('selected');
+    selectedBtn.style.borderColor = '#ef4444';
+    selectedBtn.style.background = '#fef2f2';
+    (window as any).selectedStress = stress;
+  }
+};
+
+window.submitMoodCheckIn = async (): Promise<void> => {
+  const mood = (window as any).selectedMood;
+  const energy = (window as any).selectedEnergy;
+  const stress = (window as any).selectedStress;
+  const note = (document.getElementById('reflection-note') as HTMLTextAreaElement)?.value;
+
+  if (!mood || !energy || !stress) {
+    alert('Please rate your mood, energy, and stress levels before submitting.');
+    return;
+  }
+
+  // Submit mood data (in a real app, this would go to the backend)
+  console.log('Mood check-in submitted:', { mood, energy, stress, note });
+  
+  // Close modal and show success
+  const modal = document.querySelector('.modal-overlay');
+  if (modal) {
+    document.body.removeChild(modal);
+  }
+
+  // Show success message
+  const successDiv = document.createElement('div');
+  successDiv.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #10b981;
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    z-index: 10000;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+  `;
+  successDiv.textContent = '✅ Daily check-in completed! Keep up the great work.';
+  document.body.appendChild(successDiv);
+
+  setTimeout(() => {
+    if (document.body.contains(successDiv)) {
+      document.body.removeChild(successDiv);
+    }
+  }, 3000);
+};
+
 // Assign all functions to window for global access
 Object.assign(window, {
   showTab: tabManager.showTab.bind(tabManager),
   showAboutNeuroBridge: window.showAboutNeuroBridge,
+  showSubscriptionModal: window.showSubscriptionModal,
+  upgradeToPremium: window.upgradeToPremium,
+  showDailyMoodCheckIn: window.showDailyMoodCheckIn,
+  selectMood: window.selectMood,
+  selectEnergy: window.selectEnergy,
+  selectStress: window.selectStress,
+  submitMoodCheckIn: window.submitMoodCheckIn,
   refreshMonitoringStatus: brainHealthService.refreshMonitoringStatus.bind(brainHealthService),
   loadStressDashboard: brainHealthService.loadStressDashboard.bind(brainHealthService),
   connectEEGDevice: bluetoothService.connectEEGDevice.bind(bluetoothService),

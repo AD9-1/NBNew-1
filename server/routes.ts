@@ -290,8 +290,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         content: msg.content,
       }));
 
-      // Generate AI response
-      const aiResponse = await generateChatResponse(message, chatHistory, language);
+      // Get user's subscription tier
+      const user = await storage.getUser(userId);
+      const subscriptionTier = user?.subscriptionTier || 'free';
+
+      // Generate AI response with subscription tier
+      const aiResponse = await generateChatResponse(message, chatHistory, language, subscriptionTier);
 
       // Analyze sentiment
       const sentimentResult = await analyzeSentiment(message);

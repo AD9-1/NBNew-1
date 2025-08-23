@@ -34,12 +34,73 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").default("user"), // user, clinician, admin
   language: varchar("language").default("en"),
+  subscriptionTier: varchar("subscription_tier").default("free"), // free, premium
+  subscriptionStatus: varchar("subscription_status").default("active"), // active, cancelled, expired
+  subscriptionExpiresAt: timestamp("subscription_expires_at"),
   emergencyContactName: varchar("emergency_contact_name"),
   emergencyContactEmail: varchar("emergency_contact_email"),
   emergencyContactPhone: varchar("emergency_contact_phone"),
   emergencyContactRelation: varchar("emergency_contact_relationship"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Subscription management
+export const subscriptions = pgTable("subscriptions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  tier: varchar("tier").notNull(), // free, premium
+  status: varchar("status").notNull(), // active, cancelled, expired, trial
+  price: decimal("price", { precision: 10, scale: 2 }),
+  currency: varchar("currency").default("USD"),
+  billingCycle: varchar("billing_cycle"), // monthly, yearly
+  paymentMethodId: varchar("payment_method_id"),
+  trialEndsAt: timestamp("trial_ends_at"),
+  currentPeriodStart: timestamp("current_period_start"),
+  currentPeriodEnd: timestamp("current_period_end"),
+  cancelledAt: timestamp("cancelled_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Daily mood tracking for Free and Premium users
+export const moodEntries = pgTable("mood_entries", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  mood: integer("mood").notNull(), // 1-5 scale (1=very bad, 5=excellent)
+  emoji: varchar("emoji"), // 😢, 😐, 😊, etc.
+  note: text("note"), // Optional reflection note
+  energyLevel: integer("energy_level"), // 1-5 scale
+  stressLevel: integer("stress_level"), // 1-5 scale
+  sleepQuality: integer("sleep_quality"), // 1-5 scale
+  gratitude: text("gratitude"), // What they're grateful for
+  recordedAt: timestamp("recorded_at").defaultNow(),
+});
+
+// Family monitoring permissions (Premium feature)
+export const familyConnections = pgTable("family_connections", {
+  id: serial("id").primaryKey(),
+  parentUserId: varchar("parent_user_id").references(() => users.id).notNull(),
+  childUserId: varchar("child_user_id").references(() => users.id).notNull(),
+  relationshipType: varchar("relationship_type").notNull(), // parent, guardian, caregiver
+  permissionLevel: varchar("permission_level").notNull(), // summary, detailed
+  consentGiven: boolean("consent_given").default(false),
+  consentDate: timestamp("consent_date"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Wellness reports (Premium feature)
+export const wellnessReports = pgTable("wellness_reports", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  reportType: varchar("report_type").notNull(), // monthly, weekly, custom
+  dateRange: jsonb("date_range").notNull(), // {start: date, end: date}
+  data: jsonb("data").notNull(), // Report content and metrics
+  pdfPath: varchar("pdf_path"), // Path to generated PDF
+  sharedWith: jsonb("shared_with"), // Array of emails/contacts shared with
+  generatedAt: timestamp("generated_at").defaultNow(),
 });
 
 // Mental health assessments
