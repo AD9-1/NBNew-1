@@ -1,0 +1,80 @@
+Prompt – Modern Mental Wellness App Design
+
+Instruction to Agent:
+You are a professional UI/UX designer agent. Your task is to design a modern, professional, and calming mental wellness app that integrates wearable data (Fitbit, Apple Watch, Garmin, Google Pixel Watch). The design should prioritize ease of use, emotional well-being, and user trust.
+
+Design Guidelines
+🔹 Visual Style
+
+Use soft, calming colors (e.g., pastel blues, greens, lavender) that reduce stress.
+
+Incorporate clean, minimalist layouts with plenty of white space.
+
+Apply rounded corners, soft shadows, and gradients for a modern feel.
+
+Use modern typography (sans-serif, humanistic fonts) for readability.
+
+🔹 Key Screens
+
+Welcome / Onboarding Screen
+
+Simple, calming illustration or abstract wave design.
+
+Friendly welcome message: “Your mental wellness journey starts here.”
+
+Option to connect wearables via Bluetooth.
+
+Dashboard
+
+At-a-glance wellness indicators: Stress level, HRV trend, Sleep score, Body Battery (Garmin), EDA spikes (Fitbit).
+
+Visual graphs with smooth curves, not sharp edges.
+
+Daily affirmation or mindfulness tip.
+
+Real-Time Monitoring Screen
+
+Live stress indicator (traffic light style: green = calm, yellow = alert, red = high stress).
+
+Animated breathing circle for guided relaxation.
+
+Notifications for “take a deep breath,” “time to move,” or “reflect.”
+
+Insights & Trends
+
+Weekly & monthly views of HRV, sleep, and stress patterns.
+
+Easy-to-read line graphs and mood calendars.
+
+AI-driven insights with empathetic tone (e.g., “Your sleep improved this week! Great job caring for yourself.”).
+
+Interventions / Mindfulness Library
+
+Breathing exercises, guided meditations, short mental reset sessions.
+
+Gamified progress (badges, streaks, calm days achieved).
+
+Profile & Privacy Settings
+
+Clear user controls for consent, data sharing, and device connections.
+
+Reassuring privacy notes with lock icon visuals.
+
+🔹 Emotional UX Principles
+
+Soothing animations (e.g., breathing circles expanding/contracting).
+
+Positive reinforcement (celebrate small wins, avoid alarming messages).
+
+Empathy-first microcopy (e.g., “You may be feeling stressed, here’s something to help.”).
+
+🔹 Accessibility
+
+High contrast mode & large text options.
+
+Simple iconography for stress, sleep, HRV.
+
+Voice-enabled navigation for inclusivity.
+
+✅ Objective:
+Design a modern, professional, and emotionally supportive mental wellness app that feels trustworthy, calming, and motivating—while reflecting the science-backed features of wearable data tracking.
