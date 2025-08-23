@@ -62,6 +62,9 @@ function renderAuthenticatedApp(user) {
             <button onclick="showTab('home')" id="tab-home" class="tab-button" style="padding: 12px 24px; border: none; background: #0d9488; color: white; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
               🏠 Home
             </button>
+            <button onclick="showTab('brain-health')" id="tab-brain-health" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
+              🧠 Brain Health
+            </button>
             <button onclick="showTab('chat')" id="tab-chat" class="tab-button" style="padding: 12px 24px; border: none; background: #f1f5f9; color: #64748b; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500;">
               💬 AI Chat
             </button>
@@ -120,6 +123,9 @@ function renderAuthenticatedApp(user) {
     switch(tabName) {
       case 'home':
         content.innerHTML = renderHomeTab();
+        break;
+      case 'brain-health':
+        content.innerHTML = renderBrainHealthTab();
         break;
       case 'chat':
         content.innerHTML = renderChatTab();
@@ -194,6 +200,167 @@ function renderHomeTab() {
           <div style="text-align: center;">
             <div style="font-size: 24px; font-weight: 700; color: #9333ea;">0</div>
             <div style="color: #6b7280; font-size: 14px;">Meditation Minutes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderBrainHealthTab() {
+  return `
+    <div>
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="color: #1f2937; margin-bottom: 1rem;">🧠 Understanding Your Brain</h2>
+        <p style="color: #6b7280; font-size: 18px;">Learn how your brain works and why caring for your mental health matters</p>
+      </div>
+      
+      <div style="display: grid; gap: 2rem;">
+        <!-- How the Brain Works Section -->
+        <div style="background: linear-gradient(135deg, #fef3c7, #fef9c3); border-radius: 16px; padding: 2rem; border: 1px solid #fcd34d;">
+          <div style="display: flex; align-items: center; margin-bottom: 1.5rem;">
+            <div style="font-size: 40px; margin-right: 1rem;">🧠</div>
+            <h3 style="color: #92400e; margin: 0; font-size: 24px;">How Your Brain Works</h3>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+              <h4 style="color: #0d9488; margin-bottom: 1rem; display: flex; align-items: center;">
+                <span style="margin-right: 8px;">⚡</span> Neurons & Communication
+              </h4>
+              <p style="color: #374151; line-height: 1.6;">Your brain contains about 86 billion neurons that communicate through electrical and chemical signals. These connections form the basis of thoughts, emotions, and behaviors.</p>
+            </div>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+              <h4 style="color: #7c3aed; margin-bottom: 1rem; display: flex; align-items: center;">
+                <span style="margin-right: 8px;">🧩</span> Brain Regions
+              </h4>
+              <p style="color: #374151; line-height: 1.6;"><strong>Prefrontal Cortex:</strong> Decision-making and reasoning<br>
+              <strong>Limbic System:</strong> Emotions and memory<br>
+              <strong>Brainstem:</strong> Basic life functions</p>
+            </div>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+              <h4 style="color: #dc2626; margin-bottom: 1rem; display: flex; align-items: center;">
+                <span style="margin-right: 8px;">🧪</span> Neurotransmitters
+              </h4>
+              <p style="color: #374151; line-height: 1.6;"><strong>Serotonin:</strong> Mood regulation<br>
+              <strong>Dopamine:</strong> Motivation and reward<br>
+              <strong>GABA:</strong> Calming and anxiety reduction</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Why Brain Care Matters Section -->
+        <div style="background: linear-gradient(135deg, #ecfeff, #f0fdfa); border-radius: 16px; padding: 2rem; border: 1px solid #a7f3d0;">
+          <div style="display: flex; align-items: center; margin-bottom: 1.5rem;">
+            <div style="font-size: 40px; margin-right: 1rem;">💚</div>
+            <h3 style="color: #065f46; margin: 0; font-size: 24px;">Why Brain Care Is Essential</h3>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+              <h4 style="color: #0d9488; margin-bottom: 1rem; display: flex; align-items: center;">
+                <span style="margin-right: 8px;">🔄</span> Neuroplasticity
+              </h4>
+              <p style="color: #374151; line-height: 1.6;">Your brain can rewire itself throughout your life. Proper care enhances this ability, improving learning, memory, and emotional resilience.</p>
+            </div>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+              <h4 style="color: #059669; margin-bottom: 1rem; display: flex; align-items: center;">
+                <span style="margin-right: 8px;">⚖️</span> Chemical Balance
+              </h4>
+              <p style="color: #374151; line-height: 1.6;">Mental health practices help maintain optimal neurotransmitter levels, reducing anxiety, depression, and improving overall mood stability.</p>
+            </div>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+              <h4 style="color: #047857; margin-bottom: 1rem; display: flex; align-items: center;">
+                <span style="margin-right: 8px;">🛡️</span> Stress Protection
+              </h4>
+              <p style="color: #374151; line-height: 1.6;">Regular mental health care protects against chronic stress damage, preserving cognitive function and preventing burnout.</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Brain Care Tips Section -->
+        <div style="background: linear-gradient(135deg, #f3e8ff, #faf5ff); border-radius: 16px; padding: 2rem; border: 1px solid #c084fc;">
+          <div style="display: flex; align-items: center; margin-bottom: 1.5rem;">
+            <div style="font-size: 40px; margin-right: 1rem;">🌟</div>
+            <h3 style="color: #7c2d12; margin: 0; font-size: 24px;">Daily Brain Care Tips</h3>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #9333ea;">
+              <div style="font-weight: 600; color: #9333ea; margin-bottom: 0.5rem;">💤 Sleep Quality</div>
+              <p style="color: #374151; margin: 0; font-size: 14px;">7-9 hours of quality sleep helps consolidate memories and clear brain toxins.</p>
+            </div>
+            
+            <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #c026d3;">
+              <div style="font-weight: 600; color: #c026d3; margin-bottom: 0.5rem;">🥗 Nutrition</div>
+              <p style="color: #374151; margin: 0; font-size: 14px;">Omega-3s, antioxidants, and complex carbs fuel optimal brain function.</p>
+            </div>
+            
+            <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #7c3aed;">
+              <div style="font-weight: 600; color: #7c3aed; margin-bottom: 0.5rem;">🏃 Exercise</div>
+              <p style="color: #374151; margin: 0; font-size: 14px;">Physical activity increases BDNF, promoting new neuron growth and connections.</p>
+            </div>
+            
+            <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #9333ea;">
+              <div style="font-weight: 600; color: #9333ea; margin-bottom: 0.5rem;">🧘 Mindfulness</div>
+              <p style="color: #374151; margin: 0; font-size: 14px;">Meditation and mindfulness practices strengthen emotional regulation pathways.</p>
+            </div>
+            
+            <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #c026d3;">
+              <div style="font-weight: 600; color: #c026d3; margin-bottom: 0.5rem;">👥 Social Connection</div>
+              <p style="color: #374151; margin: 0; font-size: 14px;">Strong relationships activate reward centers and reduce stress hormones.</p>
+            </div>
+            
+            <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #7c3aed;">
+              <div style="font-weight: 600; color: #7c3aed; margin-bottom: 0.5rem;">📚 Learning</div>
+              <p style="color: #374151; margin: 0; font-size: 14px;">Continuous learning builds cognitive reserve and enhances neuroplasticity.</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Warning Signs Section -->
+        <div style="background: linear-gradient(135deg, #fee2e2, #fef2f2); border-radius: 16px; padding: 2rem; border: 1px solid #fca5a5;">
+          <div style="display: flex; align-items: center; margin-bottom: 1.5rem;">
+            <div style="font-size: 40px; margin-right: 1rem;">⚠️</div>
+            <h3 style="color: #991b1b; margin: 0; font-size: 24px;">When to Seek Professional Help</h3>
+          </div>
+          
+          <div style="background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #dc2626;">
+            <p style="color: #374151; line-height: 1.6; margin: 0;">
+              <strong>Seek immediate help if you experience:</strong><br>
+              • Persistent feelings of hopelessness or thoughts of self-harm<br>
+              • Significant changes in sleep, appetite, or daily functioning<br>
+              • Inability to cope with daily activities or relationships<br>
+              • Substance abuse or risky behaviors<br>
+              • Severe anxiety, panic attacks, or intrusive thoughts
+            </p>
+            <div style="margin-top: 1rem; padding: 1rem; background: #fef2f2; border-radius: 8px;">
+              <strong style="color: #dc2626;">Crisis Resources:</strong><br>
+              <span style="color: #374151;">• National Suicide Prevention Lifeline: 988<br>
+              • Crisis Text Line: Text HOME to 741741<br>
+              • Emergency Services: 911</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Call to Action -->
+        <div style="background: white; border-radius: 12px; padding: 2rem; text-align: center; border: 2px solid #0d9488;">
+          <h3 style="color: #0d9488; margin-bottom: 1rem;">Start Your Brain Health Journey Today</h3>
+          <p style="color: #6b7280; margin-bottom: 1.5rem;">Use NeuroBridge's tools to monitor and improve your mental wellness</p>
+          <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <button onclick="showTab('assessments')" style="background: #0d9488; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 500;">
+              Take Assessment
+            </button>
+            <button onclick="showTab('chat')" style="background: #6366f1; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 500;">
+              Chat with AI
+            </button>
+            <button onclick="showTab('meditation')" style="background: #9333ea; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 500;">
+              Start Meditation
+            </button>
           </div>
         </div>
       </div>
