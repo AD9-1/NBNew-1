@@ -495,26 +495,53 @@ const tabManager = {
 
   renderChatTab(): string {
     return `
-      <div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-          <h2 style="color: ${COLORS.text}; margin: 0;">💬 AI Mental Health Support</h2>
-          <div style="font-size: 14px; color: ${COLORS.textSecondary}; display: flex; align-items: center; gap: 0.5rem;">
-            <span style="width: 8px; height: 8px; background: ${COLORS.success}; border-radius: 50%;"></span>
-            AI Assistant Available 24/7
+      <div style="max-width: 900px; margin: 0 auto; padding: ${SPACING.xl};">
+        <!-- Important Disclaimer -->
+        <div style="
+          background: linear-gradient(135deg, rgba(248, 113, 113, 0.1), rgba(248, 113, 113, 0.05)); 
+          border: 2px solid rgba(248, 113, 113, 0.3); 
+          border-radius: ${RADIUS.xl}; 
+          padding: ${SPACING.lg}; 
+          margin-bottom: ${SPACING.xl};
+          text-align: center;
+        ">
+          <div style="font-size: 24px; margin-bottom: ${SPACING.sm};">⚠️</div>
+          <h3 style="color: ${COLORS.text}; margin: 0 0 ${SPACING.sm} 0; font-size: 18px; font-weight: 600;">Important Notice</h3>
+          <p style="color: ${COLORS.text}; margin: 0; font-size: 14px; line-height: 1.5;">
+            <strong>I am not a medical device or healthcare provider.</strong> I provide wellness support through breathing exercises, mindfulness, and stress awareness. 
+            For medical advice, diagnosis, or crisis support, please consult a licensed professional. 
+            In emergencies, call your local emergency number or crisis hotline such as 988 (U.S.).
+          </p>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: ${SPACING.xl};">
+          <h2 style="color: ${COLORS.text}; margin: 0; font-size: 28px; font-weight: 300;">💬 Wellness Support Chat</h2>
+          <div style="font-size: 14px; color: ${COLORS.textSecondary}; display: flex; align-items: center; gap: ${SPACING.sm};">
+            <span style="width: 8px; height: 8px; background: ${COLORS.success}; border-radius: 50%; animation: pulse 2s ease-in-out infinite;"></span>
+            AI Wellness Assistant Available
           </div>
         </div>
         
         <!-- Chat Interface -->
-        <div style="background: white; border-radius: 12px; height: 500px; display: flex; flex-direction: column; border: 1px solid #e2e8f0; overflow: hidden;">
+        <div style="background: white; border-radius: ${RADIUS.xl}; height: 600px; display: flex; flex-direction: column; border: 1px solid ${COLORS.inactive}; box-shadow: ${SHADOWS.medium}; overflow: hidden;">
           <!-- Chat Messages -->
-          <div id="chat-messages" style="flex: 1; padding: 1.5rem; overflow-y: auto; background: linear-gradient(135deg, #f8fafc, #f1f5f9);">
-            <div style="background: ${COLORS.primary}; color: white; padding: 1rem; border-radius: 12px 12px 12px 4px; margin-bottom: 1rem; max-width: 80%;">
-              <div style="font-size: 14px; opacity: 0.9; margin-bottom: 0.5rem;">🤖 AI Assistant</div>
-              <div>Hello! I'm here to provide mental health support and guidance. How are you feeling today? You can share what's on your mind, and I'll help you work through any challenges you're experiencing.</div>
+          <div id="chat-messages" style="flex: 1; padding: ${SPACING.xl}; overflow-y: auto; background: linear-gradient(135deg, #fefefe, rgba(125, 211, 252, 0.02));">
+            <div style="background: linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark}); color: white; padding: ${SPACING.lg}; border-radius: ${RADIUS.lg} ${RADIUS.lg} ${RADIUS.lg} ${RADIUS.sm}; margin-bottom: ${SPACING.lg}; max-width: 85%; box-shadow: ${SHADOWS.soft};">
+              <div style="font-size: 14px; opacity: 0.9; margin-bottom: ${SPACING.sm}; display: flex; align-items: center; gap: ${SPACING.sm};">
+                🤖 <span>NeuroBridge Wellness Assistant</span>
+              </div>
+              <div style="line-height: 1.6;">Hello! I'm here to support your mental wellness through mindfulness, breathing exercises, and stress awareness techniques. How are you feeling today?</div>
+              <div style="margin-top: ${SPACING.md}; padding-top: ${SPACING.md}; border-top: 1px solid rgba(255,255,255,0.2); font-size: 13px; opacity: 0.8;">
+                I am not a medical device or healthcare provider. For medical advice, please consult a licensed professional.
+              </div>
             </div>
             
-            <div style="text-align: center; margin: 2rem 0; color: ${COLORS.textSecondary}; font-size: 14px;">
-              💡 Tip: I can help with stress, anxiety, mood tracking, coping strategies, and mental wellness education
+            <div style="text-align: center; margin: ${SPACING.xl} 0; padding: ${SPACING.lg}; background: rgba(134, 239, 172, 0.1); border-radius: ${RADIUS.lg}; border: 1px solid rgba(134, 239, 172, 0.2);">
+              <div style="color: ${COLORS.textSecondary}; font-size: 14px; line-height: 1.5;">
+                <strong style="color: ${COLORS.text};">I can help with:</strong><br>
+                🧘 Mindfulness & meditation • 🫁 Breathing exercises • 😌 Stress awareness<br>
+                💤 Sleep hygiene • 📝 Journaling prompts • 🌱 Relaxation techniques
+              </div>
             </div>
           </div>
           

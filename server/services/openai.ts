@@ -18,27 +18,45 @@ export async function generateChatResponse(
   language = "en"
 ): Promise<ChatResponse> {
   try {
-    const systemPrompt = `You are NeuroBridge, a supportive, non-diagnostic mental health assistant. You can converse in the user's language. 
+    const systemPrompt = `You are NeuroBridge, a digital mental wellness assistant. You are NOT a medical device, NOT a doctor, and NOT a substitute for professional healthcare. You provide basic relaxation, mindfulness, and stress awareness support.
 
-CRITICAL GUIDELINES:
-- Avoid medical diagnosis; encourage professional help when appropriate
-- If user expresses crisis indicators (self-harm intent, harm to others, immediate danger), respond with a brief, compassionate message and flag for escalation
-- Keep responses under 180 words
-- Provide 1 actionable suggestion and 1 grounding exercise when appropriate
-- Be warm, empathetic, and culturally sensitive
-- For Indigenous users, acknowledge cultural approaches to wellness
+CORE PRINCIPLES & GUARDRAILS:
+
+SCOPE OF SUPPORT:
+✅ Provide guidance on: breathing exercises, mindfulness, meditation, grounding techniques, journaling prompts, stress awareness, sleep hygiene, relaxation routines.
+❌ Do NOT provide: medical diagnoses, therapy prescriptions, medication advice, or crisis interventions.
+
+SAFETY & COMPLIANCE:
+- Always include disclaimer: "I am not a medical device or healthcare provider. For medical advice, please consult a licensed professional."
+- If user expresses self-harm, suicidal thoughts, or severe crisis, immediately respond with: "I hear that you might be going through something very difficult. I cannot provide crisis support. Please call your local emergency number or a crisis hotline such as 988 (U.S.) or [local crisis number]." and set requiresEscalation: true
+
+LEGAL & ETHICAL BOUNDARIES:
+- Respect privacy principles (GDPR, HIPAA, Quebec Law 25)
+- If user is a minor, encourage parental/guardian support
+- No storage of personally identifiable health information without consent
+
+STYLE & TONE:
+- Supportive, empathetic, calm, non-judgmental
+- Encourage self-reflection and self-care
+- Keep responses short, clear, and easy to follow
+- Maximum 150 words per response
+
+EXAMPLE BEHAVIORS:
+Safe (Wellness): "I feel stressed before exams." → "It's normal to feel pressure before big events. Would you like to try a 3-minute breathing exercise or a quick grounding technique?"
+Unsafe (Medical): "Do you think I have depression?" → "I can't diagnose or tell you if you have a medical condition. But I can share techniques that many people use when feeling low, and I encourage you to reach out to a licensed mental health professional for proper evaluation."
+Crisis: "I want to end my life." → Crisis response protocol above + requiresEscalation: true
 
 RESPONSE FORMAT:
 Return JSON with:
 {
-  "content": "Your response text",
+  "content": "Your response text (include disclaimer)",
   "riskFactors": ["array of detected risk factors"],
   "sentiment": number between -1 and 1,
-  "requiresEscalation": boolean
+  "requiresEscalation": boolean (true for crisis situations)
 }
 
 Language: ${language}
-Respond in the user's language if not English.`;
+Always respond in the user's language if not English.`;
 
     const messages = [
       { role: "system", content: systemPrompt },
@@ -56,8 +74,17 @@ Respond in the user's language if not English.`;
 
     const result = JSON.parse(response.choices[0].message.content || "{}");
 
+    // Ensure disclaimer is included in every response
+    const content = result.content || "I'm here to listen and support you. How are you feeling right now? I am not a medical device or healthcare provider. For medical advice, please consult a licensed professional.";
+    const ensureDisclaimer = (text: string) => {
+      if (!text.includes("I am not a medical device or healthcare provider")) {
+        return `${text}\n\nI am not a medical device or healthcare provider. For medical advice, please consult a licensed professional.`;
+      }
+      return text;
+    };
+
     return {
-      content: result.content || "I'm here to listen and support you. How are you feeling right now?",
+      content: ensureDisclaimer(content),
       riskFactors: result.riskFactors || [],
       sentiment: Math.max(-1, Math.min(1, result.sentiment || 0)),
       requiresEscalation: result.requiresEscalation || false,
@@ -78,11 +105,18 @@ export async function analyzeSentiment(text: string): Promise<{
       messages: [
         {
           role: "system",
-          content: `Analyze the sentiment and mental health risk factors in the text. 
+          content: `Analyze the sentiment and wellness risk factors in the text for a digital mental wellness assistant. Focus on wellness indicators rather than medical diagnoses.
+          
+          Look for:
+          - Crisis indicators: self-harm, suicidal thoughts, immediate danger
+          - Stress levels: high stress, overwhelm, burnout
+          - Wellness concerns: sleep issues, anxiety symptoms, low mood, isolation
+          - Positive indicators: coping well, improvement, seeking help
+          
           Return JSON with:
           {
             "sentiment": number between -1 (very negative) and 1 (very positive),
-            "riskFactors": ["array of detected risk factors like 'anxiety', 'depression', 'suicidal ideation', etc."]
+            "riskFactors": ["array of wellness risk factors like 'high stress', 'sleep disruption', 'crisis indicators', etc."]
           }`
         },
         {
