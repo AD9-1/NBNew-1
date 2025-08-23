@@ -329,28 +329,344 @@ const tabManager = {
       <div>
         <h2 style="color: ${COLORS.text}; margin-bottom: 1rem;">Welcome to NeuroBridge</h2>
         <p style="color: ${COLORS.textSecondary}; margin-bottom: 2rem;">Your comprehensive mental health support platform with AI-powered brain health monitoring.</p>
+        
+        <!-- Quick Actions -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+          <div onclick="window.showTab('chat')" style="background: linear-gradient(135deg, #e0f2fe, #e1f5fe); border: 2px solid #0ea5e9; border-radius: 12px; padding: 1.5rem; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+            <h3 style="color: #0369a1; margin: 0 0 1rem 0; font-size: 18px;">💬 Start AI Chat</h3>
+            <p style="color: #0369a1; margin: 0; font-size: 14px;">Get instant mental health support from our AI assistant</p>
+          </div>
+          
+          <div onclick="window.showTab('assessments')" style="background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border: 2px solid #10b981; border-radius: 12px; padding: 1.5rem; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+            <h3 style="color: #047857; margin: 0 0 1rem 0; font-size: 18px;">📋 Take Assessment</h3>
+            <p style="color: #047857; margin: 0; font-size: 14px;">Complete standardized mental health questionnaires</p>
+          </div>
+          
+          <div onclick="window.showTab('wearables')" style="background: linear-gradient(135deg, #fef7ff, #fdf4ff); border: 2px solid #a855f7; border-radius: 12px; padding: 1.5rem; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+            <h3 style="color: #7c3aed; margin: 0 0 1rem 0; font-size: 18px;">⌚ Connect Device</h3>
+            <p style="color: #7c3aed; margin: 0; font-size: 14px;">Link wearables for health monitoring and insights</p>
+          </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0;">
+          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0; font-size: 18px;">📊 Your Journey</h3>
+          <p style="color: ${COLORS.textSecondary}; margin: 0;">Start your mental health journey today with personalized assessments, AI support, and real-time wellness tracking.</p>
+        </div>
       </div>
     `;
   },
 
   renderBrainHealthTab(): string {
-    return `<div><h2>🧠 Brain Health Education</h2><p>Learn about brain health and cognitive wellness.</p></div>`;
+    return `
+      <div>
+        <h2 style="color: ${COLORS.text}; margin-bottom: 1.5rem;">🧠 Brain Health Education</h2>
+        
+        <!-- Educational Content -->
+        <div style="display: grid; gap: 1.5rem;">
+          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid ${COLORS.primary};">
+            <h3 style="color: ${COLORS.primary}; margin: 0 0 1rem 0;">Understanding Your Brain Health</h3>
+            <p style="color: ${COLORS.text}; line-height: 1.6; margin: 0 0 1rem 0;">Your brain is your body's command center, controlling everything from thoughts and emotions to movement and memory. Monitoring your brain health through various biomarkers helps identify patterns and optimize your mental wellness.</p>
+            <ul style="color: ${COLORS.textSecondary}; padding-left: 1.5rem;">
+              <li><strong>EEG (Brainwaves):</strong> Measures electrical activity and cognitive states</li>
+              <li><strong>HRV (Heart Rate Variability):</strong> Indicates autonomic nervous system balance</li>
+              <li><strong>EDA (Skin Conductance):</strong> Tracks sympathetic nervous system activity</li>
+              <li><strong>Sleep Patterns:</strong> Essential for memory consolidation and mental health</li>
+            </ul>
+          </div>
+          
+          <div style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 12px; padding: 1.5rem;">
+            <h3 style="color: ${COLORS.primary}; margin: 0 0 1rem 0;">🎯 Personalized Insights</h3>
+            <p style="color: ${COLORS.text}; margin: 0 0 1rem 0;">Connect wearable devices to unlock personalized brain health insights:</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+              <div style="background: white; padding: 1rem; border-radius: 8px;">
+                <div style="font-weight: 600; color: ${COLORS.primary}; margin-bottom: 0.5rem;">🧠 Cognitive Load</div>
+                <div style="font-size: 14px; color: ${COLORS.textSecondary};">Real-time mental effort tracking</div>
+              </div>
+              <div style="background: white; padding: 1rem; border-radius: 8px;">
+                <div style="font-weight: 600; color: ${COLORS.primary}; margin-bottom: 0.5rem;">😰 Stress Detection</div>
+                <div style="font-size: 14px; color: ${COLORS.textSecondary};">AI-powered stress pattern analysis</div>
+              </div>
+              <div style="background: white; padding: 1rem; border-radius: 8px;">
+                <div style="font-weight: 600; color: ${COLORS.primary}; margin-bottom: 0.5rem;">💤 Sleep Quality</div>
+                <div style="font-size: 14px; color: ${COLORS.textSecondary};">Comprehensive sleep stage analysis</div>
+              </div>
+            </div>
+            <button onclick="window.showTab('wearables')" style="background: ${COLORS.primary}; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-top: 1rem; font-weight: 600;">
+              🔗 Connect Your Devices
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
   },
 
   renderChatTab(): string {
-    return `<div><h2>💬 AI Chat</h2><p>Chat with our AI assistant for mental health support.</p></div>`;
+    return `
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h2 style="color: ${COLORS.text}; margin: 0;">💬 AI Mental Health Support</h2>
+          <div style="font-size: 14px; color: ${COLORS.textSecondary}; display: flex; align-items: center; gap: 0.5rem;">
+            <span style="width: 8px; height: 8px; background: ${COLORS.success}; border-radius: 50%;"></span>
+            AI Assistant Available 24/7
+          </div>
+        </div>
+        
+        <!-- Chat Interface -->
+        <div style="background: white; border-radius: 12px; height: 500px; display: flex; flex-direction: column; border: 1px solid #e2e8f0; overflow: hidden;">
+          <!-- Chat Messages -->
+          <div id="chat-messages" style="flex: 1; padding: 1.5rem; overflow-y: auto; background: linear-gradient(135deg, #f8fafc, #f1f5f9);">
+            <div style="background: ${COLORS.primary}; color: white; padding: 1rem; border-radius: 12px 12px 12px 4px; margin-bottom: 1rem; max-width: 80%;">
+              <div style="font-size: 14px; opacity: 0.9; margin-bottom: 0.5rem;">🤖 AI Assistant</div>
+              <div>Hello! I'm here to provide mental health support and guidance. How are you feeling today? You can share what's on your mind, and I'll help you work through any challenges you're experiencing.</div>
+            </div>
+            
+            <div style="text-align: center; margin: 2rem 0; color: ${COLORS.textSecondary}; font-size: 14px;">
+              💡 Tip: I can help with stress, anxiety, mood tracking, coping strategies, and mental wellness education
+            </div>
+          </div>
+          
+          <!-- Chat Input -->
+          <div style="padding: 1.5rem; background: white; border-top: 1px solid #e2e8f0;">
+            <div style="display: flex; gap: 1rem;">
+              <input id="chat-input" type="text" placeholder="Type your message here..." 
+                style="flex: 1; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
+                onkeypress="if(event.key==='Enter') document.getElementById('send-chat-message').click()">
+              <button id="send-chat-message" onclick="window.sendMessage && window.sendMessage()" 
+                style="background: ${COLORS.primary}; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap;">
+                Send 📤
+              </button>
+            </div>
+            <div style="margin-top: 0.75rem; font-size: 12px; color: ${COLORS.textSecondary}; text-align: center;">
+              🔒 Your conversations are private and encrypted • Crisis support: Call 988
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   },
 
   renderAssessmentsTab(): string {
-    return `<div><h2>📋 Mental Health Assessments</h2><p>Complete standardized assessments for better insights.</p></div>`;
+    return `
+      <div>
+        <h2 style="color: ${COLORS.text}; margin-bottom: 1.5rem;">📋 Mental Health Assessments</h2>
+        <p style="color: ${COLORS.textSecondary}; margin-bottom: 2rem;">Take standardized questionnaires to track your mental wellness and get personalized insights.</p>
+        
+        <!-- Assessment Cards -->
+        <div style="display: grid; gap: 1.5rem;">
+          <!-- PHQ-9 Depression Assessment -->
+          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid #dc2626;">
+            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
+              <h3 style="color: #dc2626; margin: 0; font-size: 18px;">🧠 PHQ-9: Depression Screening</h3>
+              <span style="background: #fef2f2; color: #dc2626; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">9 Questions</span>
+            </div>
+            <p style="color: ${COLORS.textSecondary}; margin: 0 0 1rem 0; line-height: 1.6;">Patient Health Questionnaire - the gold standard for depression screening used by healthcare professionals worldwide.</p>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <button style="background: #dc2626; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Start Assessment</button>
+              <span style="font-size: 14px; color: ${COLORS.textSecondary};">⏱️ Takes 3-5 minutes</span>
+            </div>
+          </div>
+          
+          <!-- GAD-7 Anxiety Assessment -->
+          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid #d97706;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <h3 style="color: #d97706; margin: 0; font-size: 18px;">😰 GAD-7: Anxiety Assessment</h3>
+              <span style="background: #fef3c7; color: #d97706; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">7 Questions</span>
+            </div>
+            <p style="color: ${COLORS.textSecondary}; margin: 0 0 1rem 0; line-height: 1.6;">Generalized Anxiety Disorder assessment - identify anxiety symptoms and their severity level.</p>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <button style="background: #d97706; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Start Assessment</button>
+              <span style="font-size: 14px; color: ${COLORS.textSecondary};">⏱️ Takes 2-4 minutes</span>
+            </div>
+          </div>
+          
+          <!-- PC-PTSD-5 Trauma Screening -->
+          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid #7c3aed;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <h3 style="color: #7c3aed; margin: 0; font-size: 18px;">🛡️ PC-PTSD-5: Trauma Screening</h3>
+              <span style="background: #faf5ff; color: #7c3aed; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">5 Questions</span>
+            </div>
+            <p style="color: ${COLORS.textSecondary}; margin: 0 0 1rem 0; line-height: 1.6;">Primary Care PTSD Screen - assess for post-traumatic stress symptoms, especially valuable for veterans and first responders.</p>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <button style="background: #7c3aed; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Start Assessment</button>
+              <span style="font-size: 14px; color: ${COLORS.textSecondary};">⏱️ Takes 2-3 minutes</span>
+            </div>
+          </div>
+          
+          <!-- Quick Stress Check -->
+          <div style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 12px; padding: 1.5rem; border: 2px solid ${COLORS.primary};">
+            <h3 style="color: ${COLORS.primary}; margin: 0 0 1rem 0; font-size: 18px;">⚡ Quick Stress Check</h3>
+            <p style="color: ${COLORS.text}; margin: 0 0 1rem 0;">Rate your current stress level and get immediate coping recommendations.</p>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+              <button style="background: white; border: 2px solid ${COLORS.success}; color: ${COLORS.success}; padding: 8px 16px; border-radius: 6px; cursor: pointer;">1-3 Low</button>
+              <button style="background: white; border: 2px solid #f59e0b; color: #f59e0b; padding: 8px 16px; border-radius: 6px; cursor: pointer;">4-6 Moderate</button>
+              <button style="background: white; border: 2px solid #ef4444; color: #ef4444; padding: 8px 16px; border-radius: 6px; cursor: pointer;">7-10 High</button>
+            </div>
+            <button style="background: ${COLORS.primary}; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Log Stress Level</button>
+          </div>
+        </div>
+        
+        <!-- Assessment History -->
+        <div style="background: white; border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem; border: 1px solid #e2e8f0;">
+          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0;">📈 Your Assessment History</h3>
+          <p style="color: ${COLORS.textSecondary}; margin: 0;">Complete your first assessment to start tracking your mental health journey over time.</p>
+        </div>
+      </div>
+    `;
   },
 
   renderTrackingTab(): string {
-    return `<div><h2>📊 Progress Tracking</h2><p>Monitor your mental health journey over time.</p></div>`;
+    return `
+      <div>
+        <h2 style="color: ${COLORS.text}; margin-bottom: 1.5rem;">📊 Progress Tracking</h2>
+        <p style="color: ${COLORS.textSecondary}; margin-bottom: 2rem;">Monitor your mental health journey with comprehensive tracking and insights.</p>
+        
+        <!-- Progress Overview -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+          <div style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 12px; padding: 1.5rem; text-center;">
+            <div style="font-size: 32px; font-weight: 700; color: ${COLORS.primary}; margin-bottom: 0.5rem;">0</div>
+            <div style="color: ${COLORS.textSecondary}; font-size: 14px;">Days Tracked</div>
+          </div>
+          <div style="background: linear-gradient(135deg, #fef7ff, #fdf4ff); border-radius: 12px; padding: 1.5rem; text-center;">
+            <div style="font-size: 32px; font-weight: 700; color: #7c3aed; margin-bottom: 0.5rem;">0</div>
+            <div style="color: ${COLORS.textSecondary}; font-size: 14px;">Assessments</div>
+          </div>
+          <div style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-radius: 12px; padding: 1.5rem; text-center;">
+            <div style="font-size: 32px; font-weight: 700; color: #0ea5e9; margin-bottom: 0.5rem;">0</div>
+            <div style="color: ${COLORS.textSecondary}; font-size: 14px;">Chat Sessions</div>
+          </div>
+          <div style="background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border-radius: 12px; padding: 1.5rem; text-center;">
+            <div style="font-size: 32px; font-weight: 700; color: #10b981; margin-bottom: 0.5rem;">0</div>
+            <div style="color: ${COLORS.textSecondary}; font-size: 14px;">Meditation Minutes</div>
+          </div>
+        </div>
+        
+        <!-- Mood & Stress Trends -->
+        <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0; margin-bottom: 1.5rem;">
+          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0;">📈 Mood & Stress Trends</h3>
+          <div style="text-align: center; padding: 3rem; color: ${COLORS.textSecondary}; background: #f8fafc; border-radius: 8px;">
+            <div style="font-size: 48px; margin-bottom: 1rem;">📊</div>
+            <div style="font-size: 16px; margin-bottom: 0.5rem;">Start tracking to see your progress</div>
+            <div style="font-size: 14px;">Complete assessments and log your daily mood to generate personalized insights</div>
+            <button onclick="window.showTab('assessments')" style="background: ${COLORS.primary}; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; margin-top: 1rem; font-weight: 600;">
+              Take First Assessment
+            </button>
+          </div>
+        </div>
+        
+        <!-- Wellness Metrics -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+          <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0;">
+            <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0; font-size: 16px;">🧘 Mindfulness Practice</h3>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+              <div style="flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px;">
+                <div style="width: 0%; height: 100%; background: ${COLORS.primary}; border-radius: 4px;"></div>
+              </div>
+              <span style="font-size: 14px; color: ${COLORS.textSecondary};">0/7 days</span>
+            </div>
+            <p style="font-size: 14px; color: ${COLORS.textSecondary}; margin: 0;">Weekly mindfulness goal progress</p>
+          </div>
+          
+          <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0;">
+            <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0; font-size: 16px;">💪 Coping Strategies Used</h3>
+            <div style="text-align: center; color: ${COLORS.textSecondary};">
+              <div style="font-size: 24px; margin-bottom: 0.5rem;">🎯</div>
+              <div style="font-size: 14px;">Log your coping strategies to track what works best for you</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   },
 
   renderMeditationTab(): string {
-    return `<div><h2>🧘 Guided Meditation</h2><p>Practice mindfulness and meditation techniques.</p></div>`;
+    return `
+      <div>
+        <h2 style="color: ${COLORS.text}; margin-bottom: 1.5rem;">🧘 Guided Meditation & Mindfulness</h2>
+        <p style="color: ${COLORS.textSecondary}; margin-bottom: 2rem;">Reduce stress and improve mental well-being through guided meditation and mindfulness exercises.</p>
+        
+        <!-- Quick Start Options -->
+        <div style="background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; border: 2px solid ${COLORS.success};">
+          <h3 style="color: ${COLORS.success}; margin: 0 0 1rem 0;">🌟 Quick Start Sessions</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem;">
+            <button style="background: white; border: 2px solid ${COLORS.success}; color: ${COLORS.success}; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600;">
+              3 min<br><small style="font-weight: 400;">Breathing</small>
+            </button>
+            <button style="background: white; border: 2px solid ${COLORS.success}; color: ${COLORS.success}; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600;">
+              5 min<br><small style="font-weight: 400;">Relaxation</small>
+            </button>
+            <button style="background: white; border: 2px solid ${COLORS.success}; color: ${COLORS.success}; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600;">
+              10 min<br><small style="font-weight: 400;">Mindfulness</small>
+            </button>
+            <button style="background: white; border: 2px solid ${COLORS.success}; color: ${COLORS.success}; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600;">
+              15 min<br><small style="font-weight: 400;">Sleep</small>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Meditation Programs -->
+        <div style="display: grid; gap: 1.5rem; margin-bottom: 2rem;">
+          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid #0ea5e9;">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+              <h3 style="color: #0ea5e9; margin: 0; font-size: 18px;">🧘‍♀️ Stress Relief Program</h3>
+              <span style="background: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">7 Days</span>
+            </div>
+            <p style="color: ${COLORS.textSecondary}; margin: 0 0 1rem 0; line-height: 1.6;">A week-long guided program to build stress management skills through progressive meditation techniques.</p>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <button style="background: #0ea5e9; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Start Program</button>
+              <span style="font-size: 14px; color: ${COLORS.textSecondary};">🎯 Reduces stress by 40% on average</span>
+            </div>
+          </div>
+          
+          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid #7c3aed;">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+              <h3 style="color: #7c3aed; margin: 0; font-size: 18px;">🌙 Better Sleep Series</h3>
+              <span style="background: #faf5ff; color: #7c3aed; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">10 Sessions</span>
+            </div>
+            <p style="color: ${COLORS.textSecondary}; margin: 0 0 1rem 0; line-height: 1.6;">Improve sleep quality with bedtime meditations, body scans, and relaxation techniques.</p>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <button style="background: #7c3aed; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Start Series</button>
+              <span style="font-size: 14px; color: ${COLORS.textSecondary};">😴 Fall asleep 60% faster</span>
+            </div>
+          </div>
+          
+          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid ${COLORS.primary};">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+              <h3 style="color: ${COLORS.primary}; margin: 0; font-size: 18px;">🎯 Focus & Clarity</h3>
+              <span style="background: #f0fdfa; color: ${COLORS.primary}; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">14 Days</span>
+            </div>
+            <p style="color: ${COLORS.textSecondary}; margin: 0 0 1rem 0; line-height: 1.6;">Enhance concentration and mental clarity with focused attention and mindfulness practices.</p>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <button style="background: ${COLORS.primary}; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Start Program</button>
+              <span style="font-size: 14px; color: ${COLORS.textSecondary};">🧠 Improves focus by 35%</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Meditation Stats -->
+        <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0;">
+          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0;">📈 Your Meditation Journey</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+            <div style="text-align: center; padding: 1rem;">
+              <div style="font-size: 24px; font-weight: 700; color: ${COLORS.primary}; margin-bottom: 0.5rem;">0</div>
+              <div style="font-size: 14px; color: ${COLORS.textSecondary};">Total Minutes</div>
+            </div>
+            <div style="text-align: center; padding: 1rem;">
+              <div style="font-size: 24px; font-weight: 700; color: #7c3aed; margin-bottom: 0.5rem;">0</div>
+              <div style="font-size: 14px; color: ${COLORS.textSecondary};">Sessions</div>
+            </div>
+            <div style="text-align: center; padding: 1rem;">
+              <div style="font-size: 24px; font-weight: 700; color: ${COLORS.success}; margin-bottom: 0.5rem;">0</div>
+              <div style="font-size: 14px; color: ${COLORS.textSecondary};">Day Streak</div>
+            </div>
+            <div style="text-align: center; padding: 1rem;">
+              <div style="font-size: 24px; font-weight: 700; color: #f59e0b; margin-bottom: 0.5rem;">--</div>
+              <div style="font-size: 14px; color: ${COLORS.textSecondary};">Avg Stress Reduction</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   },
 
   renderWearablesTab(): string {
