@@ -1103,7 +1103,7 @@ const renderMainApp = (user: User): string => {
         <div style="max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center;">
           <div style="display: flex; align-items: center; gap: 1rem;">
             <div style="display: flex; flex-direction: column;">
-              <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: ${COLORS.primary}; cursor: pointer;">NeuroBridge</h1>
+              <h1 onclick="window.showAboutNeuroBridge && window.showAboutNeuroBridge()" style="margin: 0; font-size: 24px; font-weight: 700; color: ${COLORS.primary}; cursor: pointer;">NeuroBridge</h1>
               <div style="font-size: 12px; color: ${COLORS.textSecondary};">
                 powered by <a href="https://www.innovia-technologies.com" target="_blank" style="color: ${COLORS.primary}; text-decoration: none; font-weight: 600;">InnovIA Technology</a>
               </div>
@@ -1178,9 +1178,165 @@ const renderTabButton = (tabName: string, label: string, active = false): string
 // GLOBAL WINDOW ASSIGNMENTS
 // =============================================================================
 
+// About NeuroBridge Modal Function
+window.showAboutNeuroBridge = (): void => {
+  // Create modal overlay
+  const modalOverlay = document.createElement('div');
+  modalOverlay.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+  `;
+
+  // Create modal content
+  modalOverlay.innerHTML = `
+    <div style="
+      background: white;
+      border-radius: 20px;
+      padding: 3rem;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow-y: auto;
+      margin: 2rem;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+      position: relative;
+      animation: slideIn 0.3s ease-out;
+    ">
+      <button onclick="this.closest('div[style*=\"position: fixed\"]').remove()" 
+              style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280; padding: 8px;">
+        ×
+      </button>
+      
+      <!-- Header -->
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="background: linear-gradient(135deg, ${COLORS.primary}, #0d9488); background-clip: text; -webkit-background-clip: text; color: transparent;">
+          <h1 style="font-size: 36px; font-weight: 800; margin: 0 0 0.5rem 0;">NeuroBridge</h1>
+        </div>
+        <p style="color: ${COLORS.textSecondary}; font-size: 18px; margin: 0;">Mental Health Early Detection & Wellness Support Platform</p>
+      </div>
+
+      <!-- About Section -->
+      <div style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); padding: 2rem; border-radius: 16px; margin-bottom: 2rem; border-left: 4px solid ${COLORS.primary};">
+        <h2 style="color: ${COLORS.primary}; font-size: 20px; margin: 0 0 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 24px;">🧠</span> What is NeuroBridge?
+        </h2>
+        <p style="color: ${COLORS.text}; line-height: 1.7; margin: 0;">
+          NeuroBridge is a privacy-first, AI-powered mental health platform that revolutionizes early detection and intervention for anxiety, depression, and PTSD. 
+          By integrating advanced wearable technologies with conversational AI, we provide personalized, real-time mental health support while maintaining the highest standards of privacy and clinical oversight.
+        </p>
+      </div>
+
+      <!-- Vision Section -->
+      <div style="background: linear-gradient(135deg, #fef7ff, #fae8ff); padding: 2rem; border-radius: 16px; margin-bottom: 2rem; border-left: 4px solid #a855f7;">
+        <h2 style="color: #7c3aed; font-size: 20px; margin: 0 0 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 24px;">🔮</span> Our Vision
+        </h2>
+        <p style="color: ${COLORS.text}; line-height: 1.7; margin: 0 0 1rem 0;">
+          <strong>A world where mental health challenges are detected early and addressed proactively, before they become crises.</strong>
+        </p>
+        <p style="color: ${COLORS.textSecondary}; line-height: 1.7; margin: 0; font-style: italic;">
+          We envision a future where technology serves as a compassionate bridge between individuals and mental wellness, empowering people to understand their mental health patterns and take proactive steps toward healing.
+        </p>
+      </div>
+
+      <!-- Mission Section -->
+      <div style="background: linear-gradient(135deg, #f0f9ff, #dbeafe); padding: 2rem; border-radius: 16px; margin-bottom: 2rem; border-left: 4px solid #0ea5e9;">
+        <h2 style="color: #0369a1; font-size: 20px; margin: 0 0 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 24px;">🎯</span> Our Mission
+        </h2>
+        <div style="color: ${COLORS.text}; line-height: 1.7;">
+          <p style="margin: 0 0 1rem 0;">
+            <strong>To democratize access to mental health support through innovative technology while preserving human dignity and privacy.</strong>
+          </p>
+          <ul style="margin: 0; padding-left: 1.5rem; color: ${COLORS.textSecondary};">
+            <li style="margin-bottom: 0.5rem;"><strong>Early Detection:</strong> Identify mental health patterns before they escalate into crises</li>
+            <li style="margin-bottom: 0.5rem;"><strong>Personalized Care:</strong> Provide tailored interventions based on individual physiological and behavioral data</li>
+            <li style="margin-bottom: 0.5rem;"><strong>Privacy Protection:</strong> Maintain the highest standards of data security and user consent</li>
+            <li style="margin-bottom: 0.5rem;"><strong>Clinical Integration:</strong> Bridge the gap between personal wellness and professional healthcare</li>
+            <li><strong>Global Accessibility:</strong> Make mental health support available across languages and cultures</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Societal Impact Section -->
+      <div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); padding: 2rem; border-radius: 16px; margin-bottom: 2rem; border-left: 4px solid #16a34a;">
+        <h2 style="color: #15803d; font-size: 20px; margin: 0 0 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 24px;">🌍</span> Creating Societal Impact
+        </h2>
+        <div style="color: ${COLORS.text}; line-height: 1.7;">
+          <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
+            <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #16a34a;">
+              <h4 style="color: #15803d; margin: 0 0 0.5rem 0; font-size: 16px;">🏥 Healthcare System Relief</h4>
+              <p style="margin: 0; color: ${COLORS.textSecondary}; font-size: 14px;">Reducing emergency interventions through early detection and prevention, alleviating pressure on mental health services.</p>
+            </div>
+            <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #16a34a;">
+              <h4 style="color: #15803d; margin: 0 0 0.5rem 0; font-size: 16px;">👥 Community Empowerment</h4>
+              <p style="margin: 0; color: ${COLORS.textSecondary}; font-size: 14px;">Serving underserved populations including Indigenous communities, veterans, and youth with culturally sensitive support.</p>
+            </div>
+            <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #16a34a;">
+              <h4 style="color: #15803d; margin: 0 0 0.5rem 0; font-size: 16px;">💼 Workplace Wellness</h4>
+              <p style="margin: 0; color: ${COLORS.textSecondary}; font-size: 14px;">Supporting employers in creating mentally healthy work environments through data-driven insights and interventions.</p>
+            </div>
+          </div>
+          
+          <div style="background: #ecfdf5; padding: 1.5rem; border-radius: 12px; border: 2px solid #16a34a;">
+            <h4 style="color: #15803d; margin: 0 0 1rem 0; font-size: 16px; text-align: center;">🏆 Our Commitment to Change</h4>
+            <p style="margin: 0; color: #14532d; text-align: center; font-weight: 600; font-style: italic;">
+              "We believe that mental health is a fundamental human right. Through innovative technology and compassionate design, 
+              NeuroBridge is building a future where no one suffers in silence, and everyone has access to the support they need to thrive."
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Powered By -->
+      <div style="text-align: center; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+        <p style="color: ${COLORS.textSecondary}; font-size: 14px; margin: 0;">
+          Proudly developed by <a href="https://www.innovia-technologies.com" target="_blank" style="color: ${COLORS.primary}; font-weight: 600; text-decoration: none;">InnovIA Technology</a>
+        </p>
+      </div>
+    </div>
+  `;
+
+  // Add modal to document
+  document.body.appendChild(modalOverlay);
+
+  // Close modal when clicking outside
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) {
+      modalOverlay.remove();
+    }
+  });
+
+  // Add slide-in animation CSS
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  `;
+  document.head.appendChild(style);
+};
+
 // Assign all functions to window for global access
 Object.assign(window, {
   showTab: tabManager.showTab.bind(tabManager),
+  showAboutNeuroBridge: window.showAboutNeuroBridge,
   refreshMonitoringStatus: brainHealthService.refreshMonitoringStatus.bind(brainHealthService),
   loadStressDashboard: brainHealthService.loadStressDashboard.bind(brainHealthService),
   connectEEGDevice: bluetoothService.connectEEGDevice.bind(bluetoothService),
