@@ -532,6 +532,42 @@ export const rewardLevels = pgTable("reward_levels", {
   isActive: boolean("is_active").default(true),
 });
 
+// Referral tracking system
+export const referrals = pgTable("referrals", {
+  id: serial("id").primaryKey(),
+  referrerId: varchar("referrer_id").references(() => users.id).notNull(),
+  referredUserId: varchar("referred_user_id").references(() => users.id),
+  referralCode: varchar("referral_code", { length: 20 }).notNull().unique(),
+  email: varchar("email", { length: 255 }),
+  status: varchar("status", { length: 20 }).notNull().default("pending"),
+  completedAt: timestamp("completed_at"),
+  premiumConvertedAt: timestamp("premium_converted_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Premium temporary unlocks from referrals
+export const premiumUnlocks = pgTable("premium_unlocks", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  unlockType: varchar("unlock_type", { length: 50 }).notNull(),
+  feature: varchar("feature", { length: 100 }).notNull(),
+  duration: integer("duration").notNull(),
+  unlockReason: text("unlock_reason"),
+  expiresAt: timestamp("expires_at").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Referral rewards tracking
+export const referralRewards = pgTable("referral_rewards", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  rewardType: varchar("reward_type", { length: 50 }).notNull(),
+  triggerCount: integer("trigger_count").notNull(),
+  rewardDetails: jsonb("reward_details"),
+  claimedAt: timestamp("claimed_at").defaultNow(),
+});
+
 // Adaptive music recommendations
 export const musicRecommendations = pgTable("music_recommendations", {
   id: serial("id").primaryKey(),
@@ -945,6 +981,12 @@ export type PointTransaction = typeof pointTransactions.$inferSelect;
 export type InsertPointTransaction = typeof pointTransactions.$inferInsert;
 export type RewardLevel = typeof rewardLevels.$inferSelect;
 export type InsertRewardLevel = typeof rewardLevels.$inferInsert;
+export type Referral = typeof referrals.$inferSelect;
+export type InsertReferral = typeof referrals.$inferInsert;
+export type PremiumUnlock = typeof premiumUnlocks.$inferSelect;
+export type InsertPremiumUnlock = typeof premiumUnlocks.$inferInsert;
+export type ReferralReward = typeof referralRewards.$inferSelect;
+export type InsertReferralReward = typeof referralRewards.$inferInsert;
 export type WearableDevice = typeof wearableDevices.$inferSelect;
 export type InsertWearableDevice = typeof wearableDevices.$inferInsert;
 

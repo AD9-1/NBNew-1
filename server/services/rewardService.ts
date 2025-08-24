@@ -1,5 +1,6 @@
 import { storage } from "../storage";
-import { type UserReward, type Badge, type RewardLevel } from "@shared/schema";
+import { type UserReward, type Badge, type RewardLevel, type Referral, type PremiumUnlock, type ReferralReward } from "@shared/schema";
+import { randomBytes } from "crypto";
 
 export interface ActivityPoints {
   [key: string]: number;
@@ -37,6 +38,11 @@ export const ACTIVITY_POINTS: ActivityPoints = {
   DAILY_STREAK_BONUS: 50,
   WEEKLY_STREAK_BONUS: 100,
   MONTHLY_STREAK_BONUS: 300,
+  
+  // Referral rewards
+  REFERRAL_SIGNUP: 100,
+  REFERRAL_PREMIUM_CONVERSION: 250,
+  REFERRAL_REWARD_EARNED: 500,
 };
 
 // Default badges to seed the system
@@ -351,6 +357,189 @@ export class RewardService {
       pointsNeeded: Math.max(0, pointsNeeded),
       progress: pointsNeeded > 0 ? ((totalPoints - Math.pow(currentLevel - 1, 2) * 100) / (nextLevelPoints - Math.pow(currentLevel - 1, 2) * 100)) * 100 : 100,
     };
+  }
+
+  // Referral system methods
+  async generateReferralCode(userId: string): Promise<string> {
+    const referralCode = randomBytes(4).toString('hex').toUpperCase(); // Generate 8-character hex code
+    
+    try {
+      await storage.createReferral({
+        referrerId: userId,
+        referralCode,
+        status: "pending",
+      });
+      
+      return referralCode;
+    } catch (error) {
+      console.error("Error generating referral code:", error);
+      throw new Error("Failed to generate referral code");
+    }
+  }
+
+  async processReferralSignup(referralCode: string, newUserId: string, email: string): Promise<void> {
+    try {
+      const referral = await storage.getReferralByCode(referralCode);
+      if (!referral) {
+        console.log("Invalid referral code:", referralCode);
+        return;
+      }
+
+      // Update referral with completed signup
+      await storage.updateReferral(referral.id, {
+        referredUserId: newUserId,
+        status: "completed",
+        completedAt: new Date(),
+      });
+
+      // Award points to referrer for successful referral
+      await this.awardActivityPoints(referral.referrerId, "referral_signup", {
+        referralCode,
+        referredUserId: newUserId,
+      });
+
+      console.log(`Referral signup processed: ${referralCode} -> ${newUserId}`);
+    } catch (error) {
+      console.error("Error processing referral signup:", error);
+    }
+  }
+
+  async processReferralPremiumConversion(userId: string): Promise<void> {
+    try {
+      // Find referral where this user was referred
+      const referral = await storage.getReferralByReferredUserId(userId);
+      if (!referral || referral.status === "premium_converted") {
+        return; // No referral or already processed
+      }
+
+      // Update referral status
+      await storage.updateReferral(referral.id, {
+        status: "premium_converted",
+        premiumConvertedAt: new Date(),
+      });
+
+      // Check if referrer has earned enough premium conversions for reward
+      await this.checkReferralRewards(referral.referrerId);
+
+      console.log(`Referral premium conversion processed for user: ${userId}`);
+    } catch (error) {
+      console.error("Error processing referral premium conversion:", error);
+    }
+  }
+
+  async checkReferralRewards(referrerId: string): Promise<void> {
+    try {
+      // Count premium conversions from this referrer
+      const premiumConversions = await storage.countPremiumReferralsByUserId(referrerId);
+      
+      // Award premium unlock for every 3 premium conversions
+      const rewardTiers = Math.floor(premiumConversions / 3);
+      const existingRewards = await storage.getReferralRewardsByUserId(referrerId);
+      const currentRewardTier = existingRewards.length;
+
+      if (rewardTiers > currentRewardTier) {
+        // Award new premium unlock
+        const unlockDuration = 3; // 3 days of premium access
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + unlockDuration);
+
+        await storage.createPremiumUnlock({
+          userId: referrerId,
+          unlockType: "referral_reward",
+          feature: "premium_access",
+          duration: unlockDuration,
+          unlockReason: `Earned by referring 3 friends who opted for premium features`,
+          expiresAt,
+        });
+
+        // Track the reward
+        await storage.createReferralReward({
+          userId: referrerId,
+          rewardType: "premium_unlock",
+          triggerCount: rewardTiers * 3,
+          rewardDetails: {
+            duration: unlockDuration,
+            feature: "premium_access",
+            tierLevel: rewardTiers,
+          },
+        });
+
+        // Award bonus points
+        await this.awardActivityPoints(referrerId, "referral_reward_earned", {
+          rewardTier: rewardTiers,
+          premiumDays: unlockDuration,
+        });
+
+        console.log(`Referral reward awarded to ${referrerId}: ${unlockDuration} days premium access`);
+      }
+    } catch (error) {
+      console.error("Error checking referral rewards:", error);
+    }
+  }
+
+  async getUserActivePremiumUnlocks(userId: string): Promise<PremiumUnlock[]> {
+    try {
+      return await storage.getActivePremiumUnlocksByUserId(userId);
+    } catch (error) {
+      console.error("Error getting user premium unlocks:", error);
+      return [];
+    }
+  }
+
+  async hasActivePremiumAccess(userId: string): Promise<boolean> {
+    try {
+      const user = await storage.getUser(userId);
+      
+      // Check if user has premium subscription
+      if (user?.subscriptionTier === "premium" && user?.subscriptionStatus === "active") {
+        return true;
+      }
+
+      // Check for active temporary premium unlocks
+      const unlocks = await this.getUserActivePremiumUnlocks(userId);
+      return unlocks.some(unlock => 
+        unlock.feature === "premium_access" && 
+        unlock.isActive && 
+        new Date(unlock.expiresAt) > new Date()
+      );
+    } catch (error) {
+      console.error("Error checking premium access:", error);
+      return false;
+    }
+  }
+
+  async getReferralStats(userId: string): Promise<{
+    totalReferrals: number;
+    completedReferrals: number;
+    premiumConversions: number;
+    nextRewardAt: number;
+    currentUnlocks: PremiumUnlock[];
+  }> {
+    try {
+      const totalReferrals = await storage.countReferralsByUserId(userId);
+      const completedReferrals = await storage.countCompletedReferralsByUserId(userId);
+      const premiumConversions = await storage.countPremiumReferralsByUserId(userId);
+      const currentUnlocks = await this.getUserActivePremiumUnlocks(userId);
+
+      const nextRewardAt = 3 - (premiumConversions % 3);
+
+      return {
+        totalReferrals,
+        completedReferrals,
+        premiumConversions,
+        nextRewardAt,
+        currentUnlocks,
+      };
+    } catch (error) {
+      console.error("Error getting referral stats:", error);
+      return {
+        totalReferrals: 0,
+        completedReferrals: 0,
+        premiumConversions: 0,
+        nextRewardAt: 3,
+        currentUnlocks: [],
+      };
+    }
   }
 }
 

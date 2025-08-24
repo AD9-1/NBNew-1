@@ -1870,6 +1870,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Referral system routes
+  app.post('/api/referrals/generate', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const referralCode = await rewardService.generateReferralCode(userId);
+      res.json({ referralCode });
+    } catch (error) {
+      console.error('Error generating referral code:', error);
+      res.status(500).json({ message: 'Failed to generate referral code' });
+    }
+  });
+
+  app.get('/api/referrals/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const stats = await rewardService.getReferralStats(userId);
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching referral stats:', error);
+      res.status(500).json({ message: 'Failed to fetch referral stats' });
+    }
+  });
+
+  app.post('/api/referrals/process-signup', async (req, res) => {
+    try {
+      const { referralCode, newUserId, email } = req.body;
+      
+      if (!referralCode || !newUserId || !email) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+
+      await rewardService.processReferralSignup(referralCode, newUserId, email);
+      res.json({ message: 'Referral signup processed successfully' });
+    } catch (error) {
+      console.error('Error processing referral signup:', error);
+      res.status(500).json({ message: 'Failed to process referral signup' });
+    }
+  });
+
+  app.post('/api/referrals/process-premium-conversion', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      await rewardService.processReferralPremiumConversion(userId);
+      res.json({ message: 'Premium conversion processed successfully' });
+    } catch (error) {
+      console.error('Error processing premium conversion:', error);
+      res.status(500).json({ message: 'Failed to process premium conversion' });
+    }
+  });
+
+  app.get('/api/referrals/premium-access', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const hasAccess = await rewardService.hasActivePremiumAccess(userId);
+      const unlocks = await rewardService.getUserActivePremiumUnlocks(userId);
+      
+      res.json({ 
+        hasAccess,
+        activeUnlocks: unlocks,
+        isPermanent: false // Will be true if user has paid subscription
+      });
+    } catch (error) {
+      console.error('Error checking premium access:', error);
+      res.status(500).json({ message: 'Failed to check premium access' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

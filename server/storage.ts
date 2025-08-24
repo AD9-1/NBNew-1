@@ -12,6 +12,10 @@ import {
   userBadges,
   pointTransactions,
   rewardLevels,
+  // Referral tables
+  referrals,
+  premiumUnlocks,
+  referralRewards,
   type User,
   type UpsertUser,
   type Assessment,
@@ -37,6 +41,13 @@ import {
   type InsertPointTransaction,
   type RewardLevel,
   type InsertRewardLevel,
+  // Referral types
+  type Referral,
+  type InsertReferral,
+  type PremiumUnlock,
+  type InsertPremiumUnlock,
+  type ReferralReward,
+  type InsertReferralReward,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, sql } from "drizzle-orm";
@@ -83,6 +94,19 @@ export interface IStorage {
   getAllBadges(): Promise<Badge[]>;
   getRewardLevels(): Promise<RewardLevel[]>;
   getPointHistory(userId: string, limit?: number): Promise<PointTransaction[]>;
+
+  // Referral system methods
+  createReferral(referral: InsertReferral): Promise<Referral>;
+  getReferralByCode(referralCode: string): Promise<Referral | undefined>;
+  getReferralByReferredUserId(userId: string): Promise<Referral | undefined>;
+  updateReferral(id: number, updates: Partial<Referral>): Promise<Referral>;
+  countReferralsByUserId(userId: string): Promise<number>;
+  countCompletedReferralsByUserId(userId: string): Promise<number>;
+  countPremiumReferralsByUserId(userId: string): Promise<number>;
+  createPremiumUnlock(unlock: InsertPremiumUnlock): Promise<PremiumUnlock>;
+  getActivePremiumUnlocksByUserId(userId: string): Promise<PremiumUnlock[]>;
+  createReferralReward(reward: InsertReferralReward): Promise<ReferralReward>;
+  getReferralRewardsByUserId(userId: string): Promise<ReferralReward[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -412,6 +436,161 @@ export class DatabaseStorage implements IStorage {
     const currentLevel = this.calculateLevel(totalPoints);
     const nextLevelPoints = Math.pow(currentLevel, 2) * 100;
     return nextLevelPoints - totalPoints;
+  }
+
+  // Referral system methods
+  async createReferral(referralData: InsertReferral): Promise<Referral> {
+    try {
+      const [referral] = await db
+        .insert(referrals)
+        .values(referralData)
+        .returning();
+      return referral;
+    } catch (error) {
+      console.error("Error creating referral:", error);
+      throw new Error("Failed to create referral");
+    }
+  }
+
+  async getReferralByCode(referralCode: string): Promise<Referral | undefined> {
+    try {
+      const [referral] = await db
+        .select()
+        .from(referrals)
+        .where(eq(referrals.referralCode, referralCode));
+      return referral;
+    } catch (error) {
+      console.error("Error getting referral by code:", error);
+      return undefined;
+    }
+  }
+
+  async getReferralByReferredUserId(userId: string): Promise<Referral | undefined> {
+    try {
+      const [referral] = await db
+        .select()
+        .from(referrals)
+        .where(eq(referrals.referredUserId, userId));
+      return referral;
+    } catch (error) {
+      console.error("Error getting referral by referred user:", error);
+      return undefined;
+    }
+  }
+
+  async updateReferral(id: number, updates: Partial<Referral>): Promise<Referral> {
+    try {
+      const [referral] = await db
+        .update(referrals)
+        .set(updates)
+        .where(eq(referrals.id, id))
+        .returning();
+      return referral;
+    } catch (error) {
+      console.error("Error updating referral:", error);
+      throw new Error("Failed to update referral");
+    }
+  }
+
+  async countReferralsByUserId(userId: string): Promise<number> {
+    try {
+      const result = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(referrals)
+        .where(eq(referrals.referrerId, userId));
+      return result[0]?.count || 0;
+    } catch (error) {
+      console.error("Error counting referrals:", error);
+      return 0;
+    }
+  }
+
+  async countCompletedReferralsByUserId(userId: string): Promise<number> {
+    try {
+      const result = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(referrals)
+        .where(and(
+          eq(referrals.referrerId, userId),
+          eq(referrals.status, "completed")
+        ));
+      return result[0]?.count || 0;
+    } catch (error) {
+      console.error("Error counting completed referrals:", error);
+      return 0;
+    }
+  }
+
+  async countPremiumReferralsByUserId(userId: string): Promise<number> {
+    try {
+      const result = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(referrals)
+        .where(and(
+          eq(referrals.referrerId, userId),
+          eq(referrals.status, "premium_converted")
+        ));
+      return result[0]?.count || 0;
+    } catch (error) {
+      console.error("Error counting premium referrals:", error);
+      return 0;
+    }
+  }
+
+  async createPremiumUnlock(unlockData: InsertPremiumUnlock): Promise<PremiumUnlock> {
+    try {
+      const [unlock] = await db
+        .insert(premiumUnlocks)
+        .values(unlockData)
+        .returning();
+      return unlock;
+    } catch (error) {
+      console.error("Error creating premium unlock:", error);
+      throw new Error("Failed to create premium unlock");
+    }
+  }
+
+  async getActivePremiumUnlocksByUserId(userId: string): Promise<PremiumUnlock[]> {
+    try {
+      return await db
+        .select()
+        .from(premiumUnlocks)
+        .where(and(
+          eq(premiumUnlocks.userId, userId),
+          eq(premiumUnlocks.isActive, true),
+          gte(premiumUnlocks.expiresAt, new Date())
+        ))
+        .orderBy(desc(premiumUnlocks.createdAt));
+    } catch (error) {
+      console.error("Error getting active premium unlocks:", error);
+      return [];
+    }
+  }
+
+  async createReferralReward(rewardData: InsertReferralReward): Promise<ReferralReward> {
+    try {
+      const [reward] = await db
+        .insert(referralRewards)
+        .values(rewardData)
+        .returning();
+      return reward;
+    } catch (error) {
+      console.error("Error creating referral reward:", error);
+      throw new Error("Failed to create referral reward");
+    }
+  }
+
+  async getReferralRewardsByUserId(userId: string): Promise<ReferralReward[]> {
+    try {
+      return await db
+        .select()
+        .from(referralRewards)
+        .where(eq(referralRewards.userId, userId))
+        .orderBy(desc(referralRewards.claimedAt));
+    } catch (error) {
+      console.error("Error getting referral rewards:", error);
+      return [];
+    }
   }
 }
 

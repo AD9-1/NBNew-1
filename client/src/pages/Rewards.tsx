@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Award, TrendingUp, Star, Zap, Target } from "lucide-react";
 import GamificationDashboard from "@/components/gamification/GamificationDashboard";
+import { ReferralSystem } from "@/components/referrals/ReferralSystem";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -161,7 +162,7 @@ export default function Rewards() {
       </div>
 
       <Tabs defaultValue="dashboard" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="dashboard" data-testid="tab-dashboard">
             <TrendingUp className="w-4 h-4 mr-2" />
             Dashboard
@@ -169,6 +170,10 @@ export default function Rewards() {
           <TabsTrigger value="badges" data-testid="tab-badges">
             <Award className="w-4 h-4 mr-2" />
             Achievements
+          </TabsTrigger>
+          <TabsTrigger value="referrals" data-testid="tab-referrals">
+            <Star className="w-4 h-4 mr-2" />
+            Referrals
           </TabsTrigger>
           <TabsTrigger value="activities" data-testid="tab-activities">
             <Zap className="w-4 h-4 mr-2" />
@@ -178,6 +183,10 @@ export default function Rewards() {
 
         <TabsContent value="dashboard" className="space-y-6">
           <GamificationDashboard />
+        </TabsContent>
+
+        <TabsContent value="referrals" className="space-y-6">
+          <ReferralSystem />
         </TabsContent>
 
         <TabsContent value="badges" className="space-y-6">
