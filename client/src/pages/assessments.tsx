@@ -1,10 +1,8 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
-import type { Assessment, User } from "@shared/schema";
+import type { User } from "@shared/schema";
 
 interface ChatMessage {
   id: string;
@@ -12,80 +10,86 @@ interface ChatMessage {
   content: string;
   sentiment?: string;
   riskFactors?: string[];
+  createdAt: string;
+}
+
+interface AIAssessment {
+  id: string;
+  date: string;
+  sessionCount: number;
+  overallSentiment: string;
+  riskFactors: string[];
+  summary: string;
 }
 
 export default function Assessments() {
   const { user } = useAuth() as { user: User | null | undefined };
 
-  // Get chat messages to generate assessment report from AI conversations
+  // Get chat messages to generate AI-based assessment history
   const { data: chatMessages = [], isLoading } = useQuery<ChatMessage[]>({
     queryKey: ['/api/chat/messages'],
     retry: false,
   });
 
-  // Get assessments data for historical reports
-  const { data: assessments = [] } = useQuery<Assessment[]>({
-    queryKey: ['/api/assessments'],
-    retry: false,
-  });
+  // Generate AI-based assessment history from chat sessions
+  const generateAIAssessmentHistory = (): AIAssessment[] => {
+    if (chatMessages.length === 0) return [];
 
-  const generateAssessmentReport = () => {
-    const currentDate = new Date().toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
+    // Group messages by day to create assessment sessions
+    const messagesByDay: { [key: string]: ChatMessage[] } = {};
+    
+    chatMessages.forEach(msg => {
+      const date = new Date(msg.createdAt).toDateString();
+      if (!messagesByDay[date]) {
+        messagesByDay[date] = [];
+      }
+      messagesByDay[date].push(msg);
     });
 
-    // Analyze chat messages for wellness insights
-    const recentMessages = chatMessages.slice(-20); // Last 20 messages
-    const userMessages = recentMessages.filter((msg) => msg.role === 'user');
-    const aiResponses = recentMessages.filter((msg) => msg.role === 'assistant');
+    // Convert daily sessions into AI assessments
+    return Object.entries(messagesByDay)
+      .map(([date, messages]) => {
+        const userMessages = messages.filter(msg => msg.role === 'user');
+        const aiMessages = messages.filter(msg => msg.role === 'assistant');
+        
+        // Calculate sentiment for the day
+        const avgSentiment = userMessages.length > 0 ? 
+          userMessages.reduce((acc, msg) => acc + (parseFloat(msg.sentiment || '0') || 0), 0) / userMessages.length : 0;
+        
+        // Collect risk factors from the day
+        const dayRiskFactors = messages.reduce((acc: string[], msg) => {
+          if (msg.riskFactors && Array.isArray(msg.riskFactors)) {
+            return [...acc, ...msg.riskFactors];
+          }
+          return acc;
+        }, []);
 
-    // Calculate engagement metrics
-    const totalSessions = Math.ceil(chatMessages.length / 10); // Approximate sessions
-    const avgMessagesPerSession = chatMessages.length > 0 ? Math.round(chatMessages.length / totalSessions) : 0;
-    
-    // Analyze sentiment trends from recent messages
-    const sentimentTrend = userMessages.length > 0 ? 
-      userMessages.reduce((acc: number, msg) => acc + (parseFloat(msg.sentiment || '0') || 0), 0) / userMessages.length : 0;
+        const uniqueRiskFactors = Array.from(new Set(dayRiskFactors));
 
-    // Risk factors from recent conversations
-    const allRiskFactors = recentMessages.reduce((acc: string[], msg) => {
-      if (msg.riskFactors && Array.isArray(msg.riskFactors)) {
-        return [...acc, ...msg.riskFactors];
-      }
-      return acc;
-    }, []);
+        // Generate summary
+        const sentimentLabel = avgSentiment > 0.1 ? 'Positive' : avgSentiment < -0.1 ? 'Concerning' : 'Neutral';
+        const summary = `${userMessages.length} interactions, ${aiMessages.length} AI responses. Overall mood: ${sentimentLabel}`;
 
-    const uniqueRiskFactors = Array.from(new Set(allRiskFactors));
-
-    return {
-      date: currentDate,
-      totalSessions,
-      avgMessagesPerSession,
-      sentimentTrend: sentimentTrend > 0.1 ? 'Positive' : sentimentTrend < -0.1 ? 'Concerning' : 'Neutral',
-      riskFactors: uniqueRiskFactors,
-      recentActivity: userMessages.length,
-      reportPeriod: '30 days'
-    };
+        return {
+          id: `ai-assessment-${date}`,
+          date: new Date(date).toLocaleDateString(),
+          sessionCount: Math.ceil(messages.length / 6), // Approximate sessions
+          overallSentiment: sentimentLabel,
+          riskFactors: uniqueRiskFactors.slice(0, 3), // Top 3 risk factors
+          summary
+        };
+      })
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()) // Most recent first
+      .slice(0, 10); // Last 10 assessment periods
   };
 
-  const reportData = generateAssessmentReport();
-
-  const getRiskLevelColor = (riskLevel: string) => {
-    switch (riskLevel) {
-      case "high": return "bg-red-100 text-red-800";
-      case "moderate": return "bg-yellow-100 text-yellow-800";
-      case "mild": return "bg-blue-100 text-blue-800";
-      default: return "bg-green-100 text-green-800";
-    }
-  };
+  const aiAssessmentHistory = generateAIAssessmentHistory();
 
   const getSentimentColor = (sentiment: string) => {
     switch (sentiment) {
-      case "Positive": return "bg-green-100 text-green-800";
-      case "Concerning": return "bg-red-100 text-red-800";
-      default: return "bg-gray-100 text-gray-800";
+      case "Positive": return "bg-green-100 text-green-800 border-green-200";
+      case "Concerning": return "bg-red-100 text-red-800 border-red-200";
+      default: return "bg-gray-100 text-gray-800 border-gray-200";
     }
   };
 
@@ -93,195 +97,111 @@ export default function Assessments() {
     return (
       <div className="p-6">
         <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-gray-200 rounded w-1/2"></div>
-          <div className="h-96 bg-gray-200 rounded-lg"></div>
+          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-64 bg-gray-200 rounded-lg"></div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      {/* NeuroBridge Letterhead */}
-      <div className="bg-white border-2 border-gray-200 rounded-lg shadow-lg">
-        {/* Header with NeuroBridge Letterhead */}
-        <div className="bg-gradient-to-r from-teal-600 to-blue-600 text-white p-6 rounded-t-lg">
+    <div className="p-6">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">Your Assessment History</h1>
+        <p className="text-gray-600">
+          AI-powered wellness assessments based on your chat conversations
+        </p>
+      </div>
+
+      {/* Assessment History */}
+      <Card>
+        <CardHeader>
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur">
-                <span className="text-2xl">🧠</span>
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold flex items-center gap-2">
-                  NeuroBridge
-                  <span className="flex items-center gap-1">
-                    <i className="fas fa-heart text-red-400 text-xl"></i>
-                    <i className="fas fa-plus text-red-400 text-sm"></i>
-                  </span>
-                </h1>
-                <p className="text-teal-100 text-sm">Mental Wellness Platform • powered by InnovIA Technology</p>
-                <p className="text-teal-200 text-xs mt-1">Privacy-First AI-Driven Mental Health Assessment Report</p>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="text-sm text-teal-100">Report Date</p>
-              <p className="text-lg font-semibold">{reportData.date}</p>
-            </div>
+            <CardTitle className="flex items-center gap-2">
+              <i className="fas fa-robot text-teal-600"></i>
+              AI Chat Screening History
+            </CardTitle>
+            <Badge variant="outline" className="text-xs">
+              {aiAssessmentHistory.length} Assessments
+            </Badge>
           </div>
-        </div>
-
-        {/* Patient Information */}
-        <div className="p-6 border-b border-gray-200">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Patient Information</h3>
-              <div className="space-y-2 text-sm">
-                <p><span className="font-medium">Name:</span> {user?.firstName || ''} {user?.lastName || ''}</p>
-                <p><span className="font-medium">Email:</span> {user?.email || 'N/A'}</p>
-                <p><span className="font-medium">Role:</span> {user?.role || 'User'}</p>
-                <p><span className="font-medium">Language:</span> {user?.language?.toUpperCase() || 'EN'}</p>
-                <p><span className="font-medium">Subscription:</span> {user?.subscriptionTier?.toUpperCase() || 'FREE'} TIER</p>
+        </CardHeader>
+        <CardContent>
+          {aiAssessmentHistory.length === 0 ? (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i className="fas fa-comments text-gray-400 text-xl"></i>
               </div>
+              <p className="text-gray-500 mb-4">No AI chat assessments yet</p>
+              <p className="text-sm text-gray-400">
+                Start chatting with our AI to begin generating your assessment history based on conversations
+              </p>
             </div>
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Report Summary</h3>
-              <div className="space-y-2 text-sm">
-                <p><span className="font-medium">Assessment Method:</span> AI Chat Analysis</p>
-                <p><span className="font-medium">Report Period:</span> {reportData.reportPeriod}</p>
-                <p><span className="font-medium">Total Sessions:</span> {reportData.totalSessions}</p>
-                <p><span className="font-medium">Recent Activity:</span> {reportData.recentActivity} interactions</p>
-                <p><span className="font-medium">Avg. Messages/Session:</span> {reportData.avgMessagesPerSession}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+          ) : (
+            <div className="space-y-4">
+              {aiAssessmentHistory.map((assessment) => (
+                <div
+                  key={assessment.id}
+                  className="p-4 border border-gray-200 rounded-lg hover:shadow-sm transition-shadow"
+                  data-testid={`ai-assessment-${assessment.id}`}
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center">
+                        <i className="fas fa-brain text-teal-600 text-lg"></i>
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900">AI Chat Assessment</p>
+                        <p className="text-sm text-gray-500">{assessment.date}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Badge className={getSentimentColor(assessment.overallSentiment)}>
+                        {assessment.overallSentiment}
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        {assessment.sessionCount} Session{assessment.sessionCount > 1 ? 's' : ''}
+                      </Badge>
+                    </div>
+                  </div>
 
-        {/* Wellness Assessment Results */}
-        <div className="p-6">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">AI-Based Wellness Assessment</h3>
-          
-          {/* Sentiment Analysis */}
-          <div className="mb-6">
-            <h4 className="text-lg font-medium text-gray-800 mb-3">Overall Mood Trend</h4>
-            <div className="flex items-center space-x-4">
-              <Badge className={`${getSentimentColor(reportData.sentimentTrend)} px-4 py-2 text-sm`}>
-                {reportData.sentimentTrend}
-              </Badge>
-              <p className="text-sm text-gray-600">
-                Based on sentiment analysis of recent chat interactions
+                  <div className="mb-3">
+                    <p className="text-sm text-gray-700">{assessment.summary}</p>
+                  </div>
+
+                  {assessment.riskFactors.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      <span className="text-xs font-medium text-gray-500">Noted areas:</span>
+                      {assessment.riskFactors.map((factor, index) => (
+                        <Badge key={index} variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200">
+                          {factor}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Information Card */}
+      <Card className="mt-6 bg-blue-50 border-blue-200">
+        <CardContent className="p-4">
+          <div className="flex items-start space-x-3">
+            <i className="fas fa-info-circle text-blue-600 mt-1"></i>
+            <div>
+              <p className="text-sm font-medium text-blue-900 mb-1">About AI Chat Screening</p>
+              <p className="text-xs text-blue-800">
+                Your assessment history is automatically generated from AI chat conversations. 
+                Each assessment analyzes sentiment, engagement patterns, and wellness indicators 
+                discussed during your chat sessions. This is not a medical diagnosis.
               </p>
             </div>
           </div>
-
-          {/* Risk Factors */}
-          <div className="mb-6">
-            <h4 className="text-lg font-medium text-gray-800 mb-3">Identified Wellness Areas</h4>
-            {reportData.riskFactors.length > 0 ? (
-              <div className="grid md:grid-cols-2 gap-3">
-                {reportData.riskFactors.slice(0, 6).map((factor, index) => (
-                  <div key={index} className="flex items-center space-x-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                    <i className="fas fa-exclamation-triangle text-amber-600"></i>
-                    <span className="text-sm text-amber-800">{factor}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                <div className="flex items-center space-x-2">
-                  <i className="fas fa-check-circle text-green-600"></i>
-                  <span className="text-sm text-green-800">No significant wellness concerns identified in recent conversations</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Recommendations */}
-          <div className="mb-6">
-            <h4 className="text-lg font-medium text-gray-800 mb-3">AI-Generated Recommendations</h4>
-            <div className="space-y-3">
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <div className="flex items-start space-x-3">
-                  <i className="fas fa-lightbulb text-blue-600 mt-1"></i>
-                  <div>
-                    <p className="font-medium text-blue-900">Continue Regular Check-ins</p>
-                    <p className="text-sm text-blue-800">Maintain consistent engagement with the AI chat support for ongoing wellness monitoring.</p>
-                  </div>
-                </div>
-              </div>
-              
-              {reportData.sentimentTrend === 'Concerning' && (
-                <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                  <div className="flex items-start space-x-3">
-                    <i className="fas fa-user-md text-red-600 mt-1"></i>
-                    <div>
-                      <p className="font-medium text-red-900">Professional Consultation Recommended</p>
-                      <p className="text-sm text-red-800">Consider scheduling an appointment with a licensed mental health professional.</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                <div className="flex items-start space-x-3">
-                  <i className="fas fa-heart text-green-600 mt-1"></i>
-                  <div>
-                    <p className="font-medium text-green-900">Self-Care Practices</p>
-                    <p className="text-sm text-green-800">Continue utilizing mindfulness, breathing exercises, and stress management techniques discussed in chat sessions.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Historical Assessments */}
-          {assessments.length > 0 && (
-            <div className="mb-6">
-              <h4 className="text-lg font-medium text-gray-800 mb-3">Previous Assessment History</h4>
-              <div className="space-y-3">
-                {assessments.slice(0, 5).map((assessment) => (
-                  <div
-                    key={assessment.id}
-                    className="flex items-center justify-between p-4 border border-gray-200 rounded-lg bg-gray-50"
-                    data-testid={`assessment-history-${assessment.id}`}
-                  >
-                    <div className="flex items-center space-x-4">
-                      <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
-                        <i className="fas fa-clipboard-check text-gray-600"></i>
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-900">{assessment.type}</p>
-                        <p className="text-sm text-gray-500">
-                          {assessment.completedAt ? new Date(assessment.completedAt).toLocaleDateString() : 'N/A'} • Score: {assessment.score}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge className={getRiskLevelColor(assessment.riskLevel)}>
-                      {assessment.riskLevel}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="bg-gray-50 p-6 rounded-b-lg border-t border-gray-200">
-          <div className="text-center text-sm text-gray-600">
-            <p className="mb-2">
-              <i className="fas fa-shield-alt text-teal-600 mr-2"></i>
-              This report is generated from AI chat interactions and is for wellness tracking purposes only.
-            </p>
-            <p className="mb-2">
-              <i className="fas fa-user-md text-teal-600 mr-2"></i>
-              This is not a medical diagnosis. Please consult with licensed healthcare professionals for medical advice.
-            </p>
-            <p className="text-xs text-gray-500">
-              NeuroBridge AI Mental Wellness Platform • GDPR/HIPAA Compliant • Report ID: NB-{user?.id || 'GUEST'}-{new Date().getTime()}
-            </p>
-          </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
