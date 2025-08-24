@@ -352,7 +352,7 @@ const tabManager = {
             Take a deep breath. You're in a safe space designed to support your mental well-being.
           </p>
           <p style="color: ${COLORS.textSecondary}; font-size: 16px; margin: 0; opacity: 0.8; font-style: italic;">
-            Your journey to better mental health starts with small, gentle steps.
+            Your journey to better performance wellness starts with small, gentle steps.
           </p>
         </div>
         
@@ -518,8 +518,8 @@ const tabManager = {
           <div style="font-size: 24px; margin-bottom: ${SPACING.sm};">⚠️</div>
           <h3 style="color: ${COLORS.text}; margin: 0 0 ${SPACING.sm} 0; font-size: 18px; font-weight: 600;">Important Notice</h3>
           <p style="color: ${COLORS.text}; margin: 0; font-size: 14px; line-height: 1.5;">
-            <strong>I am not a medical device or healthcare provider.</strong> I provide wellness support through breathing exercises, mindfulness, and stress awareness. 
-            For medical advice, diagnosis, or crisis support, please consult a licensed professional. 
+            <strong>I am not a professional assessment device or consultant.</strong> I provide wellness support through breathing exercises, mindfulness, and work-life balance awareness. 
+            For professional advice, assessment, or crisis support, please consult a licensed consultant. 
             In emergencies, call your local emergency number or crisis hotline such as 988 (U.S.).
           </p>
         </div>
@@ -542,7 +542,7 @@ const tabManager = {
               </div>
               <div style="line-height: 1.6;">Hello! I'm here to support your mental wellness through mindfulness, breathing exercises, and stress awareness techniques. How are you feeling today?</div>
               <div style="margin-top: ${SPACING.md}; padding-top: ${SPACING.md}; border-top: 1px solid rgba(255,255,255,0.2); font-size: 13px; opacity: 0.8;">
-                I am not a medical device or healthcare provider. For medical advice, please consult a licensed professional.
+                I am not a professional assessment device or consultant. For professional advice, please consult a licensed consultant.
               </div>
             </div>
             
@@ -660,7 +660,7 @@ const tabManager = {
     return `
       <div>
         <h2 style="color: ${COLORS.text}; margin-bottom: 1.5rem;">📊 Progress Tracking</h2>
-        <p style="color: ${COLORS.textSecondary}; margin-bottom: 2rem;">Monitor your mental health journey with comprehensive tracking and insights.</p>
+        <p style="color: ${COLORS.textSecondary}; margin-bottom: 2rem;">Monitor your performance wellness journey with comprehensive tracking and insights.</p>
         
         <!-- Progress Overview -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
@@ -815,8 +815,8 @@ const tabManager = {
       <div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
           <div>
-            <h2 style="color: ${COLORS.text}; margin: 0;">🧠 Mental Health Early Detection & Wellness Support</h2>
-            <p style="color: ${COLORS.textSecondary}; margin: 0.5rem 0 0 0;">Advanced Bluetooth wearable integration with digital biomarker analysis for stress, anxiety, depression, and PTSD detection</p>
+            <h2 style="color: ${COLORS.text}; margin: 0;">🧠 Performance Optimization & Wellness Support</h2>
+            <p style="color: ${COLORS.textSecondary}; margin: 0.5rem 0 0 0;">Advanced Bluetooth wearable integration with digital biomarker analysis for work pressure, focus patterns, engagement levels, and resilience tracking</p>
           </div>
           <div style="display: flex; gap: 1rem; align-items: center;">
             <div id="monitoring-status" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #fee2e2; color: ${COLORS.danger}; border-radius: 6px; font-size: 14px; font-weight: 500;">
@@ -831,7 +831,7 @@ const tabManager = {
         <!-- Core Biomarker Dashboard -->
         <div style="background: white; border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border: 1px solid #e2e8f0;">
           <h3 style="color: ${COLORS.text}; margin: 0 0 1.5rem 0; font-size: 20px;">📊 Digital Biomarker Tracking</h3>
-          <p style="color: ${COLORS.textSecondary}; margin: 0 0 2rem 0;">Real-time physiological and behavioral signals for mental health assessment</p>
+          <p style="color: ${COLORS.textSecondary}; margin: 0 0 2rem 0;">Real-time physiological and behavioral signals for performance wellness assessment</p>
           
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
             <div style="background: linear-gradient(135deg, #fef2f2, #fde8e8); border-radius: 12px; padding: 1.5rem; border-left: 4px solid #dc2626;">
@@ -894,15 +894,15 @@ const tabManager = {
             <h4 style="color: #7c3aed; margin: 0 0 1rem 0; font-size: 16px;">🚨 Early Warning Detection</h4>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
               <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #dc2626;">
-                <div style="font-weight: 600; color: #dc2626; font-size: 14px; margin-bottom: 0.25rem;">⚠️ Anxiety/Burnout Risk</div>
+                <div style="font-weight: 600; color: #dc2626; font-size: 14px; margin-bottom: 0.25rem;">⚠️ Focus/Energy Risk</div>
                 <div style="font-size: 12px; color: #6b7280;">Low HRV + Frequent Stress Spikes</div>
               </div>
               <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #0ea5e9;">
-                <div style="font-weight: 600; color: #0ea5e9; font-size: 14px; margin-bottom: 0.25rem;">😔 Depression/PTSD Risk</div>
+                <div style="font-weight: 600; color: #0ea5e9; font-size: 14px; margin-bottom: 0.25rem;">😔 Engagement/Resilience Risk</div>
                 <div style="font-size: 12px; color: #6b7280;">Fragmented Sleep + Poor REM</div>
               </div>
               <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #f59e0b;">
-                <div style="font-weight: 600; color: #f59e0b; font-size: 14px; margin-bottom: 0.25rem;">🧠 Cognitive Decline Risk</div>
+                <div style="font-weight: 600; color: #f59e0b; font-size: 14px; margin-bottom: 0.25rem;">🧠 Performance Decline Risk</div>
                 <div style="font-size: 12px; color: #6b7280;">Slowdown + Irregular Activity</div>
               </div>
             </div>
@@ -1134,11 +1134,11 @@ const tabManager = {
           <div style="background: #fef7ff; border: 2px solid #a855f7; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
               <span style="font-size: 20px;">⚕️</span>
-              <h4 style="color: #7c3aed; margin: 0; font-size: 16px; font-weight: 700;">Medical Device Compliance</h4>
+              <h4 style="color: #7c3aed; margin: 0; font-size: 16px; font-weight: 700;">Professional Tool Compliance</h4>
             </div>
             <p style="color: #7c3aed; font-size: 14px; margin: 0 0 1rem 0; line-height: 1.5;">
-              <strong>Important:</strong> This app is not a diagnostic tool. Digital biomarker insights are for wellness monitoring and should be validated with a licensed healthcare professional. 
-              FDA approval pending for clinical diagnostic features.
+              <strong>Important:</strong> This app is not a professional assessment tool. Digital biomarker insights are for wellness monitoring and should be validated with a licensed performance consultant. 
+              Regulatory approval pending for professional assessment features.
             </p>
             <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
               <button onclick="window.showPrivacyCenter && window.showPrivacyCenter()" style="background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">
@@ -1165,9 +1165,9 @@ const tabManager = {
             </p>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 12px;">
               <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">Research Integration</span>
-              <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">Clinical Endpoints</span>
+              <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">Performance Metrics</span>
               <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">Insurance API</span>
-              <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">FHIR Compliance</span>
+              <span style="background: white; padding: 4px 8px; border-radius: 4px; color: #92400e; border: 1px solid #fed7aa;">Data Standards Compliance</span>
             </div>
           </div>
         </div>
@@ -1442,14 +1442,14 @@ window.showAboutNeuroBridge = (): void => {
         </h2>
         <div style="color: ${COLORS.text}; line-height: 1.7;">
           <p style="margin: 0 0 1rem 0;">
-            <strong>To democratize access to mental health support through innovative technology while preserving human dignity and privacy.</strong>
+            <strong>To democratize access to performance wellness support through innovative technology while preserving human dignity and privacy.</strong>
           </p>
           <ul style="margin: 0; padding-left: 1.5rem; color: ${COLORS.textSecondary};">
-            <li style="margin-bottom: 0.5rem;"><strong>Early Detection:</strong> Identify mental health patterns before they escalate into crises</li>
+            <li style="margin-bottom: 0.5rem;"><strong>Early Detection:</strong> Identify performance patterns before they escalate into issues</li>
             <li style="margin-bottom: 0.5rem;"><strong>Personalized Care:</strong> Provide tailored interventions based on individual physiological and behavioral data</li>
             <li style="margin-bottom: 0.5rem;"><strong>Privacy Protection:</strong> Maintain the highest standards of data security and user consent</li>
-            <li style="margin-bottom: 0.5rem;"><strong>Clinical Integration:</strong> Bridge the gap between personal wellness and professional healthcare</li>
-            <li><strong>Global Accessibility:</strong> Make mental health support available across languages and cultures</li>
+            <li style="margin-bottom: 0.5rem;"><strong>Professional Integration:</strong> Bridge the gap between personal wellness and professional consultation</li>
+            <li><strong>Global Accessibility:</strong> Make performance wellness support available across languages and cultures</li>
           </ul>
         </div>
       </div>
@@ -1462,8 +1462,8 @@ window.showAboutNeuroBridge = (): void => {
         <div style="color: ${COLORS.text}; line-height: 1.7;">
           <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
             <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #16a34a;">
-              <h4 style="color: #15803d; margin: 0 0 0.5rem 0; font-size: 16px;">🏥 Healthcare System Relief</h4>
-              <p style="margin: 0; color: ${COLORS.textSecondary}; font-size: 14px;">Reducing emergency interventions through early detection and prevention, alleviating pressure on mental health services.</p>
+              <h4 style="color: #15803d; margin: 0 0 0.5rem 0; font-size: 16px;">🏥 Support System Relief</h4>
+              <p style="margin: 0; color: ${COLORS.textSecondary}; font-size: 14px;">Reducing crisis interventions through early detection and prevention, alleviating pressure on wellness support services.</p>
             </div>
             <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 3px solid #16a34a;">
               <h4 style="color: #15803d; margin: 0 0 0.5rem 0; font-size: 16px;">👥 Community Empowerment</h4>
@@ -1478,8 +1478,8 @@ window.showAboutNeuroBridge = (): void => {
           <div style="background: #ecfdf5; padding: 1.5rem; border-radius: 12px; border: 2px solid #16a34a;">
             <h4 style="color: #15803d; margin: 0 0 1rem 0; font-size: 16px; text-align: center;">🏆 Our Commitment to Change</h4>
             <p style="margin: 0; color: #14532d; text-align: center; font-weight: 600; font-style: italic;">
-              "We believe that mental health is a fundamental human right. Through innovative technology and compassionate design, 
-              NeuroBridge is building a future where no one suffers in silence, and everyone has access to the support they need to thrive."
+              "We believe that performance wellness is a fundamental human right. Through innovative technology and compassionate design, 
+              NeuroBridge is building a future where no one struggles in silence, and everyone has access to the support they need to thrive."
             </p>
           </div>
         </div>
@@ -1722,8 +1722,8 @@ window.showSubscriptionModal = (): void => {
 
       <div style="text-align: center; padding: 1.5rem; background: #f8fafc; border-radius: 12px; margin-bottom: 2rem;">
         <p style="margin: 0; color: #64748b; font-size: 0.9rem; line-height: 1.6;">
-          <strong style="color: #1f2937;">⚠️ Important:</strong> NeuroBridge is a wellness tool, not a medical device. 
-          Always consult healthcare professionals for medical concerns. Crisis support available 24/7.
+          <strong style="color: #1f2937;">⚠️ Important:</strong> NeuroBridge is a wellness tool, not a professional assessment device. 
+          Always consult performance consultants for specific concerns. Crisis support available 24/7.
         </p>
       </div>
 
