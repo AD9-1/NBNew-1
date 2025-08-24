@@ -721,7 +721,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get user info
       const user = await storage.getUser(userId);
-      const userName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email : 'User';
+      const userName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email || 'User' : 'User';
       
       // Generate PDF-ready HTML content
       const htmlContent = generateAssessmentHTML(assessment, userName);
@@ -743,12 +743,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const date = new Date(assessment.completedAt).toLocaleDateString();
     const isChat = assessment.type === 'CHAT_ANALYSIS';
     
-    const riskColor = {
+    const riskColorMap = {
       none: '#10b981',
       mild: '#f59e0b', 
       moderate: '#f97316',
       high: '#dc2626'
-    }[assessment.riskLevel] || '#6b7280';
+    };
+    const riskColor = riskColorMap[assessment.riskLevel as keyof typeof riskColorMap] || '#6b7280';
     
     return `
       <!DOCTYPE html>

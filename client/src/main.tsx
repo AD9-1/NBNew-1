@@ -2377,14 +2377,14 @@ window.generateChatReport = async (): Promise<void> => {
           <div style="background: #f8fafc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
             <h5 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 14px;">🔍 Performance Insights:</h5>
             <ul style="margin: 0; padding-left: 1.25rem; color: #6b7280; font-size: 13px; line-height: 1.6;">
-              ${analysis.insights.map(insight => `<li>${insight}</li>`).join('')}
+              ${analysis.insights.map((insight: string) => `<li>${insight}</li>`).join('')}
             </ul>
           </div>
           
           <div style="background: #f0f9ff; border-radius: 8px; padding: 1rem;">
             <h5 style="color: #0369a1; margin: 0 0 0.5rem 0; font-size: 14px;">💡 Recommendations:</h5>
             <ul style="margin: 0; padding-left: 1.25rem; color: #0c4a6e; font-size: 13px; line-height: 1.6;">
-              ${analysis.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+              ${analysis.recommendations.map((rec: string) => `<li>${rec}</li>`).join('')}
             </ul>
           </div>
           
@@ -2470,16 +2470,16 @@ window.loadAssessments = async (): Promise<void> => {
       };
       
       return `
-        <div style="background: white; border-radius: 8px; padding: 1rem; border-left: 4px solid ${typeColors[assessment.type] || '#6b7280'}; margin-bottom: 1rem;">
+        <div style="background: white; border-radius: 8px; padding: 1rem; border-left: 4px solid ${(typeColors as Record<string, string>)[assessment.type] || '#6b7280'}; margin-bottom: 1rem;">
           <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
             <div>
-              <h4 style="margin: 0; color: ${typeColors[assessment.type] || '#6b7280'}; font-size: 16px;">
+              <h4 style="margin: 0; color: ${(typeColors as Record<string, string>)[assessment.type] || '#6b7280'}; font-size: 16px;">
                 ${isChat ? '🤖 Assessment Report (' + formatDate(assessment.completedAt) + ')' : `📋 Assessment Report (${formatDate(assessment.completedAt)})`}
               </h4>
               <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">${date} at ${time}</div>
             </div>
             <div style="text-align: right;">
-              <div style="background: ${riskColors[assessment.riskLevel]}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 4px;">
+              <div style="background: ${(riskColors as Record<string, string>)[assessment.riskLevel] || '#6b7280'}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 4px;">
                 ${assessment.riskLevel.toUpperCase()}
               </div>
               <div style="font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">Score: ${assessment.score}</div>
