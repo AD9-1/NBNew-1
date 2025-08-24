@@ -1,0 +1,69 @@
+1. PHQ-9 (Depression Assessment) – Conversational Version
+
+Over the past two weeks, how often have you felt down, gloomy, or low in energy? (Not at all / Some days / Most days / Nearly every day)
+
+Have you noticed less interest or joy in things you usually like doing? (Not at all / Some days / Most days / Nearly every day)
+
+How often have you felt tired or found it hard to get going? (Not at all / Some days / Most days / Nearly every day)
+
+Have you noticed any changes in your appetite or weight? (Not at all / Some days / Most days / Nearly every day)
+
+How often have you felt bad about yourself or felt you’re a failure? (Not at all / Some days / Most days / Nearly every day)
+
+Have you had trouble concentrating on tasks like reading or watching something? (Not at all / Some days / Most days / Nearly every day)
+
+How often have you been moving or speaking more slowly, or been fidgety? (Not at all / Some days / Most days / Nearly every day)
+
+Have you been feeling restless or on edge more than usual? (Not at all / Some days / Most days / Nearly every day)
+
+Have you had thoughts of harming yourself or feeling better off dead? (Not at all / Some days / Most days / Nearly every day)
+
+2. GAD-7 (Anxiety Assessment) – Conversational Version
+
+Over the past two weeks, how often have you felt nervous, anxious, or “on edge”? (Not at all / Some days / Most days / Nearly every day)
+
+How often have you been unable to stop or control worrying? (Not at all / Some days / Most days / Nearly every day)
+
+Have you worried too much about different things? (Not at all / Some days / Most days / Nearly every day)
+
+How often have you had trouble relaxing? (Not at all / Some days / Most days / Nearly every day)
+
+How often have you been so restless that it’s hard to sit still? (Not at all / Some days / Most days / Nearly every day)
+
+How often have you been easily annoyed or irritable? (Not at all / Some days / Most days / Nearly every day)
+
+How often have you felt afraid as if something awful might happen? (Not at all / Some days / Most days / Nearly every day)
+
+3. PC-PTSD-5 (PTSD Screening) – Conversational Version
+
+Have you had nightmares, unwanted memories, or flashbacks of a stressful event? (Yes / No)
+
+Do you try to avoid reminders of a stressful or frightening event? (Yes / No)
+
+Have you been constantly on guard, jumpy, or easily startled? (Yes / No)
+
+Do you feel numb, disconnected, or emotionally distant from people or activities you used to enjoy? (Yes / No)
+
+Have you felt guilty or blame yourself for things related to a stressful event? (Yes / No)
+
+4. BDI-II (Depression Severity) – Conversational Version
+
+How often have you felt sad, down, or empty in the past two weeks? (Not at all / Sometimes / Often / Almost always)
+
+Have you felt discouraged about the future? (Not at all / Sometimes / Often / Almost always)
+
+How often have you lost interest or pleasure in things you enjoy? (Not at all / Sometimes / Often / Almost always)
+
+How often have you felt tired or had little energy? (Not at all / Sometimes / Often / Almost always)
+
+Have you noticed changes in your appetite or weight? (Not at all / Sometimes / Often / Almost always)
+
+How often have you felt like a failure or had self-critical thoughts? (Not at all / Sometimes / Often / Almost always)
+
+How often have you had trouble sleeping or slept too much? (Not at all / Sometimes / Often / Almost always)
+
+Have you felt irritable or frustrated frequently? (Not at all / Sometimes / Often / Almost always)
+
+Have you had difficulty concentrating on things you normally do? (Not at all / Sometimes / Often / Almost always)
+
+Have you had thoughts of harming yourself or that you would be better off dead? (Not at all / Sometimes / Often / Almost always)

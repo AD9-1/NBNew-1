@@ -10,6 +10,7 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import type { ChatMessage, User } from "@shared/schema";
 import ThirtyDayExperience from "@/components/chat/ThirtyDayExperience";
 import PremiumThirtyDayExperience from "@/components/chat/PremiumThirtyDayExperience";
+import ConversationalAssessmentChat from "@/components/chat/ConversationalAssessmentChat";
 
 export default function Chat() {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ export default function Chat() {
   const queryClient = useQueryClient();
   const [message, setMessage] = useState("");
   const [shareWithClinician, setShareWithClinician] = useState(false);
+  const [premiumView, setPremiumView] = useState<'thirty-day' | 'assessment' | 'chat'>('thirty-day');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch chat history
@@ -152,8 +154,8 @@ export default function Chat() {
         <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-xl font-semibold">Premium Wellness Journey</h1>
-              <p className="text-sm opacity-90">AI-powered 30-day experience with wearable insights</p>
+              <h1 className="text-xl font-semibold">Premium Wellness Experience</h1>
+              <p className="text-sm opacity-90">Choose your preferred wellness interaction</p>
             </div>
             <div className="flex items-center space-x-3">
               <div className="flex items-center space-x-2 bg-white bg-opacity-20 px-3 py-1 rounded-full">
@@ -162,11 +164,84 @@ export default function Chat() {
               </div>
             </div>
           </div>
+          
+          {/* Premium Options Menu */}
+          <div className="flex space-x-3 mt-4">
+            <button
+              onClick={() => setPremiumView('thirty-day')}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                premiumView === 'thirty-day' 
+                  ? 'bg-white text-purple-700' 
+                  : 'bg-white bg-opacity-20 hover:bg-opacity-30'
+              }`}
+              data-testid="button-thirty-day-view"
+            >
+              <i className="fas fa-calendar-days mr-2"></i>
+              30-Day Journey
+            </button>
+            <button
+              onClick={() => setPremiumView('assessment')}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                premiumView === 'assessment' 
+                  ? 'bg-white text-purple-700' 
+                  : 'bg-white bg-opacity-20 hover:bg-opacity-30'
+              }`}
+              data-testid="button-assessment-view"
+            >
+              <i className="fas fa-comments mr-2"></i>
+              Wellness Check-In
+            </button>
+            <button
+              onClick={() => setPremiumView('chat')}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                premiumView === 'chat' 
+                  ? 'bg-white text-purple-700' 
+                  : 'bg-white bg-opacity-20 hover:bg-opacity-30'
+              }`}
+              data-testid="button-unlimited-chat-view"
+            >
+              <i className="fas fa-infinity mr-2"></i>
+              Unlimited Chat
+            </button>
+          </div>
         </div>
 
-        {/* Premium 30-Day Experience */}
+        {/* Premium Content */}
         <div className="flex-1 overflow-y-auto bg-gray-50">
-          <PremiumThirtyDayExperience />
+          {premiumView === 'thirty-day' && <PremiumThirtyDayExperience />}
+          {premiumView === 'assessment' && <ConversationalAssessmentChat />}
+          {premiumView === 'chat' && (
+            <div className="p-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <i className="fas fa-infinity text-purple-600"></i>
+                    Unlimited AI Chat
+                  </CardTitle>
+                  <p className="text-gray-600">
+                    Full access to AI-powered mental wellness support with no daily limits.
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-6 text-center">
+                    <i className="fas fa-tools text-4xl text-purple-600 mb-4"></i>
+                    <h3 className="text-lg font-semibold text-purple-800 mb-2">Coming Soon!</h3>
+                    <p className="text-purple-700">
+                      Unlimited AI chat is being enhanced with your conversational assessment insights. 
+                      Use the Wellness Check-In for personalized AI conversations right now!
+                    </p>
+                    <Button 
+                      onClick={() => setPremiumView('assessment')}
+                      className="mt-4 bg-purple-600 hover:bg-purple-700"
+                      data-testid="button-try-assessment"
+                    >
+                      Try Wellness Check-In
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </div>
       </div>
     );

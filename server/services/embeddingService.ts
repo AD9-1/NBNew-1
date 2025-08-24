@@ -20,7 +20,7 @@ export interface SimilaritySearchResult {
 }
 
 export class EmbeddingService {
-  private static readonly EMBEDDING_MODEL = "text-embedding-3-small";
+  private static readonly EMBEDDING_MODEL = "text-embedding-ada-002"; // Using available embedding model
   private static readonly EMBEDDING_DIMENSIONS = 1536;
 
   /**

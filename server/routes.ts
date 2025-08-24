@@ -17,6 +17,7 @@ import { wearableIntegrationsService } from "./services/wearableIntegrationsServ
 import { adaptiveMusicService } from "./services/musicService";
 import { thirtyDayChatService } from "./services/thirtyDayChatService";
 import { premiumThirtyDayChatService } from "./services/premiumThirtyDayChatService";
+import { PremiumConversationalChatService } from "./services/premiumConversationalChatService";
 import {
   PHQ9_QUESTIONS,
   GAD7_QUESTIONS,
@@ -731,6 +732,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error processing premium response:", error);
       res.status(500).json({ message: "Failed to process premium response" });
+    }
+  });
+
+  // Premium Conversational Assessment Chat Routes
+  app.post('/api/chat/conversational-assessment', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { message, conversationContext } = req.body;
+
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      // Check for crisis intervention needs
+      const needsCrisis = await PremiumConversationalChatService.checkCrisisIntervention(userId);
+      
+      if (needsCrisis) {
+        return res.json({
+          botMessage: "I'm concerned about what you've shared. Your safety is important. Please contact a crisis helpline: National Suicide Prevention Lifeline: 988 or Crisis Text Line: Text HOME to 741741. Would you like me to help you find immediate support?",
+          needsEscalation: true,
+          suggestedActions: ["Contact crisis helpline immediately", "Reach out to a trusted friend or family member", "Go to nearest emergency room if in immediate danger"]
+        });
+      }
+
+      const response = await PremiumConversationalChatService.processConversationalMessage(
+        userId,
+        message,
+        conversationContext || []
+      );
+
+      res.json(response);
+    } catch (error) {
+      console.error("Error in conversational assessment:", error);
+      res.status(500).json({ message: "Failed to process conversational assessment" });
+    }
+  });
+
+  app.get('/api/chat/conversational-report', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const report = await PremiumConversationalChatService.generateConversationalReport(userId);
+      res.json(report);
+    } catch (error) {
+      console.error("Error generating conversational report:", error);
+      res.status(500).json({ message: "Failed to generate wellness report" });
     }
   });
 

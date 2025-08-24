@@ -13,6 +13,7 @@ import {
   type InsertPremiumReflection
 } from "@shared/schema";
 import OpenAI from "openai";
+import { ConversationalAssessmentService } from "./conversationalAssessmentService";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
