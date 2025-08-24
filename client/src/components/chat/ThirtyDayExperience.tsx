@@ -176,13 +176,11 @@ export default function ThirtyDayExperience() {
       });
 
       if (clicked) {
-        // Redirect to pricing page instead of showing "coming soon"
         window.location.href = '/pricing';
         return;
       }
     } catch (error) {
-      console.error("Error tracking premium interaction:", error);
-      // Even if tracking fails, still redirect to pricing if clicked
+      // If tracking fails, still redirect to pricing if clicked
       if (clicked) {
         window.location.href = '/pricing';
         return;

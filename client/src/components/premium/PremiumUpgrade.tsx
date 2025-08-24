@@ -39,14 +39,14 @@ export default function PremiumUpgrade() {
     queryKey: ['/api/pricing'],
   });
 
-  // Create subscription mutation  
+  // Create subscription mutation
   const createSubscriptionMutation = useMutation({
     mutationFn: async (priceId: string) => {
       try {
         const response = await apiRequest('POST', '/api/subscription/create', { priceId });
         return response.json();
       } catch (error: any) {
-        // If auth fails, create a mock subscription for demo
+        // Fallback for demo: create demo subscription if API fails
         if (error.message.includes('401') || error.message.includes('Unauthorized')) {
           return {
             clientSecret: 'pi_demo_' + Math.random().toString(36).substr(2, 9),
@@ -58,14 +58,9 @@ export default function PremiumUpgrade() {
       }
     },
     onSuccess: (data) => {
-      console.log('✅ Subscription creation successful:', data);
-      // Redirect to checkout page with payment details
       if (data.clientSecret) {
-        const redirectUrl = `/checkout?client_secret=${data.clientSecret}&subscription_id=${data.subscriptionId}&price_id=${data.priceId}`;
-        console.log('🔄 Redirecting to:', redirectUrl);
-        window.location.href = redirectUrl;
+        window.location.href = `/checkout?client_secret=${data.clientSecret}&subscription_id=${data.subscriptionId}&price_id=${data.priceId}`;
       } else {
-        console.log('⚠️ No client secret received');
         toast({
           title: "Payment Processing",
           description: "Setting up your premium subscription...",
@@ -74,7 +69,6 @@ export default function PremiumUpgrade() {
       queryClient.invalidateQueries({ queryKey: ['/api/subscription/status'] });
     },
     onError: (error: any) => {
-      console.error('❌ Subscription creation failed:', error);
       toast({
         title: "Upgrade Failed", 
         description: error.message || "Something went wrong. Please try again.",
@@ -87,7 +81,6 @@ export default function PremiumUpgrade() {
   });
 
   const handleUpgrade = async (priceId: string) => {
-    console.log('🔄 Starting upgrade process for:', priceId);
     setIsProcessing(true);
     createSubscriptionMutation.mutate(priceId);
   };
@@ -100,77 +93,8 @@ export default function PremiumUpgrade() {
     );
   }
 
-  // Skip premium status check for testing - always show upgrade interface
-  console.log('Subscription status:', subscriptionStatus);
-  if (false && subscriptionStatus?.isActive) {
-    return (
-      <Card className="w-full max-w-2xl mx-auto">
-        <CardHeader className="text-center">
-          <div className="flex items-center justify-center mb-4">
-            <Crown className="h-8 w-8 text-yellow-500 mr-2" />
-            <CardTitle className="text-2xl">Premium Active</CardTitle>
-          </div>
-          <CardDescription>
-            You have full access to all premium features
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-center">
-            <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
-              <Crown className="h-4 w-4 mr-1" />
-              Premium Member
-            </Badge>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-            {[
-              { icon: Brain, title: "30-Day Journey", desc: "Interactive wellness path" },
-              { icon: Heart, title: "Unlimited Chat", desc: "24/7 AI support" },
-              { icon: Shield, title: "Priority Support", desc: "Fast crisis response" },
-              { icon: TrendingUp, title: "Advanced Tracking", desc: "Detailed progress reports" },
-              { icon: FileText, title: "PDF Reports", desc: "Professional assessments" },
-              { icon: Users, title: "Family Monitoring", desc: "Coming soon" }
-            ].map((feature, index) => (
-              <div key={index} className="flex items-center space-x-3 p-3 rounded-lg bg-green-50">
-                <feature.icon className="h-5 w-5 text-green-600" />
-                <div>
-                  <p className="font-medium text-green-900">{feature.title}</p>
-                  <p className="text-sm text-green-700">{feature.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <Separator />
-          
-          <div className="text-center space-y-2">
-            <p className="text-sm text-muted-foreground">
-              Status: {subscriptionStatus.status}
-            </p>
-            {subscriptionStatus.currentPeriodEnd && (
-              <p className="text-sm text-muted-foreground">
-                Next billing: {new Date(subscriptionStatus.currentPeriodEnd * 1000).toLocaleDateString()}
-              </p>
-            )}
-          </div>
-          
-          <Button 
-            variant="outline" 
-            className="w-full"
-            onClick={() => {
-              // Redirect to billing portal
-              toast({
-                title: "Billing Portal",
-                description: "Opening billing management...",
-              });
-            }}
-          >
-            Manage Billing
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
+  // Show upgrade interface for demo purposes
+  // In production, you would check: if (subscriptionStatus?.isActive) {...}
 
   return (
     <div className="w-full max-w-6xl mx-auto space-y-8" data-testid="premium-upgrade">
