@@ -312,7 +312,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // CSRF token endpoint
   app.get('/api/csrf-token', provideCSRFToken);
 
-  // Auth routes
+  // Auth routes - add aliases for frontend compatibility
+  app.get('/api/auth/login', (req, res) => {
+    res.redirect('/api/login');
+  });
+  
+  app.get('/api/auth/callback', (req, res) => {
+    res.redirect(`/api/callback${req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : ''}`);
+  });
+
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

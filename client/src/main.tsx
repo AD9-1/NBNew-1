@@ -1130,7 +1130,7 @@ const initializeApp = async (): Promise<void> => {
     document.body.innerHTML = `
       <div style="padding: 2rem; text-align: center;">
         <h1>Authentication Required</h1>
-        <p>Please <a href="/api/auth/login" style="color: ${COLORS.primary};">sign in</a> to access NeuroBridge.</p>
+        <p>Please <a href="/api/login" style="color: ${COLORS.primary};">sign in</a> to access NeuroBridge.</p>
       </div>
     `;
   }
