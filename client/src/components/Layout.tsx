@@ -21,7 +21,7 @@ export default function Layout({ children }: LayoutProps) {
                   Patient Tools
                 </h3>
                 <SidebarLink href="/chat" icon="fas fa-comments" active>
-                  AI Chat Support
+                  NeuroBuddy
                 </SidebarLink>
                 <SidebarLink href="/stress-tracking" icon="fas fa-chart-line">
                   Stress Tracking

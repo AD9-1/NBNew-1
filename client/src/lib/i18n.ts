@@ -28,12 +28,12 @@ export const TRANSLATIONS = {
     'common.next': 'Next',
     
     // Chat
-    'chat.title': 'AI Chat Support',
-    'chat.subtitle': 'Your supportive mental health companion',
+    'chat.title': 'NeuroBuddy',
+    'chat.subtitle': 'Your personalized AI mental wellness companion',
     'chat.placeholder': 'Type your message here... or use voice input',
     'chat.send': 'Send',
     'chat.online': 'Online',
-    'chat.welcome': "Hello! I'm NeuroBridge, your supportive mental health companion. I'm here to listen and provide guidance. How are you feeling today?",
+    'chat.welcome': "Hello! I'm NeuroBuddy, your personalized AI mental wellness companion. I remember our previous conversations and I'm here to provide tailored support. How are you feeling today?",
     
     // Assessments
     'assessments.title': 'Mental Health Assessments',
@@ -87,12 +87,12 @@ export const TRANSLATIONS = {
     'common.next': 'Suivant',
     
     // Chat
-    'chat.title': 'Soutien par IA',
-    'chat.subtitle': 'Votre compagnon de soutien en santé mentale',
+    'chat.title': 'NeuroBuddy',
+    'chat.subtitle': 'Votre compagnon IA personnalisé de bien-être mental',
     'chat.placeholder': 'Tapez votre message ici... ou utilisez la saisie vocale',
     'chat.send': 'Envoyer',
     'chat.online': 'En ligne',
-    'chat.welcome': "Bonjour! Je suis NeuroBridge, votre compagnon de soutien en santé mentale. Je suis là pour écouter et vous guider. Comment vous sentez-vous aujourd'hui?",
+    'chat.welcome': "Bonjour! Je suis NeuroBuddy, votre compagnon IA personnalisé de bien-être mental. Je me souviens de nos conversations précédentes et je suis là pour vous offrir un soutien adapté. Comment vous sentez-vous aujourd'hui?",
     
     // Assessments
     'assessments.title': 'Évaluations de Santé Mentale',
@@ -147,12 +147,12 @@ export const TRANSLATIONS = {
     
     // Note: These would need proper Inuktitut translations
     // For now, using English as placeholders
-    'chat.title': 'AI Chat Support',
-    'chat.subtitle': 'Your supportive mental health companion',
+    'chat.title': 'NeuroBuddy',
+    'chat.subtitle': 'Your personalized AI mental wellness companion',
     'chat.placeholder': 'Type your message here...',
     'chat.send': 'Send',
     'chat.online': 'Online',
-    'chat.welcome': 'Hello! I am here to support you.',
+    'chat.welcome': 'Hello! I am NeuroBuddy, here to support you.',
     
     'assessments.title': 'Mental Health Assessments',
     'assessments.subtitle': 'Complete screenings to track your progress',

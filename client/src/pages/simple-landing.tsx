@@ -56,9 +56,9 @@ export default function SimpleLanding() {
             borderRadius: "12px",
             border: "2px solid #e2e8f0"
           }}>
-            <h3 style={{ color: "#0d9488", margin: "0 0 10px 0" }}>💬 AI Chat Support</h3>
+            <h3 style={{ color: "#0d9488", margin: "0 0 10px 0" }}>💬 NeuroBuddy</h3>
             <p style={{ color: "#64748b", margin: 0 }}>
-              24/7 multilingual emotional support and guidance
+              24/7 personalized AI mental wellness companion with conversation memory
             </p>
           </div>
           

@@ -119,8 +119,8 @@ export default function Chat() {
       <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-gray-900">AI Chat Support</h1>
-            <p className="text-sm text-gray-500">Your supportive mental health companion</p>
+            <h1 className="text-xl font-semibold text-gray-900">NeuroBuddy</h1>
+            <p className="text-sm text-gray-500">Your personalized AI mental wellness companion</p>
           </div>
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-2 bg-success bg-opacity-10 text-success px-3 py-1 rounded-full">

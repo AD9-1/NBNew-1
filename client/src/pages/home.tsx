@@ -50,12 +50,12 @@ export default function Home() {
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <span className="text-2xl" role="img" aria-label="Chat">💬</span>
-              <span>AI Chat Support</span>
+              <span>NeuroBuddy</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-gray-600 mb-4">
-              Start a conversation with your supportive AI companion
+              Start a conversation with your personalized AI mental wellness companion
             </p>
             <Button asChild className="w-full bg-primary hover:bg-teal-700 transition-all duration-200 hover:shadow-md">
               <Link href="/chat" data-testid="link-chat">

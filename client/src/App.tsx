@@ -72,10 +72,10 @@ function SimpleLanding() {
           }}>
             <div style={{ fontSize: "32px", marginBottom: "16px" }}>💬</div>
             <h3 style={{ color: "#0d9488", margin: "0 0 12px 0", fontSize: "20px", fontWeight: "600" }}>
-              AI Chat Support
+              NeuroBuddy
             </h3>
             <p style={{ color: "#374151", margin: 0, fontSize: "16px", lineHeight: "1.5" }}>
-              24/7 multilingual emotional support and guidance with crisis detection
+              24/7 personalized AI mental wellness companion with conversation memory and crisis detection
             </p>
           </div>
           
