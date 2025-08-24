@@ -111,7 +111,11 @@ export default function SubscriptionManager() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button className="w-full" data-testid="goto-premium">
+          <Button 
+            className="w-full" 
+            data-testid="goto-premium"
+            onClick={() => window.location.href = '/pricing'}
+          >
             <Crown className="h-4 w-4 mr-2" />
             Upgrade to Premium
           </Button>

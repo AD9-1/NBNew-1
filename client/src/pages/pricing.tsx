@@ -14,13 +14,14 @@ export default function Pricing() {
     );
   }
 
-  // Show subscription manager if user is premium, otherwise show upgrade options
+  // For now, always show the upgrade interface since subscription status API has auth issues
+  // TODO: Fix subscription status API authentication 
   const typedUser = user as User;
-  const isPremium = typedUser?.subscriptionTier === 'premium' && typedUser?.subscriptionStatus === 'active';
-
+  console.log('User data:', typedUser); // Debug log
+  
   return (
     <div className="container mx-auto px-4 py-8">
-      {isPremium ? <SubscriptionManager /> : <PremiumUpgrade />}
+      <PremiumUpgrade />
     </div>
   );
 }
