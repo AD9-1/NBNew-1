@@ -58,10 +58,14 @@ export default function PremiumUpgrade() {
       }
     },
     onSuccess: (data) => {
+      console.log('✅ Subscription creation successful:', data);
       // Redirect to checkout page with payment details
       if (data.clientSecret) {
-        window.location.href = `/checkout?client_secret=${data.clientSecret}&subscription_id=${data.subscriptionId}&price_id=${data.priceId}`;
+        const redirectUrl = `/checkout?client_secret=${data.clientSecret}&subscription_id=${data.subscriptionId}&price_id=${data.priceId}`;
+        console.log('🔄 Redirecting to:', redirectUrl);
+        window.location.href = redirectUrl;
       } else {
+        console.log('⚠️ No client secret received');
         toast({
           title: "Payment Processing",
           description: "Setting up your premium subscription...",
@@ -70,6 +74,7 @@ export default function PremiumUpgrade() {
       queryClient.invalidateQueries({ queryKey: ['/api/subscription/status'] });
     },
     onError: (error: any) => {
+      console.error('❌ Subscription creation failed:', error);
       toast({
         title: "Upgrade Failed", 
         description: error.message || "Something went wrong. Please try again.",
@@ -82,6 +87,7 @@ export default function PremiumUpgrade() {
   });
 
   const handleUpgrade = async (priceId: string) => {
+    console.log('🔄 Starting upgrade process for:', priceId);
     setIsProcessing(true);
     createSubscriptionMutation.mutate(priceId);
   };
