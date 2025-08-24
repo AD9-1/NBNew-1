@@ -1,0 +1,67 @@
+Please validate whether the NeuroBridge app includes the following features and requirements. If any are missing, recommend what should be added to ensure the app is fully functional, compliant, and competitive.
+
+Core Purpose
+
+Acts as a wellness support + proactive mental health companion.
+
+Provides wellness and healthcare support (but not diagnosis or emergency intervention).
+
+Target Users
+
+General users (B2C).
+
+Families (including parental monitoring for youth wellness).
+
+Therapists and healthcare providers (B2B2C).
+
+Core Features
+
+AI Chatbot for mental health check-ins and support.
+
+Mood tracking (daily, weekly trends).
+
+Personalized coaching (based on mood data + digital biomarkers).
+
+Family monitoring (with parental controls and consent-based sharing).
+
+Therapist-ready health reports (exportable in PDF/secure format).
+
+Wearable Integration & Biomarker Tracking
+
+Full integration with Fitbit, Apple Watch, Oura, Garmin, Pixel Watch.
+
+Tracks digital biomarkers: sleep, heart rate variability, stress, activity levels, etc.
+
+Reports & Insights
+
+Actionable reports for users (progress, patterns, self-care suggestions).
+
+Therapist/healthcare reports (structured, compliant, therapist-friendly format).
+
+Business Model
+
+Freemium tier (chatbot, basic mood tracking).
+
+Premium tier (AI coaching, advanced analytics, therapist-ready reports).
+
+Family tier (youth monitoring with parental controls).
+
+Compliance & Standards
+
+Law 25 (Quebec) – data privacy and consent.
+
+ISO 13485 (QMS) – medical device quality standards.
+
+Health Canada compliance pathway (if moving toward regulated use).
+
+HIPAA/GDPR readiness (for expansion and international compliance).
+
+Additional Safeguards (must-have if missing)
+
+AI Governance: Explainability, bias checks, and human oversight.
+
+Cybersecurity: End-to-end encryption, secure authentication (2FA/SSO).
+
+Accessibility: WCAG-compliant design for inclusive use.
+
+Crisis Resources: Always provide local emergency hotline information (e.g., 988 in U.S., 911 in Canada).
