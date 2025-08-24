@@ -266,6 +266,14 @@ export class StripeService {
   }
 
   /**
+   * Handle Stripe webhooks (placeholder)
+   */
+  static async handleWebhook(body: string, signature: string): Promise<void> {
+    // Placeholder for webhook handling
+    console.log('Webhook received:', { body: body.substring(0, 100), signature });
+  }
+
+  /**
    * Get available pricing plans
    */
   static async getPricingPlans(): Promise<Array<{

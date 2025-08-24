@@ -1770,68 +1770,8 @@ window.upgradeToPremium = (): void => {
     document.body.removeChild(existingModal);
   }
 
-  // In a real app, this would integrate with a payment processor like Stripe
-  // For now, we'll show a coming soon message
-  const upgradeModal = document.createElement('div');
-  upgradeModal.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  `;
-
-  upgradeModal.innerHTML = `
-    <div style="
-      background: linear-gradient(135deg, #ffffff, #fafafa);
-      border-radius: 20px;
-      padding: 2.5rem;
-      width: 90%;
-      max-width: 500px;
-      text-align: center;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
-      transform: scale(0.9);
-      transition: transform 0.3s ease;
-    ">
-      <div style="font-size: 4rem; margin-bottom: 1rem;">💳</div>
-      <h2 style="margin: 0 0 1rem 0; font-size: 1.8rem; font-weight: 600; color: #1f2937;">
-        Premium Feature Access
-      </h2>
-      <p style="margin: 0 0 2rem 0; color: #6b7280; line-height: 1.6;">
-        This feature requires a Premium subscription. 
-        Upgrade now to unlock advanced mental health tools and unlimited AI support.
-      </p>
-      <button onclick="document.body.removeChild(this.closest('div').parentElement)" style="
-        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-        color: white;
-        border: none;
-        padding: 12px 32px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-weight: 600;
-        font-size: 1rem;
-      ">
-        Got It
-      </button>
-    </div>
-  `;
-
-  upgradeModal.className = 'modal-overlay';
-  document.body.appendChild(upgradeModal);
-
-  requestAnimationFrame(() => {
-    upgradeModal.style.opacity = '1';
-    const modal = upgradeModal.querySelector('div') as HTMLElement;
-    if (modal) modal.style.transform = 'scale(1)';
-  });
+  // Redirect directly to the pricing page
+  window.location.href = '/pricing';
 };
 
 // Daily mood check-in functionality

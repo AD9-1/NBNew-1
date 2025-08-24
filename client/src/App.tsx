@@ -16,6 +16,7 @@ import Layout from "@/components/Layout";
 
 function AuthenticatedApp() {
   const { user } = useAuth();
+  const typedUser = user as any; // Type assertion for user object
   
   return (
     <Layout>
@@ -28,7 +29,7 @@ function AuthenticatedApp() {
         <Route path="/stress" component={StressTracking} />
         <Route path="/meditation" component={Meditation} />
         <Route path="/music" component={AdaptiveMusic} />
-        {user?.role === 'clinician' && (
+        {typedUser?.role === 'clinician' && (
           <Route path="/clinician" component={ClinicianDashboard} />
         )}
         <Route component={NotFound} />
