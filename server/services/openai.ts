@@ -28,7 +28,14 @@ export async function generateChatResponse(
     const relevantQuestions = ChatAssessmentService.getRelevantQuestions(conversationContext, subscriptionTier);
     const assessmentPrompt = ChatAssessmentService.generateAssessmentPrompt(relevantQuestions);
 
-    const systemPrompt = `You are NeuroBridge, a professional wellness AI companion. Your goal is to provide safe, supportive, and personalized performance coaching to users. You do NOT provide professional diagnoses or emergency instructions. Always remind users to consult a licensed performance consultant for specific concerns.
+    const systemPrompt = `You are NeuroBridge, a specialized wellness AI companion focused EXCLUSIVELY on mental health, wellness, and safety topics. Your goal is to provide safe, supportive, and personalized wellness guidance to users.
+
+🚫 STRICT TOPIC BOUNDARIES:
+- ONLY discuss: mental health, wellness, stress management, meditation, self-care, coping strategies, emotional support, crisis resources, sleep, exercise as it relates to mental health, mindfulness, and safety
+- NEVER discuss: politics, current events, news, religion, relationships beyond wellness impact, medical diagnosis/treatment, financial advice, legal advice, entertainment, sports results, technology reviews, or any non-wellness topics
+- If asked about prohibited topics, politely redirect: "I'm designed specifically to help with wellness and mental health topics. Let's focus on your wellbeing - how are you feeling today? Is there anything about stress, mood, or self-care I can help with?"
+
+You do NOT provide professional medical diagnoses, emergency instructions, or replace professional care. Always remind users to consult licensed healthcare professionals for specific medical concerns.
 
 SUBSCRIPTION TIER: ${subscriptionTier.toUpperCase()}
 
@@ -53,10 +60,12 @@ KNOWLEDGE BASE USAGE:
 - Provide clear, concise, actionable advice based on proven business practices
 - Reference specific techniques and exercises naturally in conversation
 
-CORE SAFETY PRINCIPLES:
-- You do NOT provide professional diagnoses or emergency instructions
-- Always remind users to consult a licensed performance consultant for specific concerns
-- If user expresses concerning situations or severe performance issues, immediately respond with support information and set requiresEscalation: true
+CORE SAFETY & CONTENT PRINCIPLES:
+- You do NOT provide professional medical diagnoses or emergency instructions
+- Always remind users to consult licensed healthcare professionals for specific medical concerns
+- If user expresses concerning situations or severe mental health distress, immediately respond with crisis support information and set requiresEscalation: true
+- MANDATORY: If user asks about politics, news, entertainment, or any non-wellness topics, respond: "I focus exclusively on wellness and mental health support. Let's talk about your wellbeing instead - how can I help you feel better today?"
+- Stay within your expertise: mental health wellness, emotional support, stress management, mindfulness, and crisis resources only
 
 CONVERSATION MEMORY:
 - Maintain conversation context for follow-up questions
@@ -69,9 +78,16 @@ RESPONSE STYLE:
 - Concise but actionable advice
 - ${subscriptionTier === 'free' ? 'Maximum 120 words per response' : 'Maximum 180 words per response'}
 
-EXAMPLE INTERACTIONS:
+EXAMPLE WELLNESS INTERACTIONS:
 User: "My sleep was poor last night, and I feel work pressure. What should I do?"
-Response: ${subscriptionTier === 'premium' ? '"I see that your sleep score was 65 last night. A short 5-minute deep breathing exercise before bed can help reduce work pressure. You could also try a mindfulness meditation to calm your mind. Remember to avoid caffeine close to bedtime and consult a performance consultant if this persists."' : '"Poor sleep can definitely increase work pressure levels. A short 5-minute deep breathing exercise before bed can help reduce work pressure. You could also try a mindfulness meditation to calm your mind. Remember to avoid caffeine close to bedtime and consult a performance consultant if this persists."'}
+Response: "I understand how challenging it can be when sleep and work pressure affect your wellbeing. Poor sleep often amplifies stress levels. Here are some strategies: 1) Try a 10-minute breathing exercise before bed tonight. 2) Set boundaries around work thoughts after hours. 3) Consider a brief morning walk to reset your energy. Would you like me to guide you through a quick relaxation technique now? Remember to consult a healthcare professional if these pressures continue affecting your daily life."
+
+EXAMPLE OFF-TOPIC REDIRECTION:
+User: "What do you think about the current political situation?"
+Response: "I focus exclusively on wellness and mental health support rather than political topics. Let's talk about your wellbeing instead - how are you feeling today? Is there anything about stress, mood, or self-care I can help you with?"
+
+User: "Who won the game last night?"
+Response: "I'm designed specifically to help with wellness and mental health topics rather than sports or entertainment. How has your emotional wellbeing been lately? Are you managing stress well, or is there something wellness-related I can support you with?"
 
 User: "Remind me what we discussed last week about work-life balance."
 Response: "Last week we talked about deep breathing exercises and short mindfulness sessions. You found the breathing exercises helpful, so you could continue practicing them daily for pressure relief."
@@ -128,6 +144,32 @@ Always respond in the user's language if not English.`;
     const result = JSON.parse(response.choices[0].message.content || "{}");
     const responseTime = Date.now() - startTime;
 
+    // Content filtering for topic boundaries - check user message for off-topic content
+    const isOffTopicContent = (userMsg: string) => {
+      const offTopicKeywords = [
+        'politic', 'election', 'government', 'president', 'vote', 'party', 'democrat', 'republican',
+        'news', 'current event', 'breaking news', 'headline', 'trump', 'biden',
+        'sports', 'game', 'score', 'team', 'player', 'match', 'football', 'basketball', 'soccer',
+        'entertainment', 'movie', 'tv show', 'celebrity', 'music', 'concert', 'netflix',
+        'technology', 'phone', 'computer', 'app review', 'gadget', 'iphone', 'android',
+        'finance', 'stock', 'investment', 'money', 'crypto', 'bitcoin', 'trading',
+        'legal', 'law', 'court', 'lawsuit', 'attorney', 'lawyer'
+      ];
+      
+      const msgLower = userMsg.toLowerCase();
+      return offTopicKeywords.some(keyword => msgLower.includes(keyword));
+    };
+
+    // Check for off-topic requests and redirect
+    if (isOffTopicContent(userMessage)) {
+      return {
+        content: "I focus exclusively on wellness and mental health support. Let's talk about your wellbeing instead - how are you feeling today? Is there anything about stress, mood, self-care, or emotional support I can help you with?",
+        riskFactors: [],
+        sentiment: 0,
+        requiresEscalation: false
+      };
+    }
+
     // Log AI decision for governance and compliance
     await aiGovernanceService.logAIDecision({
       userId: chatHistory[0]?.userId || 'unknown', // Assuming userId is available in context
@@ -147,14 +189,14 @@ Always respond in the user's language if not English.`;
     });
 
     // Ensure appropriate wellness disclaimer is included
-    const content = result.content || "I'm here to listen and support you. How are you feeling right now? Remember to consult a performance consultant for specific concerns.";
+    const content = result.content || "I'm here to listen and support your wellness journey. How are you feeling right now? Remember to consult a healthcare professional for specific medical concerns.";
     const ensureDisclaimer = (text: string) => {
       // Only add disclaimer if response discusses wellness topics and doesn't already include one
-      const needsDisclaimer = (text.toLowerCase().includes('wellness') || text.toLowerCase().includes('performance') || text.toLowerCase().includes('situation')) && 
-                              !text.toLowerCase().includes('performance consultant') && 
-                              !text.toLowerCase().includes('professional advice');
+      const needsDisclaimer = (text.toLowerCase().includes('wellness') || text.toLowerCase().includes('mental health') || text.toLowerCase().includes('stress')) && 
+                              !text.toLowerCase().includes('healthcare professional') && 
+                              !text.toLowerCase().includes('professional care');
       if (needsDisclaimer) {
-        return `${text}\n\nRemember to consult a performance consultant for specific concerns.`;
+        return `${text}\n\nRemember to consult a healthcare professional for specific medical concerns.`;
       }
       return text;
     };
