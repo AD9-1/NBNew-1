@@ -114,6 +114,49 @@ export const assessments = pgTable("assessments", {
   completedAt: timestamp("completed_at").defaultNow(),
 });
 
+// RAG Knowledge Base Documents
+export const ragDocuments = pgTable("rag_documents", {
+  id: serial("id").primaryKey(),
+  title: varchar("title").notNull(),
+  content: text("content").notNull(),
+  summary: text("summary"),
+  category: varchar("category").notNull(), // mental_health, therapy, crisis, assessment, meditation, etc.
+  tags: jsonb("tags"), // Array of searchable tags
+  source: varchar("source"), // URL, book title, research paper, etc.
+  sourceType: varchar("source_type").notNull(), // research, clinical_guideline, therapy_technique, crisis_protocol, etc.
+  language: varchar("language").default("en"),
+  evidenceLevel: varchar("evidence_level"), // high, medium, low
+  targetAudience: varchar("target_audience"), // youth, veterans, indigenous, general
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// RAG Document Chunks (for better retrieval)
+export const ragDocumentChunks = pgTable("rag_document_chunks", {
+  id: serial("id").primaryKey(),
+  documentId: integer("document_id").references(() => ragDocuments.id).notNull(),
+  chunkIndex: integer("chunk_index").notNull(),
+  content: text("content").notNull(),
+  embedding: jsonb("embedding"), // Vector embedding as JSON array
+  embeddingModel: varchar("embedding_model").default("text-embedding-3-small"),
+  tokenCount: integer("token_count"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// RAG Queries and Results (for improving the system)
+export const ragQueries = pgTable("rag_queries", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id),
+  queryText: text("query_text").notNull(),
+  embedding: jsonb("embedding"), // Query embedding
+  retrievedChunks: jsonb("retrieved_chunks"), // Array of chunk IDs and scores
+  responseGenerated: text("response_generated"),
+  userFeedback: integer("user_feedback"), // 1-5 rating
+  language: varchar("language").default("en"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Chat messages
 export const chatMessages = pgTable("chat_messages", {
   id: serial("id").primaryKey(),
@@ -690,6 +733,14 @@ export type InsertDataConsent = z.infer<typeof insertDataConsentSchema>;
 export type CognitiveScreening = typeof cognitiveScreening.$inferSelect;
 export type InsertCognitiveScreening = z.infer<typeof insertCognitiveScreeningSchema>;
 
+// RAG Framework Types
+export type RagDocument = typeof ragDocuments.$inferSelect;
+export type InsertRagDocument = z.infer<typeof insertRagDocumentSchema>;
+export type RagDocumentChunk = typeof ragDocumentChunks.$inferSelect;
+export type InsertRagDocumentChunk = z.infer<typeof insertRagDocumentChunkSchema>;
+export type RagQuery = typeof ragQueries.$inferSelect;
+export type InsertRagQuery = z.infer<typeof insertRagQuerySchema>;
+
 // New table insert schemas for governance and security
 export const insertAiDecisionSchema = createInsertSchema(aiDecisions).omit({
   id: true,
@@ -706,6 +757,23 @@ export const insertUserMFASchema = createInsertSchema(userMFA).omit({
 export const insertAiModelMetricsSchema = createInsertSchema(aiModelMetrics).omit({
   id: true,
   reportedAt: true,
+});
+
+// RAG Framework insert schemas
+export const insertRagDocumentSchema = createInsertSchema(ragDocuments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRagDocumentChunkSchema = createInsertSchema(ragDocumentChunks).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertRagQuerySchema = createInsertSchema(ragQueries).omit({
+  id: true,
+  createdAt: true,
 });
 
 export const insertAccessibilityPreferencesSchema = createInsertSchema(accessibilityPreferences).omit({

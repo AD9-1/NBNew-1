@@ -7,6 +7,8 @@ import { EmailService } from "./services/emailService";
 import { authRateLimit } from "./middleware/security";
 import { csrfProtection, generateCSRFToken, provideCSRFToken } from "./middleware/csrf";
 import { generateChatResponse, analyzeSentiment } from "./services/openai";
+import RagService from "./services/ragService";
+import RagDocumentService from "./services/ragDocumentService";
 import { assessRisk } from "./services/riskAssessment";
 import { aiGovernanceService } from "./services/aiGovernanceService";
 import { mfaService } from "./services/mfaService";
@@ -343,8 +345,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       const subscriptionTier = user?.subscriptionTier || 'free';
 
-      // Generate AI response with subscription tier
-      const aiResponse = await generateChatResponse(message, chatHistory, language, subscriptionTier);
+      // Generate AI response with RAG enhancement
+      const aiResponse = await RagService.generateRagChatResponse(
+        message, 
+        chatHistory, 
+        language, 
+        subscriptionTier,
+        userId
+      );
 
       // Analyze sentiment
       const sentimentResult = await analyzeSentiment(message);
@@ -420,6 +428,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching chat history:", error);
       res.status(500).json({ message: "Failed to fetch chat history" });
+    }
+  });
+
+  // RAG Knowledge Base Management Routes (Admin/Clinician only)
+  app.post('/api/rag/documents', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'clinician') {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      const documentData = req.body;
+      const result = await RagDocumentService.addDocument(documentData);
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error adding document:", error);
+      res.status(500).json({ message: "Failed to add document" });
+    }
+  });
+
+  app.get('/api/rag/documents', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'clinician') {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      const options = {
+        categories: req.query.categories ? (req.query.categories as string).split(',') : undefined,
+        language: req.query.language as string,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : undefined,
+        offset: req.query.offset ? parseInt(req.query.offset as string) : undefined,
+      };
+
+      const result = await RagDocumentService.searchDocuments(options);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+      res.status(500).json({ message: "Failed to fetch documents" });
+    }
+  });
+
+  app.get('/api/rag/search', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'clinician') {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      const query = req.query.q as string;
+      if (!query) {
+        return res.status(400).json({ message: "Search query is required" });
+      }
+
+      const options = {
+        categories: req.query.categories ? (req.query.categories as string).split(',') : undefined,
+        language: req.query.language as string,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : undefined,
+      };
+
+      const result = await RagService.searchKnowledgeBase(query, options);
+      res.json(result);
+    } catch (error) {
+      console.error("Error searching knowledge base:", error);
+      res.status(500).json({ message: "Failed to search knowledge base" });
+    }
+  });
+
+  app.get('/api/rag/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin' && user?.role !== 'clinician') {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      const [docStats, systemStatus] = await Promise.all([
+        RagDocumentService.getDocumentStats(),
+        RagService.getRagSystemStatus(),
+      ]);
+
+      res.json({
+        documents: docStats,
+        system: systemStatus,
+      });
+    } catch (error) {
+      console.error("Error fetching RAG stats:", error);
+      res.status(500).json({ message: "Failed to fetch RAG statistics" });
     }
   });
 
