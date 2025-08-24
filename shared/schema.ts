@@ -319,8 +319,77 @@ export const riskAssessments = pgTable("risk_assessments", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// AI Governance: Decision tracking for transparency and explainability
+export const aiDecisions = pgTable("ai_decisions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  sessionId: varchar("session_id"), // Chat or assessment session
+  decisionType: varchar("decision_type").notNull(), // response_generation, risk_assessment, recommendation, intervention
+  prompt: text("prompt").notNull(),
+  response: text("response").notNull(),
+  model: varchar("model").notNull(), // gpt-4o, custom-model
+  confidence: decimal("confidence", { precision: 5, scale: 3 }), // 0.000-1.000
+  reasoning: text("reasoning"), // Explanation of AI decision
+  biasFlags: jsonb("bias_flags"), // Detected potential biases
+  reviewRequired: boolean("review_required").default(false),
+  humanReviewed: boolean("human_reviewed").default(false),
+  reviewedBy: varchar("reviewed_by").references(() => users.id),
+  reviewNotes: text("review_notes"),
+  contextData: jsonb("context_data"), // Input context for decision
+  outputMetrics: jsonb("output_metrics"), // Performance metrics
+  createdAt: timestamp("created_at").defaultNow(),
+  reviewedAt: timestamp("reviewed_at"),
+});
+
+// Multi-Factor Authentication for enhanced security
+export const userMFA = pgTable("user_mfa", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  method: varchar("method").notNull(), // totp, sms, email, backup_codes
+  secret: varchar("secret"), // TOTP secret or encrypted phone/email
+  backupCodes: jsonb("backup_codes"), // Array of one-time backup codes
+  enabled: boolean("enabled").default(false),
+  verified: boolean("verified").default(false),
+  lastUsed: timestamp("last_used"),
+  failedAttempts: integer("failed_attempts").default(0),
+  lockedUntil: timestamp("locked_until"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// AI Model Performance Monitoring
+export const aiModelMetrics = pgTable("ai_model_metrics", {
+  id: serial("id").primaryKey(),
+  modelName: varchar("model_name").notNull(),
+  modelVersion: varchar("model_version").notNull(),
+  metricType: varchar("metric_type").notNull(), // accuracy, bias_score, response_time, user_satisfaction
+  metricValue: decimal("metric_value", { precision: 10, scale: 6 }),
+  context: varchar("context"), // depression_assessment, anxiety_chat, crisis_detection
+  evaluationMethod: varchar("evaluation_method"), // automated, human_review, user_feedback
+  sampleSize: integer("sample_size"),
+  metadata: jsonb("metadata"), // Additional context and parameters
+  reportedAt: timestamp("reported_at").defaultNow(),
+});
+
+// Accessibility User Preferences
+export const accessibilityPreferences = pgTable("accessibility_preferences", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  fontSize: varchar("font_size").default("medium"), // small, medium, large, extra_large
+  highContrast: boolean("high_contrast").default(false),
+  reduceMotion: boolean("reduce_motion").default(false),
+  screenReader: boolean("screen_reader").default(false),
+  keyboardNavigation: boolean("keyboard_navigation").default(false),
+  voiceInput: boolean("voice_input").default(false),
+  audioDescriptions: boolean("audio_descriptions").default(false),
+  language: varchar("language").default("en"),
+  textToSpeech: boolean("text_to_speech").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ many, one }) => ({
   assessments: many(assessments),
   chatMessages: many(chatMessages),
   stressLevels: many(stressLevels),
@@ -337,6 +406,9 @@ export const usersRelations = relations(users, ({ many }) => ({
   biofeedbackSessions: many(biofeedbackSessions),
   dataConsent: many(dataConsent),
   cognitiveScreening: many(cognitiveScreening),
+  aiDecisions: many(aiDecisions),
+  mfa: one(userMFA),
+  accessibilityPreferences: one(accessibilityPreferences),
 }));
 
 export const assessmentsRelations = relations(assessments, ({ one, many }) => ({
@@ -404,8 +476,25 @@ export const dataConsentRelations = relations(dataConsent, ({ one }) => ({
   user: one(users, { fields: [dataConsent.userId], references: [users.id] }),
 }));
 
+export const aiDecisionsRelations = relations(aiDecisions, ({ one }) => ({
+  user: one(users, { fields: [aiDecisions.userId], references: [users.id] }),
+  reviewer: one(users, { fields: [aiDecisions.reviewedBy], references: [users.id] }),
+}));
+
+export const userMFARelations = relations(userMFA, ({ one }) => ({
+  user: one(users, { fields: [userMFA.userId], references: [users.id] }),
+}));
+
+export const accessibilityPreferencesRelations = relations(accessibilityPreferences, ({ one }) => ({
+  user: one(users, { fields: [accessibilityPreferences.userId], references: [users.id] }),
+}));
+
 export const cognitiveScreeningRelations = relations(cognitiveScreening, ({ one }) => ({
   user: one(users, { fields: [cognitiveScreening.userId], references: [users.id] }),
+}));
+
+export const aiModelMetricsRelations = relations(aiModelMetrics, ({ one }) => ({
+  // No direct user relation - this is system-wide metrics
 }));
 
 // Insert schemas
@@ -600,3 +689,37 @@ export type DataConsent = typeof dataConsent.$inferSelect;
 export type InsertDataConsent = z.infer<typeof insertDataConsentSchema>;
 export type CognitiveScreening = typeof cognitiveScreening.$inferSelect;
 export type InsertCognitiveScreening = z.infer<typeof insertCognitiveScreeningSchema>;
+
+// New table insert schemas for governance and security
+export const insertAiDecisionSchema = createInsertSchema(aiDecisions).omit({
+  id: true,
+  createdAt: true,
+  reviewedAt: true,
+});
+
+export const insertUserMFASchema = createInsertSchema(userMFA).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAiModelMetricsSchema = createInsertSchema(aiModelMetrics).omit({
+  id: true,
+  reportedAt: true,
+});
+
+export const insertAccessibilityPreferencesSchema = createInsertSchema(accessibilityPreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// New table types
+export type AiDecision = typeof aiDecisions.$inferSelect;
+export type InsertAiDecision = z.infer<typeof insertAiDecisionSchema>;
+export type UserMFA = typeof userMFA.$inferSelect;
+export type InsertUserMFA = z.infer<typeof insertUserMFASchema>;
+export type AiModelMetrics = typeof aiModelMetrics.$inferSelect;
+export type InsertAiModelMetrics = z.infer<typeof insertAiModelMetricsSchema>;
+export type AccessibilityPreferences = typeof accessibilityPreferences.$inferSelect;
+export type InsertAccessibilityPreferences = z.infer<typeof insertAccessibilityPreferencesSchema>;

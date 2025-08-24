@@ -8,6 +8,10 @@ import { authRateLimit } from "./middleware/security";
 import { csrfProtection, generateCSRFToken, provideCSRFToken } from "./middleware/csrf";
 import { generateChatResponse, analyzeSentiment } from "./services/openai";
 import { assessRisk } from "./services/riskAssessment";
+import { aiGovernanceService } from "./services/aiGovernanceService";
+import { mfaService } from "./services/mfaService";
+import { accessibilityService } from "./services/accessibilityService";
+import { wearableIntegrationsService } from "./services/wearableIntegrationsService";
 import {
   PHQ9_QUESTIONS,
   GAD7_QUESTIONS,
@@ -677,6 +681,244 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching wearable data:", error);
       res.status(500).json({ message: "Failed to fetch wearable data" });
+    }
+  });
+
+  // AI Governance API routes
+  app.get('/api/ai-governance/dashboard', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const days = parseInt(req.query.days as string) || 30;
+      const dashboard = await aiGovernanceService.getGovernanceDashboard(days);
+      res.json(dashboard);
+    } catch (error) {
+      console.error("Error fetching AI governance dashboard:", error);
+      res.status(500).json({ message: "Failed to fetch AI governance dashboard" });
+    }
+  });
+
+  app.get('/api/ai-governance/pending-reviews', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const limit = parseInt(req.query.limit as string) || 50;
+      const reviews = await aiGovernanceService.getPendingReviews(limit);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching pending reviews:", error);
+      res.status(500).json({ message: "Failed to fetch pending reviews" });
+    }
+  });
+
+  app.post('/api/ai-governance/review/:decisionId', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'clinician' && user?.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const { decisionId } = req.params;
+      const { approved, notes } = req.body;
+      
+      await aiGovernanceService.submitHumanReview(
+        parseInt(decisionId), 
+        req.user.claims.sub, 
+        approved, 
+        notes
+      );
+      
+      res.json({ message: "Review submitted successfully" });
+    } catch (error) {
+      console.error("Error submitting review:", error);
+      res.status(500).json({ message: "Failed to submit review" });
+    }
+  });
+
+  // Two-Factor Authentication (2FA) routes
+  app.post('/api/auth/2fa/enable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const result = await mfaService.enableTOTP(userId);
+      res.json(result);
+    } catch (error) {
+      console.error("Error enabling 2FA:", error);
+      res.status(500).json({ message: "Failed to enable 2FA" });
+    }
+  });
+
+  app.post('/api/auth/2fa/verify', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { token } = req.body;
+      
+      const isValid = await mfaService.verifyAndEnableTOTP(userId, token);
+      if (isValid) {
+        res.json({ success: true, message: "2FA enabled successfully" });
+      } else {
+        res.status(400).json({ success: false, message: "Invalid verification code" });
+      }
+    } catch (error) {
+      console.error("Error verifying 2FA:", error);
+      res.status(500).json({ message: "Failed to verify 2FA" });
+    }
+  });
+
+  app.post('/api/auth/2fa/login', async (req, res) => {
+    try {
+      const { userId, token, backupCode } = req.body;
+      
+      let isValid = false;
+      if (token) {
+        isValid = await mfaService.verifyTOTP(userId, token);
+      } else if (backupCode) {
+        isValid = await mfaService.verifyBackupCode(userId, backupCode);
+      }
+      
+      if (isValid) {
+        res.json({ success: true, message: "2FA verification successful" });
+      } else {
+        res.status(400).json({ success: false, message: "Invalid verification code" });
+      }
+    } catch (error) {
+      console.error("Error during 2FA login:", error);
+      res.status(500).json({ message: "2FA verification failed" });
+    }
+  });
+
+  app.delete('/api/auth/2fa/disable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      await mfaService.disable2FA(userId);
+      res.json({ message: "2FA disabled successfully" });
+    } catch (error) {
+      console.error("Error disabling 2FA:", error);
+      res.status(500).json({ message: "Failed to disable 2FA" });
+    }
+  });
+
+  app.get('/api/auth/2fa/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const config = await mfaService.get2FAConfig(userId);
+      const enabled = await mfaService.is2FAEnabled(userId);
+      const backupCodesCount = await mfaService.getRemainingBackupCodes(userId);
+      
+      res.json({ 
+        enabled, 
+        config: config ? { ...config, secret: undefined } : null,
+        backupCodesCount
+      });
+    } catch (error) {
+      console.error("Error fetching 2FA status:", error);
+      res.status(500).json({ message: "Failed to fetch 2FA status" });
+    }
+  });
+
+  // Accessibility API routes
+  app.get('/api/accessibility/preferences', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const preferences = await accessibilityService.getUserPreferences(userId);
+      res.json(preferences || accessibilityService.getDefaultPreferences());
+    } catch (error) {
+      console.error("Error fetching accessibility preferences:", error);
+      res.status(500).json({ message: "Failed to fetch accessibility preferences" });
+    }
+  });
+
+  app.put('/api/accessibility/preferences', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const preferences = await accessibilityService.updatePreferences(userId, req.body);
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error updating accessibility preferences:", error);
+      res.status(500).json({ message: "Failed to update accessibility preferences" });
+    }
+  });
+
+  app.get('/api/accessibility/css', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const preferences = await accessibilityService.getUserPreferences(userId);
+      
+      if (preferences) {
+        const css = accessibilityService.generateAccessibilityCSS(preferences);
+        res.setHeader('Content-Type', 'text/css');
+        res.send(css);
+      } else {
+        res.setHeader('Content-Type', 'text/css');
+        res.send('/* No accessibility preferences found */');
+      }
+    } catch (error) {
+      console.error("Error generating accessibility CSS:", error);
+      res.status(500).json({ message: "Failed to generate accessibility CSS" });
+    }
+  });
+
+  // Enhanced Wearable Integration routes
+  app.post('/api/wearables/oura/connect', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { authCode } = req.body;
+      
+      const result = await wearableIntegrationsService.connectOuraRing(userId, authCode);
+      res.json(result);
+    } catch (error) {
+      console.error("Error connecting Oura Ring:", error);
+      res.status(500).json({ message: "Failed to connect Oura Ring" });
+    }
+  });
+
+  app.post('/api/wearables/pixel/connect', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { authCode } = req.body;
+      
+      const result = await wearableIntegrationsService.connectPixelWatch(userId, authCode);
+      res.json(result);
+    } catch (error) {
+      console.error("Error connecting Pixel Watch:", error);
+      res.status(500).json({ message: "Failed to connect Pixel Watch" });
+    }
+  });
+
+  app.get('/api/wearables/insights', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const days = parseInt(req.query.days as string) || 30;
+      
+      const insights = await wearableIntegrationsService.getWearableInsights(userId, days);
+      res.json(insights);
+    } catch (error) {
+      console.error("Error fetching wearable insights:", error);
+      res.status(500).json({ message: "Failed to fetch wearable insights" });
+    }
+  });
+
+  app.get('/api/wearables/data/enhanced', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { deviceType, dataType, days } = req.query;
+      
+      const data = await wearableIntegrationsService.getUserWearableData(
+        userId,
+        deviceType as string,
+        dataType as string,
+        parseInt(days as string) || 7
+      );
+      
+      res.json(data);
+    } catch (error) {
+      console.error("Error fetching enhanced wearable data:", error);
+      res.status(500).json({ message: "Failed to fetch enhanced wearable data" });
     }
   });
 

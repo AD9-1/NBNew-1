@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { ChatAssessmentService } from "./chatAssessments";
+import { aiGovernanceService } from "./aiGovernanceService";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
@@ -20,6 +21,8 @@ export async function generateChatResponse(
   subscriptionTier = "free"
 ): Promise<ChatResponse> {
   try {
+    const startTime = Date.now();
+    
     // Get relevant assessment questions for premium users
     const conversationContext = chatHistory.map(msg => msg.content);
     const relevantQuestions = ChatAssessmentService.getRelevantQuestions(conversationContext, subscriptionTier);
@@ -120,6 +123,25 @@ Always respond in the user's language if not English.`;
     });
 
     const result = JSON.parse(response.choices[0].message.content || "{}");
+    const responseTime = Date.now() - startTime;
+
+    // Log AI decision for governance and compliance
+    await aiGovernanceService.logAIDecision({
+      userId: chatHistory[0]?.userId || 'unknown', // Assuming userId is available in context
+      decisionType: 'response_generation',
+      prompt: userMessage,
+      response: result.content || '',
+      model: 'gpt-4o',
+      confidence: result.confidence || 0.8,
+      contextData: {
+        responseTime,
+        subscriptionTier,
+        language,
+        chatHistoryLength: chatHistory.length,
+        riskFactors: result.riskFactors || [],
+        sentiment: result.sentiment || 0
+      }
+    });
 
     // Ensure disclaimer is included in every response
     const content = result.content || "I'm here to listen and support you. How are you feeling right now? I am not a medical device or healthcare provider. For medical advice, please consult a licensed professional.";
