@@ -47,12 +47,12 @@ export class EmailService {
   }
 
   async sendEmergencyAlert(alertData: EmergencyEmailData) {
-    const subject = `🚨 URGENT: Mental Health Crisis Alert for ${alertData.userFirstName} ${alertData.userLastName}`;
+    const subject = `🚨 URGENT: Performance Wellness Alert for ${alertData.userFirstName} ${alertData.userLastName}`;
     
     const textContent = `
-URGENT MENTAL HEALTH CRISIS ALERT
+URGENT PERFORMANCE WELLNESS ALERT
 
-This is an automated emergency notification from NeuroBridge Mental Health Platform.
+This is an automated emergency notification from NeuroBridge Performance Wellness Platform.
 
 PERSON REQUIRING IMMEDIATE ATTENTION:
 Name: ${alertData.userFirstName} ${alertData.userLastName}
@@ -67,14 +67,14 @@ Risk Level: ${alertData.riskLevel.toUpperCase()}
 ${alertData.riskLevel === 'high' ? `
 ⚠️  HIGH RISK INDICATORS DETECTED ⚠️
 
-This individual has scored in the severe range on a standardized mental health assessment. 
+This individual has scored in the severe range on a standardized performance wellness assessment. 
 Immediate intervention may be required.
 
 RECOMMENDED IMMEDIATE ACTIONS:
 1. Contact ${alertData.userFirstName} immediately via phone or in person
-2. Assess for immediate safety and suicidal ideation
-3. Consider emergency services if imminent danger exists
-4. Provide crisis resources and professional mental health referrals
+2. Assess for immediate safety and wellness concerns
+3. Consider professional support services if urgent intervention is needed
+4. Provide crisis resources and professional wellness consultation referrals
 5. Stay with the person until professional help is available
 
 CRISIS RESOURCES:
@@ -88,35 +88,35 @@ This individual requires prompt attention and support. Please reach out within 2
 
 RECOMMENDED ACTIONS:
 1. Contact ${alertData.userFirstName} to check on their wellbeing
-2. Encourage professional mental health consultation
+2. Encourage professional performance wellness consultation
 3. Provide emotional support and crisis resources if needed
-4. Monitor for worsening symptoms
+4. Monitor for worsening performance indicators
 `}
 
 Dear ${alertData.emergencyContactName},
 
-You are receiving this notification because you are listed as the emergency contact for ${alertData.userFirstName} ${alertData.userLastName} on the NeuroBridge mental health platform.
+You are receiving this notification because you are listed as the emergency contact for ${alertData.userFirstName} ${alertData.userLastName} on the NeuroBridge performance wellness platform.
 
-Based on a recent mental health assessment, ${alertData.userFirstName} may require immediate support and intervention. Please reach out to them as soon as possible.
+Based on a recent performance wellness assessment, ${alertData.userFirstName} may require immediate support and intervention. Please reach out to them as soon as possible.
 
-This notification is sent automatically when someone scores in the severe range on standardized mental health screening tools. While these assessments are not diagnostic, they indicate a significant level of distress that warrants immediate attention.
+This notification is sent automatically when someone scores in the severe range on standardized performance wellness screening tools. While these assessments are not diagnostic, they indicate a significant level of concern that warrants immediate attention.
 
 Your quick response could be crucial in providing the support ${alertData.userFirstName} needs during this difficult time.
 
 If you believe ${alertData.userFirstName} is in immediate danger, please contact emergency services (911) immediately.
 
-For mental health crisis support:
+For performance wellness crisis support:
 • National Suicide Prevention Lifeline: 988
 • Crisis Text Line: Text HOME to 741741
 
 Thank you for being a trusted contact for ${alertData.userFirstName}.
 
 Best regards,
-NeuroBridge Crisis Response Team
+NeuroBridge Performance Wellness Team
 
 ---
-This is an automated message from NeuroBridge Mental Health Platform.
-If you have questions about this alert, please contact our crisis support team.
+This is an automated message from NeuroBridge Performance Wellness Platform.
+If you have questions about this alert, please contact our wellness support team.
 Time sent: ${new Date().toISOString()}
     `;
 

@@ -726,12 +726,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate PDF content
       const pdfContent = generateAssessmentPDF(assessment, userName);
       
-      // Set headers for PDF download
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="Performance-Wellness-Report-${new Date(assessment.completedAt).toISOString().split('T')[0]}.pdf"`);
-      
-      // For now, return as HTML that browsers can print as PDF
+      // Set headers for HTML that can be printed as PDF
       res.setHeader('Content-Type', 'text/html');
+      res.setHeader('Cache-Control', 'no-cache');
       res.send(pdfContent);
       
     } catch (error) {
