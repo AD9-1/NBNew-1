@@ -705,6 +705,173 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PDF generation endpoint for individual assessments
+  app.get('/api/assessments/:id/pdf', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const assessmentId = parseInt(req.params.id);
+      
+      // Get the specific assessment
+      const assessments = await storage.getAssessmentsByUserId(userId);
+      const assessment = assessments.find(a => a.id === assessmentId);
+      
+      if (!assessment) {
+        return res.status(404).json({ message: "Assessment not found" });
+      }
+      
+      // Get user info
+      const user = await storage.getUser(userId);
+      const userName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email : 'User';
+      
+      // Generate PDF content
+      const pdfContent = generateAssessmentPDF(assessment, userName);
+      
+      // Set headers for PDF download
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="Performance-Wellness-Report-${new Date(assessment.completedAt).toISOString().split('T')[0]}.pdf"`);
+      
+      // For now, return as HTML that browsers can print as PDF
+      res.setHeader('Content-Type', 'text/html');
+      res.send(pdfContent);
+      
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      res.status(500).json({ message: "Failed to generate PDF" });
+    }
+  });
+
+  // Function to generate PDF-formatted HTML content
+  function generateAssessmentPDF(assessment: any, userName: string): string {
+    const date = new Date(assessment.completedAt).toLocaleDateString();
+    const isChat = assessment.type === 'CHAT_ANALYSIS';
+    
+    const riskColor = {
+      none: '#10b981',
+      mild: '#f59e0b', 
+      moderate: '#f97316',
+      high: '#dc2626'
+    }[assessment.riskLevel] || '#6b7280';
+    
+    return `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Performance Wellness Report</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; color: #333; }
+            .header { text-align: center; border-bottom: 3px solid #7c3aed; padding-bottom: 20px; margin-bottom: 30px; }
+            .logo { font-size: 24px; font-weight: bold; color: #7c3aed; margin-bottom: 10px; }
+            .title { font-size: 20px; color: #374151; margin: 0; }
+            .user-info { background: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0; }
+            .assessment-overview { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+            .score-card { text-align: center; padding: 20px; border-radius: 12px; }
+            .score-number { font-size: 36px; font-weight: bold; margin-bottom: 5px; }
+            .risk-badge { display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: bold; color: white; margin: 10px 0; }
+            .section { margin: 30px 0; }
+            .section h3 { color: #7c3aed; border-left: 4px solid #7c3aed; padding-left: 10px; }
+            .responses { background: #fafafa; padding: 15px; border-radius: 8px; }
+            .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #6b7280; }
+            @media print { body { margin: 20px; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="logo">🧠 NeuroBridge</div>
+            <h1 class="title">Performance Wellness Assessment Report</h1>
+            <p style="margin: 10px 0 0 0; color: #6b7280;">Professional Performance Evaluation & Wellness Analysis</p>
+          </div>
+          
+          <div class="user-info">
+            <strong>Participant:</strong> ${userName}<br>
+            <strong>Assessment Date:</strong> ${date}<br>
+            <strong>Assessment Type:</strong> ${isChat ? 'AI Chat Analysis' : 'Structured Assessment (' + assessment.type + ')'}<br>
+            <strong>Report Generated:</strong> ${new Date().toLocaleDateString()}
+          </div>
+          
+          <div class="assessment-overview">
+            <div class="score-card" style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: white;">
+              <div class="score-number">${assessment.score}</div>
+              <div>Overall Performance Score</div>
+              <div style="font-size: 12px; opacity: 0.9; margin-top: 5px;">out of 100</div>
+            </div>
+            <div class="score-card" style="background: linear-gradient(135deg, ${riskColor}, ${riskColor}dd); color: white;">
+              <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">Performance Level</div>
+              <div class="risk-badge" style="background: rgba(255,255,255,0.2);">
+                ${assessment.riskLevel.toUpperCase()}
+              </div>
+              <div style="font-size: 12px; opacity: 0.9; margin-top: 5px;">Current Status</div>
+            </div>
+          </div>
+          
+          ${isChat ? `
+            <div class="section">
+              <h3>📊 Performance Analysis Summary</h3>
+              <div class="responses">
+                <p><strong>Analysis Method:</strong> AI-powered conversation pattern analysis</p>
+                <p><strong>Data Source:</strong> Chat interactions with NeuroBuddy performance assistant</p>
+                <p><strong>Evaluation Period:</strong> Recent conversation history</p>
+                <p><strong>Assessment Focus:</strong> Work performance indicators, engagement patterns, stress management, and adaptability metrics</p>
+              </div>
+            </div>
+          ` : `
+            <div class="section">
+              <h3>📋 Assessment Responses</h3>
+              <div class="responses">
+                ${Object.entries(assessment.responses || {}).map(([question, answer]) => 
+                  `<p><strong>Q:</strong> ${question}</p><p><strong>A:</strong> ${answer}</p><hr style="margin: 15px 0; border: none; border-top: 1px solid #e2e8f0;">`
+                ).join('')}
+              </div>
+            </div>
+          `}
+          
+          <div class="section">
+            <h3>📈 Performance Recommendations</h3>
+            <div class="responses">
+              <ul style="margin: 0; padding-left: 20px;">
+                ${assessment.riskLevel === 'high' ? `
+                  <li><strong>Priority:</strong> Consider consultation with a performance consultant for personalized strategies</li>
+                  <li><strong>Immediate:</strong> Implement stress management techniques and work-life balance practices</li>
+                  <li><strong>Support:</strong> Utilize available employee assistance programs or wellness resources</li>
+                ` : assessment.riskLevel === 'moderate' ? `
+                  <li><strong>Focus:</strong> Enhance current wellness practices and monitor progress regularly</li>
+                  <li><strong>Development:</strong> Consider skill-building in stress management and resilience</li>
+                  <li><strong>Balance:</strong> Maintain healthy work-life boundaries and self-care routines</li>
+                ` : `
+                  <li><strong>Maintenance:</strong> Continue current positive performance and wellness practices</li>
+                  <li><strong>Growth:</strong> Explore opportunities for further professional development</li>
+                  <li><strong>Sharing:</strong> Consider mentoring others in effective wellness strategies</li>
+                `}
+              </ul>
+            </div>
+          </div>
+          
+          <div class="section">
+            <h3>⚠️ Important Disclaimer</h3>
+            <div class="responses">
+              <p><strong>Professional Tool Notice:</strong> This assessment is designed as a wellness support tool and performance indicator. It is not intended as a substitute for professional consultation or expert advice.</p>
+              <p><strong>Privacy:</strong> This report contains confidential performance data and should be handled according to your organization's privacy policies.</p>
+              <p><strong>Action:</strong> If you have concerns about your performance or wellbeing, please consult with appropriate professional resources or your organization's support services.</p>
+            </div>
+          </div>
+          
+          <div class="footer">
+            <p>This report was generated by NeuroBridge Performance Wellness Platform on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}.</p>
+            <p>NeuroBridge - Empowering Performance Through Wellness Technology</p>
+          </div>
+          
+          <script>
+            // Auto-print when opened
+            window.onload = function() {
+              setTimeout(function() {
+                window.print();
+              }, 1000);
+            };
+          </script>
+        </body>
+      </html>
+    `;
+  }
+
   // Stress tracking routes
   app.post('/api/stress', isAuthenticated, async (req: any, res) => {
     try {

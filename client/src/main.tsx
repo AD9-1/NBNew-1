@@ -2482,7 +2482,10 @@ window.loadAssessments = async (): Promise<void> => {
               <div style="background: ${riskColors[assessment.riskLevel]}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 4px;">
                 ${assessment.riskLevel.toUpperCase()}
               </div>
-              <div style="font-size: 14px; font-weight: 600; color: #374151;">Score: ${assessment.score}</div>
+              <div style="font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">Score: ${assessment.score}</div>
+              <button onclick="downloadAssessmentPDF(${assessment.id})" style="background: #7c3aed; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 4px;">
+                📄 Download PDF
+              </button>
             </div>
           </div>
           
@@ -2522,6 +2525,66 @@ window.startAssessment = (type: string): void => {
   }
 };
 
+window.downloadAssessmentPDF = async (assessmentId: number): Promise<void> => {
+  try {
+    const button = document.querySelector(`button[onclick="downloadAssessmentPDF(${assessmentId})"]`) as HTMLButtonElement;
+    if (button) {
+      button.innerHTML = '⏳ Generating...';
+      button.disabled = true;
+    }
+    
+    const response = await fetch(`/api/assessments/${assessmentId}/pdf`);
+    
+    if (!response.ok) {
+      throw new Error('Failed to download PDF');
+    }
+    
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    
+    // Get assessment date for filename
+    const assessmentResponse = await fetch(`/api/assessments`);
+    if (assessmentResponse.ok) {
+      const assessments = await assessmentResponse.json();
+      const assessment = assessments.find((a: any) => a.id === assessmentId);
+      if (assessment) {
+        const date = new Date(assessment.completedAt).toISOString().split('T')[0];
+        const type = assessment.type === 'CHAT_ANALYSIS' ? 'Chat-Analysis' : assessment.type;
+        link.download = `Performance-Wellness-Report-${type}-${date}.pdf`;
+      } else {
+        link.download = `Performance-Wellness-Report-${assessmentId}.pdf`;
+      }
+    } else {
+      link.download = `Performance-Wellness-Report-${assessmentId}.pdf`;
+    }
+    
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+    
+    if (button) {
+      button.innerHTML = '✅ Downloaded!';
+      setTimeout(() => {
+        button.innerHTML = '📄 Download PDF';
+        button.disabled = false;
+      }, 2000);
+    }
+    
+  } catch (error) {
+    console.error('Error downloading PDF:', error);
+    alert('Failed to download PDF report. Please try again.');
+    
+    const button = document.querySelector(`button[onclick="downloadAssessmentPDF(${assessmentId})"]`) as HTMLButtonElement;
+    if (button) {
+      button.innerHTML = '📄 Download PDF';
+      button.disabled = false;
+    }
+  }
+};
+
 // Assign all functions to window for global access
 Object.assign(window, {
   showTab: tabManager.showTab.bind(tabManager),
@@ -2539,6 +2602,7 @@ Object.assign(window, {
   generateChatReport: window.generateChatReport,
   loadAssessments: window.loadAssessments,
   startAssessment: window.startAssessment,
+  downloadAssessmentPDF: window.downloadAssessmentPDF,
   refreshMonitoringStatus: brainHealthService.refreshMonitoringStatus.bind(brainHealthService),
   loadStressDashboard: brainHealthService.loadStressDashboard.bind(brainHealthService),
   connectEEGDevice: bluetoothService.connectEEGDevice.bind(bluetoothService),
