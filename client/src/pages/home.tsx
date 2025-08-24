@@ -85,6 +85,25 @@ export default function Home() {
           </CardContent>
         </Card>
 
+        <Card className="border-purple-200 hover:border-purple-400 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <span className="text-2xl" role="img" aria-label="Music">🎵</span>
+              <span>Adaptive Music</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-600 mb-4">
+              Personalized music therapy that adapts to your stress levels
+            </p>
+            <Button asChild className="w-full bg-purple-600 hover:bg-purple-700 transition-all duration-200 hover:shadow-md">
+              <Link href="/adaptive-music" data-testid="link-adaptive-music">
+                Listen Now
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+
         <Card className="border-success/20 hover:border-success/40 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1">
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
@@ -155,7 +174,7 @@ export default function Home() {
         </p>
         <div className="text-xs text-blue-700 bg-blue-100 rounded-lg p-3">
           <strong>Quick tip:</strong> Try the quick action widget in the bottom right corner for instant wellness tools, or use voice commands by clicking the accessibility panel.
-        </p>
+        </div>
       </div>
 
       {/* Quick Action Widget - Always visible */}

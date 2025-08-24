@@ -431,6 +431,63 @@ export const accessibilityPreferences = pgTable("accessibility_preferences", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Music preferences for adaptive background music
+export const musicPreferences = pgTable("music_preferences", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  preferredGenres: text("preferred_genres").array(), // array of music genres
+  favoriteArtists: text("favorite_artists").array(), // array of artist names
+  volumeLevel: integer("volume_level").default(50), // 0-100 scale
+  enableAdaptiveMusic: boolean("enable_adaptive_music").default(true),
+  ambientSoundsEnabled: boolean("ambient_sounds_enabled").default(true),
+  preferredTempo: varchar("preferred_tempo").default("medium"), // slow, medium, fast
+  moodBasedRecommendations: boolean("mood_based_recommendations").default(true),
+  stressReductionMode: boolean("stress_reduction_mode").default(true),
+  binauralBeats: boolean("binaural_beats").default(false),
+  naturesSounds: boolean("natures_sounds").default(true),
+  instrumentalOnly: boolean("instrumental_only").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Music sessions tracking
+export const musicSessions = pgTable("music_sessions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  trackName: varchar("track_name").notNull(),
+  artist: varchar("artist"),
+  genre: varchar("genre"),
+  duration: integer("duration"), // in seconds
+  playedAt: timestamp("played_at").defaultNow(),
+  stressLevelBefore: integer("stress_level_before"), // 1-10 scale
+  stressLevelAfter: integer("stress_level_after"), // 1-10 scale
+  moodBefore: integer("mood_before"), // 1-5 scale
+  moodAfter: integer("mood_after"), // 1-5 scale
+  sessionType: varchar("session_type").default("background"), // background, focused, meditation
+  effectiveness: integer("effectiveness"), // 1-5 rating from user
+  completed: boolean("completed").default(false),
+});
+
+// Adaptive music recommendations
+export const musicRecommendations = pgTable("music_recommendations", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  trackName: varchar("track_name").notNull(),
+  artist: varchar("artist"),
+  genre: varchar("genre"),
+  recommendationType: varchar("recommendation_type").notNull(), // stress_reduction, mood_boost, focus, sleep
+  stressLevelTarget: integer("stress_level_target"), // intended stress level
+  moodTarget: integer("mood_target"), // intended mood level
+  confidence: decimal("confidence", { precision: 3, scale: 2 }), // 0.00-1.00
+  reasons: text("reasons").array(), // array of recommendation reasons
+  playedCount: integer("played_count").default(0),
+  lastPlayed: timestamp("last_played"),
+  userFeedback: integer("user_feedback"), // 1-5 rating
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   assessments: many(assessments),
@@ -452,6 +509,9 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   aiDecisions: many(aiDecisions),
   mfa: one(userMFA),
   accessibilityPreferences: one(accessibilityPreferences),
+  musicPreferences: one(musicPreferences),
+  musicSessions: many(musicSessions),
+  musicRecommendations: many(musicRecommendations),
 }));
 
 export const assessmentsRelations = relations(assessments, ({ one, many }) => ({
@@ -530,6 +590,18 @@ export const userMFARelations = relations(userMFA, ({ one }) => ({
 
 export const accessibilityPreferencesRelations = relations(accessibilityPreferences, ({ one }) => ({
   user: one(users, { fields: [accessibilityPreferences.userId], references: [users.id] }),
+}));
+
+export const musicPreferencesRelations = relations(musicPreferences, ({ one }) => ({
+  user: one(users, { fields: [musicPreferences.userId], references: [users.id] }),
+}));
+
+export const musicSessionsRelations = relations(musicSessions, ({ one }) => ({
+  user: one(users, { fields: [musicSessions.userId], references: [users.id] }),
+}));
+
+export const musicRecommendationsRelations = relations(musicRecommendations, ({ one }) => ({
+  user: one(users, { fields: [musicRecommendations.userId], references: [users.id] }),
 }));
 
 export const cognitiveScreeningRelations = relations(cognitiveScreening, ({ one }) => ({
@@ -781,6 +853,32 @@ export const insertAccessibilityPreferencesSchema = createInsertSchema(accessibi
   createdAt: true,
   updatedAt: true,
 });
+
+// Music-related insert schemas
+export const insertMusicPreferencesSchema = createInsertSchema(musicPreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMusicSessionSchema = createInsertSchema(musicSessions).omit({
+  id: true,
+  playedAt: true,
+});
+
+export const insertMusicRecommendationSchema = createInsertSchema(musicRecommendations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Music-related types
+export type MusicPreferences = typeof musicPreferences.$inferSelect;
+export type InsertMusicPreferences = z.infer<typeof insertMusicPreferencesSchema>;
+export type MusicSession = typeof musicSessions.$inferSelect;
+export type InsertMusicSession = z.infer<typeof insertMusicSessionSchema>;
+export type MusicRecommendation = typeof musicRecommendations.$inferSelect;
+export type InsertMusicRecommendation = z.infer<typeof insertMusicRecommendationSchema>;
 
 // New table types
 export type AiDecision = typeof aiDecisions.$inferSelect;

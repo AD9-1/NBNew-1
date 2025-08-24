@@ -14,6 +14,7 @@ import { aiGovernanceService } from "./services/aiGovernanceService";
 import { mfaService } from "./services/mfaService";
 import { accessibilityService } from "./services/accessibilityService";
 import { wearableIntegrationsService } from "./services/wearableIntegrationsService";
+import { adaptiveMusicService } from "./services/musicService";
 import {
   PHQ9_QUESTIONS,
   GAD7_QUESTIONS,
@@ -30,6 +31,8 @@ import {
   insertStressLevelSchema,
   insertMeditationSessionSchema,
   insertWearableDataSchema,
+  type InsertMusicPreferences,
+  type InsertMusicSession,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -208,6 +211,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error with Apple HealthKit:', error);
       res.status(500).json({ message: 'Apple HealthKit integration requires iOS app' });
+    }
+  });
+
+  // Music API routes
+  app.get('/api/music/preferences', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const preferences = await adaptiveMusicService.getMusicPreferences(userId);
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error fetching music preferences:", error);
+      res.status(500).json({ message: "Failed to fetch music preferences" });
+    }
+  });
+
+  app.put('/api/music/preferences', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const updates: Partial<InsertMusicPreferences> = req.body;
+      
+      const updatedPreferences = await adaptiveMusicService.updateMusicPreferences(userId, updates);
+      res.json(updatedPreferences);
+    } catch (error) {
+      console.error("Error updating music preferences:", error);
+      res.status(500).json({ message: "Failed to update music preferences" });
+    }
+  });
+
+  app.get('/api/music/recommendations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const recommendations = await adaptiveMusicService.getAdaptiveRecommendations(userId);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error fetching music recommendations:", error);
+      res.status(500).json({ message: "Failed to fetch recommendations" });
+    }
+  });
+
+  app.get('/api/music/stress-analysis', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const analysis = await adaptiveMusicService.analyzeStressLevel(userId);
+      res.json(analysis);
+    } catch (error) {
+      console.error("Error analyzing stress level:", error);
+      res.status(500).json({ message: "Failed to analyze stress level" });
+    }
+  });
+
+  app.post('/api/music/sessions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const sessionData: InsertMusicSession = {
+        ...req.body,
+        userId
+      };
+      
+      const session = await adaptiveMusicService.recordMusicSession(sessionData);
+      res.json(session);
+    } catch (error) {
+      console.error("Error recording music session:", error);
+      res.status(500).json({ message: "Failed to record music session" });
+    }
+  });
+
+  app.get('/api/music/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const limit = parseInt(req.query.limit as string) || 20;
+      
+      const history = await adaptiveMusicService.getMusicHistory(userId, limit);
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching music history:", error);
+      res.status(500).json({ message: "Failed to fetch music history" });
+    }
+  });
+
+  app.put('/api/music/recommendations/:id/feedback', isAuthenticated, async (req: any, res) => {
+    try {
+      const recommendationId = parseInt(req.params.id);
+      const { userFeedback } = req.body;
+      
+      await adaptiveMusicService.updateRecommendationFeedback(recommendationId, userFeedback);
+      res.json({ message: "Feedback recorded successfully" });
+    } catch (error) {
+      console.error("Error recording feedback:", error);
+      res.status(500).json({ message: "Failed to record feedback" });
+    }
+  });
+
+  app.get('/api/music/analytics', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const analytics = await adaptiveMusicService.getMusicEffectivenessAnalytics(userId);
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching music analytics:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
     }
   });
 
