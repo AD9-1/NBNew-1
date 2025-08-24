@@ -199,7 +199,7 @@ export default function Meditation() {
           <CardTitle>Recent Sessions</CardTitle>
         </CardHeader>
         <CardContent>
-          {sessions.length === 0 ? (
+          {(sessions as MeditationSession[]).length === 0 ? (
             <div className="text-center py-8">
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i className="fas fa-leaf text-gray-400 text-xl"></i>
@@ -224,7 +224,7 @@ export default function Meditation() {
                     <div>
                       <p className="font-medium text-gray-900">{session.sessionName}</p>
                       <p className="text-sm text-gray-500">
-                        {new Date(session.startedAt).toLocaleDateString()} • {formatDuration(session.duration)}
+                        {session.startedAt ? new Date(session.startedAt).toLocaleDateString() : 'Recent'} • {formatDuration(session.duration)}
                       </p>
                     </div>
                   </div>
