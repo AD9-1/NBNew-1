@@ -1801,13 +1801,13 @@ window.upgradeToPremium = (): void => {
       transform: scale(0.9);
       transition: transform 0.3s ease;
     ">
-      <div style="font-size: 4rem; margin-bottom: 1rem;">🚧</div>
+      <div style="font-size: 4rem; margin-bottom: 1rem;">💳</div>
       <h2 style="margin: 0 0 1rem 0; font-size: 1.8rem; font-weight: 600; color: #1f2937;">
-        Payment Integration Coming Soon!
+        Premium Feature Access
       </h2>
       <p style="margin: 0 0 2rem 0; color: #6b7280; line-height: 1.6;">
-        We're working on integrating secure payment processing with Stripe. 
-        Premium features will be available soon with subscription management.
+        This feature requires a Premium subscription. 
+        Upgrade now to unlock advanced mental health tools and unlimited AI support.
       </p>
       <button onclick="document.body.removeChild(this.closest('div').parentElement)" style="
         background: linear-gradient(135deg, #3b82f6, #1d4ed8);

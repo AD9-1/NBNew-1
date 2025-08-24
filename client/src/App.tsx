@@ -6,6 +6,7 @@ import Navigation from "@/components/Navigation";
 import Home from "@/pages/home";
 import Chat from "@/pages/chat";
 import Pricing from "@/pages/pricing";
+import Checkout from "@/pages/checkout";
 import StressTracking from "@/pages/stress-tracking";
 import Meditation from "@/pages/meditation";
 import ClinicianDashboard from "@/pages/clinician-dashboard";
@@ -23,6 +24,7 @@ function AuthenticatedApp() {
         <Route path="/" component={Home} />
         <Route path="/chat" component={Chat} />
         <Route path="/pricing" component={Pricing} />
+        <Route path="/checkout" component={Checkout} />
         <Route path="/stress" component={StressTracking} />
         <Route path="/meditation" component={Meditation} />
         <Route path="/music" component={AdaptiveMusic} />

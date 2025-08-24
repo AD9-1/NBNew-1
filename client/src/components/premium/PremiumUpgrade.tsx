@@ -48,12 +48,13 @@ export default function PremiumUpgrade() {
     onSuccess: (data) => {
       // Redirect to Stripe Checkout or handle payment
       if (data.clientSecret) {
-        // For now, show success message. In production, redirect to Stripe Checkout
+        // Redirect to checkout page with payment details
+        window.location.href = `/checkout?client_secret=${data.clientSecret}&subscription_id=${data.subscriptionId}`;
+      } else {
         toast({
           title: "Payment Processing",
-          description: "Redirecting to secure payment...",
+          description: "Setting up your premium subscription...",
         });
-        // window.location.href = `/checkout?client_secret=${data.clientSecret}`;
       }
       queryClient.invalidateQueries({ queryKey: ['/api/subscription/status'] });
     },

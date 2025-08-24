@@ -1,73 +1,66 @@
-// Mock Stripe for now until package installation is fixed
-interface MockStripe {
-  customers: {
-    create(params: any): Promise<any>;
-  };
-  subscriptions: {
-    create(params: any): Promise<any>;
-    retrieve(id: string): Promise<any>;
-    update(id: string, params: any): Promise<any>;
-  };
-  webhooks: {
-    constructEvent(body: string, signature: string, secret: string): any;
-  };
-  billingPortal: {
-    sessions: {
-      create(params: any): Promise<any>;
-    };
-  };
-}
-
-const mockStripe: MockStripe = {
-  customers: {
-    async create(params: any) {
-      return { id: `cus_mock_${Date.now()}`, ...params };
-    }
-  },
-  subscriptions: {
-    async create(params: any) {
-      return {
-        id: `sub_mock_${Date.now()}`,
-        status: 'active',
-        current_period_end: Math.floor(Date.now() / 1000) + (30 * 24 * 60 * 60),
-        latest_invoice: {
-          payment_intent: {
-            client_secret: `pi_mock_${Date.now()}_secret`
-          }
-        },
-        ...params
-      };
-    },
-    async retrieve(id: string) {
-      return {
-        id,
-        status: 'active',
-        current_period_end: Math.floor(Date.now() / 1000) + (30 * 24 * 60 * 60),
-        cancel_at_period_end: false
-      };
-    },
-    async update(id: string, params: any) {
-      return { id, ...params };
-    }
-  },
-  webhooks: {
-    constructEvent(body: string, signature: string, secret: string) {
-      return { type: 'mock_event', data: { object: {} } };
-    }
-  },
-  billingPortal: {
-    sessions: {
-      async create(params: any) {
-        return { url: 'https://billing.stripe.com/mock' };
-      }
-    }
-  }
-};
-
 import { db } from "../db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { storage } from "../storage";
+
+// Lightweight Stripe API integration using fetch
+class StripeAPI {
+  private static baseUrl = 'https://api.stripe.com/v1';
+  private static apiKey = process.env.STRIPE_SECRET_KEY;
+
+  static async request(endpoint: string, method: string = 'GET', data?: any) {
+    if (!this.apiKey) {
+      throw new Error('STRIPE_SECRET_KEY environment variable is required');
+    }
+
+    const url = `${this.baseUrl}${endpoint}`;
+    const headers: Record<string, string> = {
+      'Authorization': `Bearer ${this.apiKey}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    };
+
+    let body;
+    if (data && method !== 'GET') {
+      body = new URLSearchParams(data).toString();
+    }
+
+    const response = await fetch(url, {
+      method,
+      headers,
+      body,
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Stripe API error: ${error}`);
+    }
+
+    return response.json();
+  }
+
+  static async createCustomer(params: any) {
+    return this.request('/customers', 'POST', params);
+  }
+
+  static async createSubscription(params: any) {
+    return this.request('/subscriptions', 'POST', {
+      ...params,
+      'expand[]': 'latest_invoice.payment_intent',
+    });
+  }
+
+  static async retrieveSubscription(id: string) {
+    return this.request(`/subscriptions/${id}`);
+  }
+
+  static async updateSubscription(id: string, params: any) {
+    return this.request(`/subscriptions/${id}`, 'POST', params);
+  }
+
+  static async createBillingPortalSession(params: any) {
+    return this.request('/billing_portal/sessions', 'POST', params);
+  }
+}
 
 export class StripeService {
   /**
@@ -82,12 +75,10 @@ export class StripeService {
       }
 
       // Create new Stripe customer
-      const customer = await mockStripe.customers.create({
+      const customer = await StripeAPI.createCustomer({
         email,
         name: name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
-        metadata: {
-          userId: userId
-        }
+        'metadata[userId]': userId
       });
 
       // Update user with Stripe customer ID
@@ -111,7 +102,7 @@ export class StripeService {
    */
   static async createPremiumSubscription(
     userId: string, 
-    priceId: string = "price_premium_monthly" // Default price ID
+    priceId: string = "price_premium_monthly"
   ): Promise<{
     subscriptionId: string;
     clientSecret: string;
@@ -132,27 +123,28 @@ export class StripeService {
 
       // Check if user already has an active subscription
       if (user.stripeSubscriptionId) {
-        const existingSubscription = await mockStripe.subscriptions.retrieve(user.stripeSubscriptionId);
-        if (existingSubscription.status === 'active') {
-          return {
-            subscriptionId: existingSubscription.id,
-            clientSecret: (existingSubscription.latest_invoice as Stripe.Invoice)?.payment_intent?.client_secret || '',
-            customerId
-          };
+        try {
+          const existingSubscription = await StripeAPI.retrieveSubscription(user.stripeSubscriptionId);
+          if (existingSubscription.status === 'active') {
+            return {
+              subscriptionId: existingSubscription.id,
+              clientSecret: existingSubscription.latest_invoice?.payment_intent?.client_secret || '',
+              customerId
+            };
+          }
+        } catch (error) {
+          console.log("Existing subscription not found, creating new one");
         }
       }
 
       // Create new subscription
-      const subscription = await mockStripe.subscriptions.create({
+      const subscription = await StripeAPI.createSubscription({
         customer: customerId,
-        items: [{ price: priceId }],
+        'items[0][price]': priceId,
         payment_behavior: 'default_incomplete',
-        payment_settings: { save_default_payment_method: 'on_subscription' },
-        expand: ['latest_invoice.payment_intent'],
-        metadata: {
-          userId: userId,
-          tier: 'premium'
-        }
+        'payment_settings[save_default_payment_method]': 'on_subscription',
+        'metadata[userId]': userId,
+        'metadata[tier]': 'premium'
       });
 
       // Update user record
@@ -166,12 +158,11 @@ export class StripeService {
         })
         .where(eq(users.id, userId));
 
-      const invoice = subscription.latest_invoice as Stripe.Invoice;
-      const paymentIntent = invoice.payment_intent as Stripe.PaymentIntent;
+      const clientSecret = subscription.latest_invoice?.payment_intent?.client_secret || '';
 
       return {
         subscriptionId: subscription.id,
-        clientSecret: paymentIntent.client_secret || '',
+        clientSecret,
         customerId
       };
     } catch (error) {
@@ -200,7 +191,7 @@ export class StripeService {
         };
       }
 
-      const subscription = await mockStripe.subscriptions.retrieve(user.stripeSubscriptionId);
+      const subscription = await StripeAPI.retrieveSubscription(user.stripeSubscriptionId);
       
       return {
         isActive: subscription.status === 'active',
@@ -229,7 +220,7 @@ export class StripeService {
         return false;
       }
 
-      await mockStripe.subscriptions.update(user.stripeSubscriptionId, {
+      await StripeAPI.updateSubscription(user.stripeSubscriptionId, {
         cancel_at_period_end: true
       });
 
@@ -250,75 +241,6 @@ export class StripeService {
   }
 
   /**
-   * Handle Stripe webhooks
-   */
-  static async handleWebhook(
-    body: string,
-    signature: string
-  ): Promise<void> {
-    const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
-    
-    let event: Stripe.Event;
-    
-    try {
-      event = mockStripe.webhooks.constructEvent(body, signature, endpointSecret!);
-    } catch (err) {
-      throw new Error(`Webhook signature verification failed.`);
-    }
-
-    switch (event.type) {
-      case 'customer.subscription.updated':
-      case 'customer.subscription.deleted': {
-        const subscription = event.data.object as Stripe.Subscription;
-        await this.updateSubscriptionFromWebhook(subscription);
-        break;
-      }
-      case 'invoice.payment_succeeded': {
-        const invoice = event.data.object as Stripe.Invoice;
-        if (invoice.subscription) {
-          const subscription = await mockStripe.subscriptions.retrieve(invoice.subscription as string);
-          await this.updateSubscriptionFromWebhook(subscription);
-        }
-        break;
-      }
-      case 'invoice.payment_failed': {
-        const invoice = event.data.object as Stripe.Invoice;
-        if (invoice.subscription) {
-          // Handle failed payment
-          console.log(`Payment failed for subscription: ${invoice.subscription}`);
-        }
-        break;
-      }
-    }
-  }
-
-  /**
-   * Update subscription status from webhook
-   */
-  private static async updateSubscriptionFromWebhook(subscription: Stripe.Subscription): Promise<void> {
-    try {
-      const userId = subscription.metadata.userId;
-      if (!userId) return;
-
-      const subscriptionStatus = subscription.status;
-      const tier = subscriptionStatus === 'active' ? 'premium' : 'free';
-
-      await db
-        .update(users)
-        .set({
-          subscriptionTier: tier,
-          subscriptionStatus: subscriptionStatus,
-          subscriptionExpiresAt: new Date(subscription.current_period_end * 1000),
-          updatedAt: new Date()
-        })
-        .where(eq(users.id, userId));
-
-    } catch (error) {
-      console.error("Error updating subscription from webhook:", error);
-    }
-  }
-
-  /**
    * Get billing portal URL
    */
   static async createBillingPortalSession(
@@ -331,7 +253,7 @@ export class StripeService {
         throw new Error("No Stripe customer found");
       }
 
-      const session = await mockStripe.billingPortal.sessions.create({
+      const session = await StripeAPI.createBillingPortalSession({
         customer: user.stripeCustomerId,
         return_url: returnUrl,
       });
@@ -354,7 +276,6 @@ export class StripeService {
     interval: string;
     features: string[];
   }>> {
-    // For now, return hardcoded plans. In production, you'd fetch from Stripe
     return [
       {
         id: 'price_premium_monthly',

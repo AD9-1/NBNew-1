@@ -1716,6 +1716,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Verify payment completion
+  app.post('/api/verify-payment', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { clientSecret, subscriptionId } = req.body;
+      
+      // For now, simulate payment verification
+      // In production, you'd verify with Stripe
+      const user = await storage.getUser(userId);
+      if (user?.stripeSubscriptionId === subscriptionId) {
+        res.json({ success: true, verified: true });
+      } else {
+        res.status(400).json({ success: false, message: "Payment verification failed" });
+      }
+    } catch (error) {
+      console.error("Error verifying payment:", error);
+      res.status(500).json({ success: false, message: "Failed to verify payment" });
+    }
+  });
+
   // Stripe webhooks endpoint (public, no auth)
   app.post('/api/webhooks/stripe', async (req, res) => {
     const signature = req.headers['stripe-signature'] as string;
