@@ -619,6 +619,7 @@ const tabManager = {
             <div style="text-align: center; color: #6b7280; padding: 2rem;">
               <div style="font-size: 32px; margin-bottom: 0.5rem;">💬</div>
               <div style="font-size: 14px;">Start chatting with NeuroBuddy to generate your first performance analysis report</div>
+              <button onclick="window.location.reload()" style="background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 12px;">🔄 Refresh Reports</button>
               <button onclick="window.showTab('chat')" style="background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 1rem; font-weight: 600;">
                 Start Conversation
               </button>
@@ -2434,6 +2435,7 @@ window.loadAssessments = async (): Promise<void> => {
           <div style="font-size: 48px; margin-bottom: 1rem;">📋</div>
           <div style="font-size: 16px; margin-bottom: 0.5rem;">No assessments completed yet</div>
           <div style="font-size: 14px;">Start your first assessment above to begin tracking your wellness performance</div>
+          <button onclick="window.location.href='/api/login'" style="background: #0ea5e9; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-top: 16px; display: flex; align-items: center; gap: 8px;">🔐 Re-authenticate Access</button>
         </div>
       `;
       return;

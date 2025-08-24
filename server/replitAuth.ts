@@ -138,7 +138,14 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  // Debug logging for authentication issues
+  if (!req.isAuthenticated()) {
+    console.log('[Auth] Request not authenticated');
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  
+  if (!user || !user.expires_at) {
+    console.log('[Auth] User or expires_at missing:', { user: !!user, expires_at: user?.expires_at });
     return res.status(401).json({ message: "Unauthorized" });
   }
 
@@ -146,6 +153,8 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   if (now <= user.expires_at) {
     return next();
   }
+  
+  console.log('[Auth] Token expired, attempting refresh:', { now, expires_at: user.expires_at });
 
   const refreshToken = user.refresh_token;
   if (!refreshToken) {
@@ -157,8 +166,10 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
+    console.log('[Auth] Token refreshed successfully');
     return next();
   } catch (error) {
+    console.error('[Auth] Token refresh failed:', error);
     res.status(401).json({ message: "Unauthorized" });
     return;
   }
