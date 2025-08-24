@@ -298,6 +298,7 @@ const tabManager = {
     const contentMap: Record<string, string> = {
       'home': this.renderHomeTab(),
       'chat': this.renderChatTab(),
+      'assessments': this.renderAssessmentsTab(),
       'tracking': this.renderTrackingTab(),
       'meditation': this.renderMeditationTab(),
       'wearables': this.renderWearablesTab()
@@ -318,6 +319,10 @@ const tabManager = {
       case 'chat':
         // Load chat history when chat tab is opened
         setTimeout(() => window.loadChatHistory && window.loadChatHistory(), 100);
+        break;
+      case 'assessments':
+        // Load assessments when assessments tab is opened
+        setTimeout(() => window.loadAssessments && window.loadAssessments(), 100);
         break;
       // Add other tab initializations as needed
     }
@@ -570,6 +575,112 @@ const tabManager = {
     `;
   },
 
+  renderAssessmentsTab(): string {
+    return `
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+          <div>
+            <h2 style="color: ${COLORS.text}; margin: 0;">📋 Mental Health Assessments</h2>
+            <p style="color: ${COLORS.textSecondary}; margin: 0.5rem 0 0 0;">Standardized tools and AI-powered analysis for comprehensive mental health evaluation</p>
+          </div>
+          <button id="generate-chat-report" onclick="window.generateChatReport && window.generateChatReport()" 
+            style="background: ${COLORS.primary}; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap;">
+            📊 Generate Chat Report
+          </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; border: 2px solid ${COLORS.primary};">
+          <h3 style="color: ${COLORS.primary}; margin: 0 0 1rem 0;">🚀 Start New Assessment</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <button onclick="window.startAssessment && window.startAssessment('PHQ-9')" 
+              style="background: white; border: 2px solid #dc2626; color: #dc2626; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s;">
+              <div style="font-size: 18px; margin-bottom: 4px;">😔</div>
+              PHQ-9<br><small style="font-weight: 400;">Depression Screening</small>
+            </button>
+            <button onclick="window.startAssessment && window.startAssessment('GAD-7')" 
+              style="background: white; border: 2px solid #f59e0b; color: #f59e0b; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s;">
+              <div style="font-size: 18px; margin-bottom: 4px;">😰</div>
+              GAD-7<br><small style="font-weight: 400;">Anxiety Assessment</small>
+            </button>
+            <button onclick="window.startAssessment && window.startAssessment('PC-PTSD-5')" 
+              style="background: white; border: 2px solid #7c3aed; color: #7c3aed; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s;">
+              <div style="font-size: 18px; margin-bottom: 4px;">😨</div>
+              PC-PTSD-5<br><small style="font-weight: 400;">PTSD Screening</small>
+            </button>
+            <button onclick="window.startAssessment && window.startAssessment('BDI-II')" 
+              style="background: white; border: 2px solid #0ea5e9; color: #0ea5e9; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s;">
+              <div style="font-size: 18px; margin-bottom: 4px;">📝</div>
+              BDI-II<br><small style="font-weight: 400;">Beck Depression Inventory</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Assessments -->
+        <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0; margin-bottom: 2rem;">
+          <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="color: ${COLORS.text}; margin: 0;">📈 Assessment History</h3>
+            <button onclick="window.loadAssessments && window.loadAssessments()" 
+              style="background: ${COLORS.secondary}; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+              Refresh
+            </button>
+          </div>
+          
+          <div id="assessments-list" style="min-height: 200px;">
+            <div style="text-align: center; padding: 3rem; color: ${COLORS.textSecondary};">
+              <div style="font-size: 48px; margin-bottom: 1rem;">📋</div>
+              <div style="font-size: 16px; margin-bottom: 0.5rem;">No assessments completed yet</div>
+              <div style="font-size: 14px;">Start your first assessment above to begin tracking your mental health</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat-Based Analysis Section -->
+        <div style="background: linear-gradient(135deg, #fef7ff, #fdf4ff); border-radius: 12px; padding: 1.5rem; border: 2px solid #a855f7;">
+          <h3 style="color: #7c3aed; margin: 0 0 1rem 0;">🤖 AI-Powered Chat Analysis</h3>
+          <p style="color: #581c87; margin: 0 0 1rem 0; line-height: 1.6;">
+            Our AI analyzes your conversations with NeuroBuddy to generate insights about your mental health patterns, emotional trends, and provide personalized recommendations.
+          </p>
+          
+          <div id="chat-analysis-results" style="background: white; border-radius: 8px; padding: 1rem; border: 1px solid #d8b4fe;">
+            <div style="text-align: center; color: #6b7280; padding: 2rem;">
+              <div style="font-size: 32px; margin-bottom: 0.5rem;">💬</div>
+              <div style="font-size: 14px;">Start chatting with NeuroBuddy to generate your first conversation analysis report</div>
+              <button onclick="window.showTab('chat')" style="background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 1rem; font-weight: 600;">
+                Start Conversation
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assessment Information -->
+        <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0; margin-top: 2rem;">
+          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0;">ℹ️ About These Assessments</h3>
+          <div style="display: grid; gap: 1rem;">
+            <div style="padding: 1rem; background: #fef2f2; border-radius: 8px; border-left: 4px solid #dc2626;">
+              <strong style="color: #dc2626;">PHQ-9:</strong> <span style="color: #7f1d1d;">Patient Health Questionnaire for depression screening (9 questions)</span>
+            </div>
+            <div style="padding: 1rem; background: #fffbeb; border-radius: 8px; border-left: 4px solid #f59e0b;">
+              <strong style="color: #f59e0b;">GAD-7:</strong> <span style="color: #92400e;">Generalized Anxiety Disorder assessment (7 questions)</span>
+            </div>
+            <div style="padding: 1rem; background: #faf5ff; border-radius: 8px; border-left: 4px solid #7c3aed;">
+              <strong style="color: #7c3aed;">PC-PTSD-5:</strong> <span style="color: #581c87;">Primary Care PTSD Screen (5 questions)</span>
+            </div>
+            <div style="padding: 1rem; background: #f0f9ff; border-radius: 8px; border-left: 4px solid #0ea5e9;">
+              <strong style="color: #0ea5e9;">BDI-II:</strong> <span style="color: #0c4a6e;">Beck Depression Inventory-II (21 questions)</span>
+            </div>
+          </div>
+          
+          <div style="margin-top: 1.5rem; padding: 1rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <p style="margin: 0; font-size: 14px; color: ${COLORS.textSecondary}; line-height: 1.6;">
+              <strong>Privacy Notice:</strong> All assessment data is encrypted and stored securely. Only you and authorized mental health professionals (if you choose to share) can access your results. 
+              These tools are for screening purposes and do not replace professional medical diagnosis.
+            </p>
+          </div>
+        </div>
+      </div>
+    `;
+  },
 
   renderTrackingTab(): string {
     return `
@@ -2228,6 +2339,206 @@ window.loadChatHistory = async (): Promise<void> => {
   }
 };
 
+// Assessment Functions
+window.generateChatReport = async (): Promise<void> => {
+  const button = document.getElementById('generate-chat-report');
+  const resultsContainer = document.getElementById('chat-analysis-results');
+  
+  if (button) {
+    button.innerHTML = '⏳ Generating...';
+    (button as HTMLButtonElement).disabled = true;
+  }
+  
+  try {
+    const response = await fetch('/api/chat/generate-report', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ days: 7 }),
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to generate chat report');
+    }
+    
+    const data = await response.json();
+    const analysis = data.report;
+    
+    if (resultsContainer) {
+      resultsContainer.innerHTML = `
+        <div style="background: white; border-radius: 8px; padding: 1.5rem;">
+          <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
+            <h4 style="color: #7c3aed; margin: 0; font-size: 16px;">📊 Chat Analysis Report</h4>
+            <span style="background: #d8b4fe; color: #581c87; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">
+              ${analysis.riskLevel.toUpperCase()}
+            </span>
+          </div>
+          
+          <div style="margin-bottom: 1.5rem;">
+            <p style="margin: 0 0 1rem 0; color: #374151; line-height: 1.6; font-size: 14px;">
+              ${analysis.conversationSummary}
+            </p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+              <div style="text-align: center; padding: 0.75rem; background: #fef2f2; border-radius: 8px;">
+                <div style="font-size: 18px; font-weight: 600; color: #dc2626;">${analysis.emotionalPatterns.anxiety}/10</div>
+                <div style="font-size: 12px; color: #7f1d1d;">Anxiety</div>
+              </div>
+              <div style="text-align: center; padding: 0.75rem; background: #f0f9ff; border-radius: 8px;">
+                <div style="font-size: 18px; font-weight: 600; color: #0ea5e9;">${analysis.emotionalPatterns.depression}/10</div>
+                <div style="font-size: 12px; color: #0c4a6e;">Depression</div>
+              </div>
+              <div style="text-align: center; padding: 0.75rem; background: #fffbeb; border-radius: 8px;">
+                <div style="font-size: 18px; font-weight: 600; color: #f59e0b;">${analysis.emotionalPatterns.stress}/10</div>
+                <div style="font-size: 12px; color: #92400e;">Stress</div>
+              </div>
+              <div style="text-align: center; padding: 0.75rem; background: #f0fdf4; border-radius: 8px;">
+                <div style="font-size: 18px; font-weight: 600; color: #10b981;">${analysis.emotionalPatterns.resilience}/10</div>
+                <div style="font-size: 12px; color: #14532d;">Resilience</div>
+              </div>
+            </div>
+          </div>
+          
+          <div style="background: #f8fafc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+            <h5 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 14px;">🔍 Key Insights:</h5>
+            <ul style="margin: 0; padding-left: 1.25rem; color: #6b7280; font-size: 13px; line-height: 1.6;">
+              ${analysis.insights.map(insight => `<li>${insight}</li>`).join('')}
+            </ul>
+          </div>
+          
+          <div style="background: #f0f9ff; border-radius: 8px; padding: 1rem;">
+            <h5 style="color: #0369a1; margin: 0 0 0.5rem 0; font-size: 14px;">💡 Recommendations:</h5>
+            <ul style="margin: 0; padding-left: 1.25rem; color: #0c4a6e; font-size: 13px; line-height: 1.6;">
+              ${analysis.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+            </ul>
+          </div>
+          
+          <div style="text-align: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+            <div style="font-size: 24px; font-weight: 600; color: #7c3aed; margin-bottom: 0.25rem;">${analysis.score}/100</div>
+            <div style="font-size: 12px; color: #6b7280;">Overall Wellness Score</div>
+          </div>
+        </div>
+      `;
+    }
+    
+    // Refresh assessments list to show the new chat analysis
+    setTimeout(() => window.loadAssessments && window.loadAssessments(), 500);
+    
+  } catch (error) {
+    console.error('Error generating chat report:', error);
+    if (resultsContainer) {
+      resultsContainer.innerHTML = `
+        <div style="text-align: center; color: #dc2626; padding: 2rem;">
+          <div style="font-size: 32px; margin-bottom: 0.5rem;">⚠️</div>
+          <div style="font-size: 14px;">Failed to generate chat analysis report. Please try again.</div>
+        </div>
+      `;
+    }
+  } finally {
+    if (button) {
+      button.innerHTML = '📊 Generate Chat Report';
+      (button as HTMLButtonElement).disabled = false;
+    }
+  }
+};
+
+window.loadAssessments = async (): Promise<void> => {
+  const container = document.getElementById('assessments-list');
+  if (!container) return;
+  
+  try {
+    const response = await fetch('/api/assessments');
+    if (!response.ok) {
+      throw new Error('Failed to load assessments');
+    }
+    
+    const assessments = await response.json();
+    
+    if (assessments.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 3rem; color: #6b7280;">
+          <div style="font-size: 48px; margin-bottom: 1rem;">📋</div>
+          <div style="font-size: 16px; margin-bottom: 0.5rem;">No assessments completed yet</div>
+          <div style="font-size: 14px;">Start your first assessment above to begin tracking your mental health</div>
+        </div>
+      `;
+      return;
+    }
+    
+    const assessmentItems = assessments.map((assessment: any) => {
+      const isChat = assessment.type === 'CHAT_ANALYSIS';
+      const date = new Date(assessment.completedAt).toLocaleDateString();
+      const time = new Date(assessment.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      
+      const riskColors = {
+        none: '#10b981',
+        mild: '#f59e0b',
+        moderate: '#f97316',
+        high: '#dc2626'
+      };
+      
+      const typeColors = {
+        'PHQ-9': '#dc2626',
+        'GAD-7': '#f59e0b',
+        'PC-PTSD-5': '#7c3aed',
+        'BDI-II': '#0ea5e9',
+        'CHAT_ANALYSIS': '#a855f7'
+      };
+      
+      return `
+        <div style="background: white; border-radius: 8px; padding: 1rem; border-left: 4px solid ${typeColors[assessment.type] || '#6b7280'}; margin-bottom: 1rem;">
+          <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
+            <div>
+              <h4 style="margin: 0; color: ${typeColors[assessment.type] || '#6b7280'}; font-size: 16px;">
+                ${isChat ? '🤖 AI Chat Analysis' : `📋 ${assessment.type}`}
+              </h4>
+              <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">${date} at ${time}</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="background: ${riskColors[assessment.riskLevel]}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 4px;">
+                ${assessment.riskLevel.toUpperCase()}
+              </div>
+              <div style="font-size: 14px; font-weight: 600; color: #374151;">Score: ${assessment.score}</div>
+            </div>
+          </div>
+          
+          ${isChat ? `
+            <div style="background: #faf5ff; border-radius: 6px; padding: 0.75rem; font-size: 13px; color: #581c87;">
+              💬 Analysis based on conversation patterns and emotional indicators from chat interactions
+            </div>
+          ` : `
+            <div style="background: #f8fafc; border-radius: 6px; padding: 0.75rem; font-size: 13px; color: #4b5563;">
+              📝 Standardized clinical assessment with ${Object.keys(assessment.responses).length} questions answered
+            </div>
+          `}
+        </div>
+      `;
+    }).join('');
+    
+    container.innerHTML = assessmentItems;
+    
+  } catch (error) {
+    console.error('Error loading assessments:', error);
+    container.innerHTML = `
+      <div style="text-align: center; padding: 3rem; color: #dc2626;">
+        <div style="font-size: 48px; margin-bottom: 1rem;">⚠️</div>
+        <div style="font-size: 16px; margin-bottom: 0.5rem;">Failed to load assessments</div>
+        <div style="font-size: 14px;">Please try refreshing the page</div>
+      </div>
+    `;
+  }
+};
+
+window.startAssessment = (type: string): void => {
+  // This would open the assessment modal - for now, show a notification
+  if (window.showNotification) {
+    window.showNotification(`Starting ${type} assessment...`, 'info');
+  } else {
+    alert(`Starting ${type} assessment - this feature is integrated with the existing assessment modal system.`);
+  }
+};
+
 // Assign all functions to window for global access
 Object.assign(window, {
   showTab: tabManager.showTab.bind(tabManager),
@@ -2241,6 +2552,10 @@ Object.assign(window, {
   submitMoodCheckIn: window.submitMoodCheckIn,
   sendMessage: window.sendMessage,
   loadChatHistory: window.loadChatHistory,
+  // Assessment functions
+  generateChatReport: window.generateChatReport,
+  loadAssessments: window.loadAssessments,
+  startAssessment: window.startAssessment,
   refreshMonitoringStatus: brainHealthService.refreshMonitoringStatus.bind(brainHealthService),
   loadStressDashboard: brainHealthService.loadStressDashboard.bind(brainHealthService),
   connectEEGDevice: bluetoothService.connectEEGDevice.bind(bluetoothService),

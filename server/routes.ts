@@ -330,6 +330,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Chat Assessment Report Generation
+  app.post('/api/chat/generate-report', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { days = 7 } = req.body;
+
+      const { ChatAnalysisService } = await import("./services/chatAnalysisService");
+      
+      // Generate and store the report
+      const analysis = await ChatAnalysisService.generateAndStoreReport(userId, days);
+      
+      res.json({
+        success: true,
+        report: analysis,
+        message: 'Chat assessment report generated successfully'
+      });
+    } catch (error) {
+      console.error('Error generating chat report:', error);
+      res.status(500).json({ message: 'Failed to generate chat assessment report' });
+    }
+  });
+
+  app.get('/api/chat/latest-report', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const { ChatAnalysisService } = await import("./services/chatAnalysisService");
+      const latestReport = await ChatAnalysisService.getLatestChatAssessment(userId);
+      
+      res.json(latestReport);
+    } catch (error) {
+      console.error('Error fetching latest chat report:', error);
+      res.status(500).json({ message: 'Failed to fetch latest chat report' });
+    }
+  });
+
   // Chat routes
   app.post('/api/chat/message', isAuthenticated, async (req: any, res) => {
     try {

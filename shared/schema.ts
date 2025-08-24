@@ -107,7 +107,7 @@ export const wellnessReports = pgTable("wellness_reports", {
 export const assessments = pgTable("assessments", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
-  type: varchar("type").notNull(), // PHQ-9, GAD-7, PC-PTSD-5, BDI-II
+  type: varchar("type").notNull(), // PHQ-9, GAD-7, PC-PTSD-5, BDI-II, CHAT_ANALYSIS
   responses: jsonb("responses").notNull(),
   score: integer("score").notNull(),
   riskLevel: varchar("risk_level").notNull(), // none, mild, moderate, high
