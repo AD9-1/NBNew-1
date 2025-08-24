@@ -756,12 +756,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Performance Wellness Report</title>
+          <title>NeuroBridge Performance Wellness Report</title>
           <style>
-            body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; color: #333; }
-            .header { text-align: center; border-bottom: 3px solid #7c3aed; padding-bottom: 20px; margin-bottom: 30px; }
-            .logo { font-size: 24px; font-weight: bold; color: #7c3aed; margin-bottom: 10px; }
-            .title { font-size: 20px; color: #374151; margin: 0; }
+            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; line-height: 1.6; color: #333; }
+            .letterhead { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 30px 40px; margin-bottom: 0; }
+            .letterhead-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+            .company-logo { font-size: 32px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+            .company-info { text-align: right; font-size: 12px; line-height: 1.4; }
+            .document-title { text-align: center; margin-top: 20px; }
+            .document-title h1 { margin: 0; font-size: 24px; font-weight: 300; }
+            .document-subtitle { font-size: 14px; opacity: 0.9; margin-top: 5px; }
+            .content { padding: 40px; }
+            .header { border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 30px; }
             .user-info { background: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0; }
             .assessment-overview { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
             .score-card { text-align: center; padding: 20px; border-radius: 12px; }
@@ -775,17 +781,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
           </style>
         </head>
         <body>
-          <div class="header">
-            <div class="logo">🧠 NeuroBridge</div>
-            <h1 class="title">Performance Wellness Assessment Report</h1>
-            <p style="margin: 10px 0 0 0; color: #6b7280;">Professional Performance Evaluation & Wellness Analysis</p>
+          <div class="letterhead">
+            <div class="letterhead-top">
+              <div class="company-logo">
+                🧠 NeuroBridge
+              </div>
+              <div class="company-info">
+                <strong>NeuroBridge Technologies Inc.</strong><br>
+                Performance Wellness Solutions<br>
+                support@neurobridge.com | 1-800-NEURO-BRIDGE<br>
+                www.neurobridge.com
+              </div>
+            </div>
+            <div class="document-title">
+              <h1>PERFORMANCE WELLNESS ASSESSMENT REPORT</h1>
+              <div class="document-subtitle">Professional Performance Evaluation & Wellness Analysis</div>
+            </div>
           </div>
           
-          <div class="user-info">
-            <strong>Participant:</strong> ${userName}<br>
-            <strong>Assessment Date:</strong> ${date}<br>
-            <strong>Assessment Type:</strong> ${isChat ? 'AI Chat Analysis' : 'Structured Assessment (' + assessment.type + ')'}<br>
-            <strong>Report Generated:</strong> ${new Date().toLocaleDateString()}
+          <div class="content">
+          
+          <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="flex: 1;">
+                <h2 style="margin: 0; color: #374151; font-size: 22px;">Assessment Summary</h2>
+                <p style="margin: 5px 0 0 0; color: #6b7280; font-size: 14px;">Confidential Performance Wellness Evaluation</p>
+              </div>
+              <div style="background: #7c3aed; color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                CONFIDENTIAL
+              </div>
+            </div>
+          </div>
+          
+          <div class="user-info" style="background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #7c3aed;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <strong style="color: #7c3aed;">Participant Information</strong><br>
+                <strong>Name:</strong> ${userName}<br>
+                <strong>Assessment Date:</strong> ${date}<br>
+                <strong>Report Generated:</strong> ${new Date().toLocaleDateString()}
+              </div>
+              <div>
+                <strong style="color: #7c3aed;">Assessment Details</strong><br>
+                <strong>Type:</strong> ${isChat ? 'AI Chat Analysis' : 'Structured Assessment (' + assessment.type + ')'}<br>
+                <strong>Version:</strong> NeuroBridge v2.1<br>
+                <strong>Classification:</strong> Performance Wellness Evaluation
+              </div>
+            </div>
           </div>
           
           <div class="assessment-overview">
@@ -855,8 +897,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
           </div>
           
           <div class="footer">
-            <p>This report was generated by NeuroBridge Performance Wellness Platform on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}.</p>
-            <p>NeuroBridge - Empowering Performance Through Wellness Technology</p>
+            <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-top: 40px; border-top: 3px solid #7c3aed;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div style="font-weight: bold; color: #7c3aed;">🧠 NeuroBridge Technologies Inc.</div>
+                <div style="font-size: 12px; color: #6b7280;">Report ID: NB-${assessment.id}-${new Date().getFullYear()}</div>
+              </div>
+              <div style="font-size: 12px; color: #6b7280; line-height: 1.5;">
+                <p style="margin: 0 0 10px 0;"><strong>Generated:</strong> ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+                <p style="margin: 0 0 10px 0;"><strong>Platform:</strong> NeuroBridge Performance Wellness Platform v2.1</p>
+                <p style="margin: 0;"><strong>Contact:</strong> For questions about this report, contact support@neurobridge.com | 1-800-NEURO-BRIDGE</p>
+              </div>
+            </div>
+            <div style="text-align: center; margin-top: 20px; font-size: 10px; color: #9ca3af;">
+              © ${new Date().getFullYear()} NeuroBridge Technologies Inc. All rights reserved. | Empowering Performance Through Wellness Technology
+            </div>
+          </div>
+          
           </div>
           
           <script>
