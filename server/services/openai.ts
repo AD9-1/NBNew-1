@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import { ChatAssessmentService } from "./chatAssessments";
 import { aiGovernanceService } from "./aiGovernanceService";
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+// Using gpt-3.5-turbo for compatibility with current API access
 const openai = new OpenAI({ 
   apiKey: process.env.OPENAI_API_KEY || process.env.AZURE_OPENAI_API_KEY 
 });
@@ -118,7 +118,7 @@ Always respond in the user's language if not English.`;
     }
 
     const response = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo", // Use accessible model instead of gpt-4o
+      model: "gpt-3.5-turbo",
       messages: messages as any,
       response_format: { type: "json_object" },
       temperature: 0.7,

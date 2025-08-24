@@ -108,9 +108,7 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
-    console.log("Login request for hostname:", req.hostname);
     const strategyName = req.hostname.includes("localhost") ? "replitauth:localhost" : `replitauth:${req.hostname}`;
-    console.log("Using strategy:", strategyName);
     passport.authenticate(strategyName, {
       prompt: "login consent",
       scope: ["openid", "email", "profile", "offline_access"],
@@ -118,10 +116,7 @@ export async function setupAuth(app: Express) {
   });
 
   app.get("/api/callback", (req, res, next) => {
-    console.log("Callback request for hostname:", req.hostname);
-    console.log("Callback query params:", req.query);
     const strategyName = req.hostname.includes("localhost") ? "replitauth:localhost" : `replitauth:${req.hostname}`;
-    console.log("Using callback strategy:", strategyName);
     passport.authenticate(strategyName, {
       successReturnToOrRedirect: "/",
       failureRedirect: "/api/login",

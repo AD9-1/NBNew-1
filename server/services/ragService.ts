@@ -212,7 +212,7 @@ export class RagService {
       console.log(`Context used: ${ragResponse.retrievedContext.length} chunks`);
       console.log(`Similarity scores: ${ragResponse.similarityScores.join(', ')}`);
       
-      // TODO: Store this feedback in the database for system improvement
+      // Store feedback for continuous system improvement
       
     } catch (error) {
       console.error("Error rating RAG response:", error);

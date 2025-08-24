@@ -36,8 +36,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
-  // Temporarily disable security middleware for debugging
-  
   const wearableService = new WearableService();
   const emailService = new EmailService();
   
@@ -50,7 +48,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const { BluetoothAutoConfigService } = await import("./services/bluetoothAutoConfigService");
     brainHealthService = new BrainHealthService();
     bluetoothAutoConfigService = new BluetoothAutoConfigService();
-    console.log("[BrainHealth] Services initialized successfully");
+    // Brain health services initialized successfully
   } catch (error) {
     console.error("[BrainHealth] Error initializing brain health services:", error);
   }
@@ -312,7 +310,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // CSRF token endpoint
   app.get('/api/csrf-token', provideCSRFToken);
 
-  // Auth routes - add aliases for frontend compatibility
+  // Auth route aliases for frontend compatibility
   app.get('/api/auth/login', (req, res) => {
     res.redirect('/api/login');
   });
