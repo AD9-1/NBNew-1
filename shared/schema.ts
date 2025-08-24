@@ -470,6 +470,68 @@ export const musicSessions = pgTable("music_sessions", {
   completed: boolean("completed").default(false),
 });
 
+// Gamification: User reward levels and progress
+export const userRewards = pgTable("user_rewards", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  totalPoints: integer("total_points").default(0),
+  currentLevel: integer("current_level").default(1),
+  pointsToNextLevel: integer("points_to_next_level").default(100),
+  currentStreak: integer("current_streak").default(0), // consecutive days with activity
+  longestStreak: integer("longest_streak").default(0),
+  lastActivityDate: timestamp("last_activity_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Gamification: Achievement badges
+export const badges = pgTable("badges", {
+  id: serial("id").primaryKey(),
+  name: varchar("name").notNull().unique(),
+  description: text("description").notNull(),
+  iconUrl: varchar("icon_url"),
+  category: varchar("category").notNull(), // meditation, assessment, mood, streak, milestone
+  unlockCondition: jsonb("unlock_condition").notNull(), // {type: "meditation_minutes", value: 60, operator: "gte"}
+  pointsAwarded: integer("points_awarded").default(0),
+  rarity: varchar("rarity").default("common"), // common, rare, epic, legendary
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Gamification: User earned badges
+export const userBadges = pgTable("user_badges", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  badgeId: integer("badge_id").references(() => badges.id).notNull(),
+  earnedAt: timestamp("earned_at").defaultNow(),
+  progress: integer("progress").default(100), // percentage progress toward badge (100 = earned)
+});
+
+// Gamification: Point transaction log
+export const pointTransactions = pgTable("point_transactions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  points: integer("points").notNull(),
+  activityType: varchar("activity_type").notNull(), // meditation, assessment, mood_check, stress_reduction, etc.
+  activityId: varchar("activity_id"), // reference to the source activity
+  description: varchar("description").notNull(),
+  multiplier: decimal("multiplier", { precision: 3, scale: 2 }).default("1.00"), // bonus multipliers
+  earnedAt: timestamp("earned_at").defaultNow(),
+});
+
+// Gamification: Reward levels and benefits
+export const rewardLevels = pgTable("reward_levels", {
+  id: serial("id").primaryKey(),
+  level: integer("level").notNull().unique(),
+  name: varchar("name").notNull(), // "Mindful Beginner", "Zen Warrior", etc.
+  pointsRequired: integer("points_required").notNull(),
+  benefits: jsonb("benefits").notNull(), // {features: [], perks: [], unlocks: []}
+  badgeReward: integer("badge_reward").references(() => badges.id),
+  iconUrl: varchar("icon_url"),
+  color: varchar("color").default("#3b82f6"), // theme color for level
+  isActive: boolean("is_active").default(true),
+});
+
 // Adaptive music recommendations
 export const musicRecommendations = pgTable("music_recommendations", {
   id: serial("id").primaryKey(),
@@ -871,6 +933,18 @@ export const emergencyAlerts = pgTable("emergency_alerts", {
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+// Gamification types
+export type UserReward = typeof userRewards.$inferSelect;
+export type InsertUserReward = typeof userRewards.$inferInsert;
+export type Badge = typeof badges.$inferSelect;
+export type InsertBadge = typeof badges.$inferInsert;
+export type UserBadge = typeof userBadges.$inferSelect;
+export type InsertUserBadge = typeof userBadges.$inferInsert;
+export type PointTransaction = typeof pointTransactions.$inferSelect;
+export type InsertPointTransaction = typeof pointTransactions.$inferInsert;
+export type RewardLevel = typeof rewardLevels.$inferSelect;
+export type InsertRewardLevel = typeof rewardLevels.$inferInsert;
 export type WearableDevice = typeof wearableDevices.$inferSelect;
 export type InsertWearableDevice = typeof wearableDevices.$inferInsert;
 

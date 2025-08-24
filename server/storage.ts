@@ -6,6 +6,12 @@ import {
   meditationSessions,
   wearableData,
   riskAssessments,
+  // Gamification tables
+  userRewards,
+  badges,
+  userBadges,
+  pointTransactions,
+  rewardLevels,
   type User,
   type UpsertUser,
   type Assessment,
@@ -20,6 +26,17 @@ import {
   type InsertWearableData,
   type RiskAssessment,
   type InsertRiskAssessment,
+  // Gamification types
+  type UserReward,
+  type InsertUserReward,
+  type Badge,
+  type InsertBadge,
+  type UserBadge,
+  type InsertUserBadge,
+  type PointTransaction,
+  type InsertPointTransaction,
+  type RewardLevel,
+  type InsertRewardLevel,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, sql } from "drizzle-orm";
@@ -56,6 +73,16 @@ export interface IStorage {
   createRiskAssessment(riskAssessment: InsertRiskAssessment): Promise<RiskAssessment>;
   getRiskAssessmentsByUserId(userId: string): Promise<RiskAssessment[]>;
   getHighRiskAssessments(): Promise<(RiskAssessment & { user: User })[]>;
+
+  // Gamification operations
+  getUserReward(userId: string): Promise<UserReward | undefined>;
+  upsertUserReward(userReward: InsertUserReward): Promise<UserReward>;
+  awardPoints(userId: string, points: number, activityType: string, activityId: string, description: string): Promise<PointTransaction>;
+  getUserBadges(userId: string): Promise<UserBadge[]>;
+  checkAndAwardBadges(userId: string): Promise<UserBadge[]>;
+  getAllBadges(): Promise<Badge[]>;
+  getRewardLevels(): Promise<RewardLevel[]>;
+  getPointHistory(userId: string, limit?: number): Promise<PointTransaction[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -263,6 +290,128 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(users, eq(riskAssessments.userId, users.id))
       .where(sql`${riskAssessments.riskLevel} IN ('moderate', 'high')`)
       .orderBy(desc(riskAssessments.createdAt));
+  }
+
+  // Gamification operations
+  async getUserReward(userId: string): Promise<UserReward | undefined> {
+    try {
+      const [reward] = await db.select().from(userRewards).where(eq(userRewards.userId, userId));
+      return reward;
+    } catch (error) {
+      // Table might not exist yet, return default values
+      return undefined;
+    }
+  }
+
+  async upsertUserReward(userReward: InsertUserReward): Promise<UserReward> {
+    try {
+      const [reward] = await db
+        .insert(userRewards)
+        .values(userReward)
+        .onConflictDoUpdate({
+          target: userRewards.userId,
+          set: {
+            ...userReward,
+            updatedAt: new Date(),
+          },
+        })
+        .returning();
+      return reward;
+    } catch (error) {
+      // Fallback if table doesn't exist
+      throw new Error('Gamification tables not yet created');
+    }
+  }
+
+  async awardPoints(userId: string, points: number, activityType: string, activityId: string, description: string): Promise<PointTransaction> {
+    try {
+      // Create point transaction
+      const [transaction] = await db
+        .insert(pointTransactions)
+        .values({
+          userId,
+          points,
+          activityType,
+          activityId,
+          description,
+        })
+        .returning();
+
+      // Update user rewards
+      const currentReward = await this.getUserReward(userId);
+      const newTotalPoints = (currentReward?.totalPoints || 0) + points;
+      
+      await this.upsertUserReward({
+        userId,
+        totalPoints: newTotalPoints,
+        currentLevel: this.calculateLevel(newTotalPoints),
+        pointsToNextLevel: this.pointsToNextLevel(newTotalPoints),
+        lastActivityDate: new Date(),
+        updatedAt: new Date(),
+      });
+
+      return transaction;
+    } catch (error) {
+      throw new Error('Failed to award points');
+    }
+  }
+
+  async getUserBadges(userId: string): Promise<UserBadge[]> {
+    try {
+      return await db
+        .select()
+        .from(userBadges)
+        .where(eq(userBadges.userId, userId))
+        .orderBy(desc(userBadges.earnedAt));
+    } catch (error) {
+      return [];
+    }
+  }
+
+  async checkAndAwardBadges(userId: string): Promise<UserBadge[]> {
+    // This will be implemented once tables are created
+    return [];
+  }
+
+  async getAllBadges(): Promise<Badge[]> {
+    try {
+      return await db.select().from(badges).where(eq(badges.isActive, true));
+    } catch (error) {
+      return [];
+    }
+  }
+
+  async getRewardLevels(): Promise<RewardLevel[]> {
+    try {
+      return await db.select().from(rewardLevels).where(eq(rewardLevels.isActive, true));
+    } catch (error) {
+      return [];
+    }
+  }
+
+  async getPointHistory(userId: string, limit = 50): Promise<PointTransaction[]> {
+    try {
+      return await db
+        .select()
+        .from(pointTransactions)
+        .where(eq(pointTransactions.userId, userId))
+        .orderBy(desc(pointTransactions.earnedAt))
+        .limit(limit);
+    } catch (error) {
+      return [];
+    }
+  }
+
+  // Helper methods for level calculation
+  private calculateLevel(totalPoints: number): number {
+    // Level formula: level = floor(sqrt(totalPoints / 100)) + 1
+    return Math.floor(Math.sqrt(totalPoints / 100)) + 1;
+  }
+
+  private pointsToNextLevel(totalPoints: number): number {
+    const currentLevel = this.calculateLevel(totalPoints);
+    const nextLevelPoints = Math.pow(currentLevel, 2) * 100;
+    return nextLevelPoints - totalPoints;
   }
 }
 

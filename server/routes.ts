@@ -38,6 +38,7 @@ import {
   type InsertMusicPreferences,
   type InsertMusicSession,
 } from "@shared/schema";
+import { rewardService } from "./services/rewardService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -516,6 +517,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         riskFactors: sentimentResult.riskFactors,
       });
 
+      // Award points for chat interaction
+      try {
+        await rewardService.awardActivityPoints(userId, "chat_message", {
+          id: userMessage.id,
+          messageLength: message.length,
+        });
+      } catch (pointError) {
+        console.error("Failed to award points for chat message:", pointError);
+      }
+
       // Save AI response
       const assistantMessage = await storage.createChatMessage({
         userId,
@@ -939,6 +950,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         riskLevel: result.riskLevel,
       });
 
+      // Award points for assessment completion
+      try {
+        await rewardService.awardActivityPoints(userId, "assessment_completed", {
+          id: assessment.id,
+          type: assessmentData.type,
+          score: result.score,
+        });
+      } catch (pointError) {
+        console.error("Failed to award points for assessment:", pointError);
+        // Don't fail the assessment if point awarding fails
+      }
+
       // Process emergency alert if high risk
       if (result.riskLevel === "high") {
         try {
@@ -1265,6 +1288,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const stressLevel = await storage.createStressLevel(stressData);
+      
+      // Award points for stress level logging
+      try {
+        await rewardService.awardActivityPoints(userId, "stress_logged", {
+          id: stressLevel.id,
+          currentLevel: stressData.level,
+          notes: stressData.notes,
+        });
+      } catch (pointError) {
+        console.error("Failed to award points for stress logging:", pointError);
+      }
+      
       res.json(stressLevel);
     } catch (error) {
       console.error("Stress tracking error:", error);
@@ -1295,6 +1330,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const session = await storage.createMeditationSession(sessionData);
+      
+      // Award points for starting meditation
+      try {
+        await rewardService.awardActivityPoints(userId, "meditation_started", {
+          id: session.id,
+          type: sessionData.type,
+        });
+      } catch (pointError) {
+        console.error("Failed to award points for meditation start:", pointError);
+      }
+      
       res.json(session);
     } catch (error) {
       console.error("Meditation session error:", error);
@@ -1312,6 +1358,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const session = await storage.updateMeditationSession(sessionId, updates);
+      
+      // Award points for completing meditation
+      if (updates.completed) {
+        try {
+          await rewardService.awardActivityPoints(updates.userId || req.user.claims.sub, "meditation_completed", {
+            id: session.id,
+            duration: updates.duration || session.duration,
+            type: session.type,
+          });
+        } catch (pointError) {
+          console.error("Failed to award points for meditation completion:", pointError);
+        }
+      }
+      
       res.json(session);
     } catch (error) {
       console.error("Meditation session update error:", error);
@@ -1747,6 +1807,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Webhook error:", error);
       res.status(400).json({ error: "Webhook handler failed" });
+    }
+  });
+
+  // Gamification API endpoints
+  app.get('/api/gamification/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const status = await rewardService.getUserGamificationStatus(userId);
+      res.json(status);
+    } catch (error) {
+      console.error('Error fetching gamification status:', error);
+      res.status(500).json({ message: 'Failed to fetch gamification status' });
+    }
+  });
+
+  app.post('/api/gamification/award-points', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { activityType, activityData } = req.body;
+      
+      const success = await rewardService.awardActivityPoints(userId, activityType, activityData);
+      if (success) {
+        await rewardService.checkStreakBonus(userId);
+        res.json({ success: true, message: 'Points awarded successfully' });
+      } else {
+        res.json({ success: false, message: 'No points awarded' });
+      }
+    } catch (error) {
+      console.error('Error awarding points:', error);
+      res.status(500).json({ message: 'Failed to award points' });
+    }
+  });
+
+  app.get('/api/gamification/badges', isAuthenticated, async (req: any, res) => {
+    try {
+      const badges = await storage.getAllBadges();
+      res.json(badges);
+    } catch (error) {
+      console.error('Error fetching badges:', error);
+      res.status(500).json({ message: 'Failed to fetch badges' });
+    }
+  });
+
+  app.get('/api/gamification/levels', isAuthenticated, async (req: any, res) => {
+    try {
+      const levels = await storage.getRewardLevels();
+      res.json(levels);
+    } catch (error) {
+      console.error('Error fetching reward levels:', error);
+      res.status(500).json({ message: 'Failed to fetch reward levels' });
+    }
+  });
+
+  app.get('/api/gamification/leaderboard', isAuthenticated, async (req: any, res) => {
+    try {
+      // TODO: Implement leaderboard when user privacy settings allow
+      res.json({ message: 'Leaderboard coming soon' });
+    } catch (error) {
+      console.error('Error fetching leaderboard:', error);
+      res.status(500).json({ message: 'Failed to fetch leaderboard' });
     }
   });
 

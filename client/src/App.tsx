@@ -1,6 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Switch, Route } from "wouter";
+import { lazy } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Navigation from "@/components/Navigation";
 import Home from "@/pages/home";
@@ -26,6 +27,7 @@ function AuthenticatedApp() {
         <Route path="/chat" component={Chat} />
         <Route path="/pricing" component={Pricing} />
         <Route path="/checkout" component={Checkout} />
+        <Route path="/rewards" component={lazy(() => import("./pages/Rewards"))} />
         <Route path="/stress" component={StressTracking} />
         <Route path="/meditation" component={Meditation} />
         <Route path="/music" component={AdaptiveMusic} />

@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "wouter";
-import { Crown } from "lucide-react";
+import { Crown, Trophy } from "lucide-react";
 import type { User } from "@shared/schema";
 
 export default function Navigation() {
@@ -23,6 +23,19 @@ export default function Navigation() {
           </div>
           
           <div className="flex items-center space-x-4">
+            {/* Rewards Link */}
+            <Link href="/rewards">
+              <Button 
+                variant="outline" 
+                size="sm"
+                className="hidden sm:flex items-center space-x-1"
+                data-testid="nav-rewards"
+              >
+                <Trophy className="h-4 w-4" />
+                <span>Rewards</span>
+              </Button>
+            </Link>
+            
             {/* Premium/Pricing Link */}
             <Link href="/pricing">
               <Button 
