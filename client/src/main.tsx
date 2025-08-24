@@ -589,33 +589,6 @@ const tabManager = {
           </button>
         </div>
 
-        <!-- Quick Actions -->
-        <div style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; border: 2px solid ${COLORS.primary};">
-          <h3 style="color: ${COLORS.primary}; margin: 0 0 1rem 0;">🚀 Start New Assessment</h3>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-            <button onclick="window.startAssessment && window.startAssessment('PHQ-9')" 
-              style="background: white; border: 2px solid #dc2626; color: #dc2626; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s;">
-              <div style="font-size: 18px; margin-bottom: 4px;">😔</div>
-              PHQ-9<br><small style="font-weight: 400;">Depression Screening</small>
-            </button>
-            <button onclick="window.startAssessment && window.startAssessment('GAD-7')" 
-              style="background: white; border: 2px solid #f59e0b; color: #f59e0b; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s;">
-              <div style="font-size: 18px; margin-bottom: 4px;">😰</div>
-              GAD-7<br><small style="font-weight: 400;">Anxiety Assessment</small>
-            </button>
-            <button onclick="window.startAssessment && window.startAssessment('PC-PTSD-5')" 
-              style="background: white; border: 2px solid #7c3aed; color: #7c3aed; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s;">
-              <div style="font-size: 18px; margin-bottom: 4px;">😨</div>
-              PC-PTSD-5<br><small style="font-weight: 400;">PTSD Screening</small>
-            </button>
-            <button onclick="window.startAssessment && window.startAssessment('BDI-II')" 
-              style="background: white; border: 2px solid #0ea5e9; color: #0ea5e9; padding: 12px; border-radius: 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all 0.3s;">
-              <div style="font-size: 18px; margin-bottom: 4px;">📝</div>
-              BDI-II<br><small style="font-weight: 400;">Beck Depression Inventory</small>
-            </button>
-          </div>
-        </div>
-
         <!-- Recent Assessments -->
         <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0; margin-bottom: 2rem;">
           <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
