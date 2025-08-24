@@ -525,6 +525,77 @@ export const chatExperienceProgress = pgTable("chat_experience_progress", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Premium 30-day interactive wellness journey
+export const premiumChatExperiences = pgTable("premium_chat_experiences", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  dayNumber: integer("day_number").notNull(),
+  completedAt: timestamp("completed_at").defaultNow(),
+  question1: text("question_1"),
+  response1: text("response_1"),
+  question2: text("question_2"), 
+  response2: text("response_2"),
+  question3: text("question_3"),
+  response3: text("response_3"),
+  botResponse: text("bot_response"),
+  exerciseCompleted: boolean("exercise_completed").default(false),
+  exerciseType: varchar("exercise_type"), // breathing, mindfulness, muscle_relaxation
+  wearableDataUsed: boolean("wearable_data_used").default(false),
+  aiTipProvided: text("ai_tip_provided"),
+  moodRating: varchar("mood_rating"), // Happy, Calm, Tired, Stressed, Sad, Anxious, Other
+  stressLevel: integer("stress_level"), // 1-10
+  energyLevel: varchar("energy_level"), // Low, Medium, High
+  sleepQuality: varchar("sleep_quality"), // Yes/Somewhat/No or Restful/Restless
+  sleepHours: decimal("sleep_hours", { precision: 3, scale: 1 }),
+  socialInteraction: boolean("social_interaction"),
+  physicalActivity: boolean("physical_activity"),
+  mindfulnessPractice: boolean("mindfulness_practice"),
+  habitTracking: varchar("habit_tracking"),
+  habitAchieved: boolean("habit_achieved"),
+  motivationLevel: varchar("motivation_level"), // Low/Medium/High
+  copingStrategy: varchar("coping_strategy"),
+  stressSource: varchar("stress_source"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const premiumChatProgress = pgTable("premium_chat_progress", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  currentDay: integer("current_day").default(1),
+  currentQuestion: integer("current_question").default(1), // 1-3 questions per day
+  startedAt: timestamp("started_at").defaultNow(),
+  lastInteraction: timestamp("last_interaction").defaultNow(),
+  totalDaysCompleted: integer("total_days_completed").default(0),
+  weeklyReflectionsCompleted: integer("weekly_reflections_completed").default(0),
+  monthlyReflectionCompleted: boolean("monthly_reflection_completed").default(false),
+  completionStatus: varchar("completion_status").default("active"), // active, completed, paused
+  totalExercisesCompleted: integer("total_exercises_completed").default(0),
+  wearableIntegrationActive: boolean("wearable_integration_active").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Weekly and monthly reflection summaries
+export const premiumReflections = pgTable("premium_reflections", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  type: varchar("type").notNull(), // weekly, monthly
+  weekNumber: integer("week_number"), // 1-4 for weekly
+  startDay: integer("start_day"),
+  endDay: integer("end_day"),
+  moodTrend: varchar("mood_trend"), // Improved/Same/Declined
+  stressTrend: varchar("stress_trend"), // Improved/Same/Worsened  
+  energyTrend: varchar("energy_trend"), // Improved/Same/Declined
+  sleepTrend: varchar("sleep_trend"), // Improved/Same/Worsened
+  mostHelpfulHabit: varchar("most_helpful_habit"),
+  mostImpactfulActivity: varchar("most_impactful_activity"),
+  aiGeneratedSummary: text("ai_generated_summary"),
+  aiRecommendations: text("ai_recommendations"),
+  userFeedback: text("user_feedback"),
+  completedAt: timestamp("completed_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   assessments: many(assessments),
@@ -800,6 +871,14 @@ export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type WearableDevice = typeof wearableDevices.$inferSelect;
 export type InsertWearableDevice = typeof wearableDevices.$inferInsert;
+
+// Premium chat experience types
+export type PremiumChatExperience = typeof premiumChatExperiences.$inferSelect;
+export type InsertPremiumChatExperience = typeof premiumChatExperiences.$inferInsert;
+export type PremiumChatProgress = typeof premiumChatProgress.$inferSelect;
+export type InsertPremiumChatProgress = typeof premiumChatProgress.$inferInsert;
+export type PremiumReflection = typeof premiumReflections.$inferSelect;
+export type InsertPremiumReflection = typeof premiumReflections.$inferInsert;
 export type DeviceSyncLog = typeof deviceSyncLogs.$inferSelect;
 
 // Wearable device relations (after table definitions)

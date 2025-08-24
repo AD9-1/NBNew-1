@@ -16,6 +16,7 @@ import { accessibilityService } from "./services/accessibilityService";
 import { wearableIntegrationsService } from "./services/wearableIntegrationsService";
 import { adaptiveMusicService } from "./services/musicService";
 import { thirtyDayChatService } from "./services/thirtyDayChatService";
+import { premiumThirtyDayChatService } from "./services/premiumThirtyDayChatService";
 import {
   PHQ9_QUESTIONS,
   GAD7_QUESTIONS,
@@ -661,6 +662,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error tracking premium interaction:", error);
       res.status(500).json({ message: "Failed to track premium interaction" });
+    }
+  });
+
+  // Premium 30-day chat experience routes
+  app.get('/api/chat/premium-thirty-day/progress', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const progress = await premiumThirtyDayChatService.getUserProgress(userId);
+      
+      if (!progress) {
+        return res.json({ needsInitialization: true });
+      }
+
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching premium progress:", error);
+      res.status(500).json({ message: "Failed to fetch premium progress" });
+    }
+  });
+
+  app.post('/api/chat/premium-thirty-day/initialize', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const progress = await premiumThirtyDayChatService.initializePremiumExperience(userId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error initializing premium experience:", error);
+      res.status(500).json({ message: "Failed to initialize premium experience" });
+    }
+  });
+
+  app.get('/api/chat/premium-thirty-day/question', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const question = await premiumThirtyDayChatService.getTodaysQuestion(userId);
+      
+      if (!question) {
+        return res.json({ completed: true });
+      }
+
+      res.json(question);
+    } catch (error) {
+      console.error("Error fetching premium question:", error);
+      res.status(500).json({ message: "Failed to fetch premium question" });
+    }
+  });
+
+  app.post('/api/chat/premium-thirty-day/response', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { dayNumber, questionNumber, question, response, exerciseRequested } = req.body;
+
+      if (!dayNumber || !questionNumber || !question || !response) {
+        return res.status(400).json({ message: "Day number, question number, question, and response are required" });
+      }
+
+      const userResponse = {
+        dayNumber: parseInt(dayNumber),
+        questionNumber: parseInt(questionNumber),
+        question,
+        response,
+        exerciseRequested: exerciseRequested || false
+      };
+
+      const chatResponse = await premiumThirtyDayChatService.processPremiumResponse(userId, userResponse);
+      res.json(chatResponse);
+    } catch (error) {
+      console.error("Error processing premium response:", error);
+      res.status(500).json({ message: "Failed to process premium response" });
     }
   });
 

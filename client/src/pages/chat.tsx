@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import type { ChatMessage, User } from "@shared/schema";
 import ThirtyDayExperience from "@/components/chat/ThirtyDayExperience";
+import PremiumThirtyDayExperience from "@/components/chat/PremiumThirtyDayExperience";
 
 export default function Chat() {
   const { user } = useAuth();
@@ -114,8 +115,9 @@ export default function Chat() {
     );
   }
 
-  // Show 30-day experience for free tier users
+  // Show appropriate experience based on user tier
   const userTyped = user as User | null;
+  
   if (userTyped?.subscriptionTier === 'free') {
     return (
       <div className="h-full flex flex-col">
@@ -127,8 +129,8 @@ export default function Chat() {
               <p className="text-sm text-gray-500">30-day interactive wellness experience</p>
             </div>
             <div className="flex items-center space-x-3">
-              <div className="flex items-center space-x-2 bg-success bg-opacity-10 text-success px-3 py-1 rounded-full">
-                <div className="w-2 h-2 bg-success rounded-full"></div>
+              <div className="flex items-center space-x-2 bg-blue-100 text-blue-600 px-3 py-1 rounded-full">
+                <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
                 <span className="text-sm font-medium">Free Tier</span>
               </div>
             </div>
@@ -138,6 +140,33 @@ export default function Chat() {
         {/* 30-Day Experience */}
         <div className="flex-1 overflow-y-auto bg-gray-50">
           <ThirtyDayExperience />
+        </div>
+      </div>
+    );
+  }
+
+  if (userTyped?.subscriptionTier === 'premium') {
+    return (
+      <div className="h-full flex flex-col">
+        {/* Premium Chat Header */}
+        <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-xl font-semibold">Premium Wellness Journey</h1>
+              <p className="text-sm opacity-90">AI-powered 30-day experience with wearable insights</p>
+            </div>
+            <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-2 bg-white bg-opacity-20 px-3 py-1 rounded-full">
+                <div className="w-2 h-2 bg-yellow-300 rounded-full"></div>
+                <span className="text-sm font-medium">Premium</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Premium 30-Day Experience */}
+        <div className="flex-1 overflow-y-auto bg-gray-50">
+          <PremiumThirtyDayExperience />
         </div>
       </div>
     );

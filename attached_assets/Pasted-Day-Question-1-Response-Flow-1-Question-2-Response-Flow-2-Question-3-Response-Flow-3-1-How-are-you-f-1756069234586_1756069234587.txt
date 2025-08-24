@@ -1,0 +1,80 @@
+Day	Question 1	Response Flow 1	Question 2	Response Flow 2	Question 3	Response Flow 3
+1	How are you feeling right now? (Happy, Calm, Tired, Stressed, Sad, Anxious, Other)	Bot acknowledges: “Thanks for sharing! Tracking your mood helps us personalize your experience.”	On a scale of 1–10, how would you rate your stress level today?	Bot responds with tip based on level (Low/Medium/High).	Would you like a short AI-guided breathing exercise now? (Yes / No)	Yes → 2-min guided exercise
+No → “No worries! You can try it anytime today.”
+2	Did you sleep well last night? (Yes / Somewhat / No)	Yes → “Great! Keep up the good sleep routine.”
+No → “Try a short relaxation exercise tonight.”	How would you rate your energy today? (Low / Medium / High)	Bot responds with tailored tip based on energy	Would you like a personalized sleep tip based on wearable data? (Yes / No)	Yes → “Here’s a tip: Try reducing screen time 1 hour before bed.”
+No → “Okay, we’ll check in tomorrow.”
+3	What is your main source of stress today?	Bot acknowledges: “Thanks for sharing. Let’s work on coping strategies together.”	Which coping strategy will you use today? (Breathing, Exercise, Journaling, Talking, Other)	Bot responds: “Great choice! Small actions help manage stress.”	Would you like a personalized AI suggestion for stress reduction? (Yes / No)	Yes → Suggestion based on past patterns
+No → “No problem! Keep tracking your stress.”
+4	Did you have meaningful social interaction today? (Yes / No)	Yes → “Awesome! Social connection is important.”
+No → “Consider reaching out to someone small today.”	Which wellness habit are you tracking this week?	Bot acknowledges and encourages tracking	Did you meet your habit goal yesterday? (Yes / No)	Yes → “Great job!”
+No → “Try a small step today to stay on track.”
+5	Over the past week, how has your mood changed? (Improved / Same / Declined)	Bot responds with encouragement	Which habit or activity had the most positive impact?	Bot responds: “Awesome! Keep building on that habit.”	Would you like an AI-generated weekly summary with insights? (Yes / No)	Yes → “Here’s your personalized weekly summary and tips.”
+No → “No problem! We’ll check next week.”
+6	Based on your wearable data, your resting heart rate is slightly elevated. How are you feeling emotionally?	Bot acknowledges	Would you like a guided relaxation session based on wearable stress data? (Yes / No)	Yes → 3-min guided session
+No → “Okay, you can try later.”	How motivated do you feel today? (Low / Medium / High)	Bot responds with tip based on motivation
+7	Did you exercise or move your body yesterday? (Yes / No)	Yes → “Great job!”
+No → “Try even a short walk today.”	Did you achieve your daily step goal yesterday? (Yes / No)	Yes → “Perfect! Keep it up.”
+No → “Small steps today can help reach it.”	Would you like a personalized activity suggestion for today? (Yes / No)	Yes → Suggestion based on wearable data
+No → “Okay, track at your own pace.”
+8	Did you practice mindfulness or meditation yesterday? (Yes / No)	Yes → “Awesome!”
+No → “Try a short 2-min session today.”	How stressed are you right now? (Low / Medium / High)	Bot gives mini stress-reduction tip	Would you like a guided breathing session? (Yes / No)	Yes → 2-min guided exercise
+No → “No problem, anytime you like.”
+9	How has your sleep efficiency been this week? (Good / Average / Poor)	Bot acknowledges and gives tip	Did you feel well-rested today? (Yes / No)	Yes → “Great!”
+No → “Try a short relaxation before bed tonight.”	Would you like a personalized tip to improve sleep? (Yes / No)	Yes → Suggestion based on past data
+No → “Okay, we’ll continue tracking.”
+10	How’s your overall energy level today? (Low / Medium / High)	Bot responds with tip	Did you take a break for self-care today? (Yes / No)	Yes → “Excellent!”
+No → “Try a short 5-min break.”	Would you like AI suggestions to improve energy today? (Yes / No)	Yes → Personalized suggestion
+No → “No problem.”
+11	How has your mood trended over the past 3 days? (Improved / Same / Declined)	Bot responds with insight	Which habit has helped your mood most this week?	Bot acknowledges	Would you like a guided mental clarity exercise? (Yes / No)	Yes → 3-min session
+No → “Okay, anytime.”
+12	Did you have meaningful social interaction today? (Yes / No)	Yes → “Great!”
+No → “Try connecting with someone today.”	Which habit are you tracking this week?	Bot acknowledges	Did you achieve your habit goal yesterday? (Yes / No)	Yes → “Nice work!”
+No → “Small step today will help.”
+13	Based on wearable data, your heart rate variability suggests stress. Would you like a guided relaxation session? (Yes / No)	Yes → 3-min session
+No → “Okay, anytime you like.”	How stressed do you feel today? (Low / Medium / High)	Bot gives tip	Would you like AI suggestions for stress reduction? (Yes / No)	Yes → Personalized suggestion
+No → “No problem.”
+14	How many hours did you sleep last night?	Bot responds	Was your sleep restful or restless?	Bot gives tip	Would you like a sleep improvement suggestion? (Yes / No)	Yes → Tip based on data
+No → “Okay.”
+15	How are you feeling emotionally this morning?	Bot acknowledges	On a scale of 1–10, how motivated are you today?	Bot responds with tip	Would you like a guided 2-min focus exercise? (Yes / No)	Yes → Guided session
+No → “No problem.”
+16	Did you meet your step goal yesterday? (Yes / No)	Yes → “Excellent!”
+No → “Small step today will help.”	Would you like a personalized activity goal for today? (Yes / No)	Yes → Suggestion
+No → “Okay, track at your own pace.”	How would you rate your energy? (Low / Medium / High)	Bot responds with tip
+17	Did you practice mindfulness today? (Yes / No)	Yes → “Great!”
+No → “Try a 2-min session today.”	How stressed are you today? (Low / Medium / High)	Bot gives tip	Would you like a guided breathing exercise? (Yes / No)	Yes → 2-min session
+No → “No problem.”
+18	How is your mood today? (Happy, Calm, Tired, Stressed, Sad, Anxious)	Bot responds with encouragement	Did you engage in physical activity yesterday? (Yes / No)	Yes → “Great!”
+No → “Try a short walk today.”	Would you like AI suggestions for energy improvement? (Yes / No)	Yes → Personalized suggestion
+No → “Okay.”
+19	Over the past week, how have your stress levels trended? (Improved / Same / Worsened)	Bot responds	Would you like a guided progressive muscle relaxation session? (Yes / No)	Yes → 3-min session
+No → “Anytime you like.”	Which coping strategy worked best this week?	Bot acknowledges
+20	Did you get meaningful social interaction today? (Yes / No)	Yes → “Awesome!”
+No → “Try connecting with someone small today.”	How has your energy been today? (Low / Medium / High)	Bot gives tip	Would you like AI suggestions to improve mood? (Yes / No)	Yes → Personalized suggestion
+No → “No problem.”
+21	How is your sleep quality this week? (Good / Average / Poor)	Bot responds with tip	Did you feel well-rested today? (Yes / No)	Yes → “Great!”
+No → “Try a short relaxation tonight.”	Would you like personalized sleep insights? (Yes / No)	Yes → Suggestion based on wearable
+No → “Okay.”
+22	How motivated do you feel today? (Low / Medium / High)	Bot responds with tip	Did you achieve your habit goal yesterday? (Yes / No)	Yes → “Nice!”
+No → “Small step today can help.”	Would you like a 2-min focus exercise? (Yes / No)	Yes → Guided exercise
+No → “No problem.”
+23	How stressed are you right now? (Low / Medium / High)	Bot gives tip	Would you like a quick mindfulness session? (Yes / No)	Yes → 2-min session
+No → “Okay, anytime.”	Which habit helped reduce stress this week?	Bot acknowledges
+24	How are you feeling emotionally today?	Bot responds	Did you practice any mindfulness yesterday? (Yes / No)	Yes → “Great!”
+No → “Try a 2-min session today.”	Would you like AI suggestions for stress or mood improvement? (Yes / No)	Yes → Personalized suggestion
+No → “Okay.”
+25	Did you meet your daily activity goal yesterday? (Yes / No)	Yes → “Awesome!”
+No → “Try a short walk today.”	How is your energy today? (Low / Medium / High)	Bot gives tip	Would you like a personalized activity or relaxation suggestion? (Yes / No)	Yes → Suggestion
+No → “No problem.”
+26	Over the past week, how has your mood trended? (Improved / Same / Declined)	Bot responds	Which habit or activity helped most?	Bot acknowledges	Would you like a 3-min guided reflection exercise? (Yes / No)	Yes → Guided session
+No → “No problem.”
+27	How is your sleep today? (Well / Somewhat / Poorly)	Bot responds	Did you track your sleep with wearable last night? (Yes / No)	Yes → “Great!”
+No → “Try tracking tonight.”	Would you like a personalized sleep tip? (Yes / No)	Yes → Suggestion based on data
+No → “Okay.”
+28	Did you connect with someone meaningful today? (Yes / No)	Yes → “Great!”
+No → “Try reaching out today.”	Which wellness habit are you tracking this week?	Bot acknowledges	Did you achieve yesterday’s habit goal? (Yes / No)	Yes → “Excellent!”
+No → “Small step today will help.”
+29	How stressed are you today? (Low / Medium / High)	Bot gives tip	Would you like a 2-min guided breathing exercise? (Yes / No)	Yes → Guided session
+No → “No problem.”	Which habit or activity helped reduce stress today?	Bot acknowledges
+30	Over the past month, how has your mood and wellness progressed?	Bot gives insight summary	Which habit had the most positive impact this month?	Bot acknowledges	Would you like a personalized AI monthly report with insights and suggestions? (Yes / No)	Yes → Generate report
+No → “Okay, check next month.”
