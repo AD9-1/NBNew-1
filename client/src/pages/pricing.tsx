@@ -14,10 +14,10 @@ export default function Pricing() {
     );
   }
 
-  // For now, always show the upgrade interface since subscription status API has auth issues
-  // TODO: Fix subscription status API authentication 
+  // Always show the upgrade interface for testing - ignore database premium status
   const typedUser = user as User;
   console.log('User data:', typedUser); // Debug log
+  console.log('Forcing upgrade interface display for testing');
   
   return (
     <div className="container mx-auto px-4 py-8">

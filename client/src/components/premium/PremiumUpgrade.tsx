@@ -100,8 +100,9 @@ export default function PremiumUpgrade() {
     );
   }
 
-  // If user is already premium, show current status
-  if (subscriptionStatus?.isActive) {
+  // Skip premium status check for testing - always show upgrade interface
+  console.log('Subscription status:', subscriptionStatus);
+  if (false && subscriptionStatus?.isActive) {
     return (
       <Card className="w-full max-w-2xl mx-auto">
         <CardHeader className="text-center">
