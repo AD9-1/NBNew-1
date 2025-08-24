@@ -723,13 +723,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       const userName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email : 'User';
       
-      // Generate PDF content
-      const pdfContent = generateAssessmentPDF(assessment, userName);
+      // Generate PDF-ready HTML content
+      const htmlContent = generateAssessmentHTML(assessment, userName);
       
-      // Set headers for HTML that can be printed as PDF
+      // Set headers for HTML content optimized for printing/saving as PDF
       res.setHeader('Content-Type', 'text/html');
       res.setHeader('Cache-Control', 'no-cache');
-      res.send(pdfContent);
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      res.send(htmlContent);
       
     } catch (error) {
       console.error("Error generating PDF:", error);
@@ -738,7 +739,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Function to generate PDF-formatted HTML content
-  function generateAssessmentPDF(assessment: any, userName: string): string {
+  function generateAssessmentHTML(assessment: any, userName: string): string {
     const date = new Date(assessment.completedAt).toLocaleDateString();
     const isChat = assessment.type === 'CHAT_ANALYSIS';
     
@@ -913,12 +914,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           </div>
           
           <script>
-            // Auto-print when opened
+            // Set up print functionality when document loads
             window.onload = function() {
-              setTimeout(function() {
-                window.print();
-              }, 1000);
+              // Set document title
+              document.title = 'NeuroBridge Performance Wellness Report';
+              
+              // Add print button and instructions
+              const printButton = document.createElement('div');
+              printButton.innerHTML = '<div style="position: fixed; top: 20px; right: 20px; z-index: 1000; background: #7c3aed; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer;" onclick="window.print()">🖨️ Print Report</div><div style="position: fixed; top: 80px; right: 20px; z-index: 1000; background: #f8fafc; border: 2px solid #e2e8f0; color: #374151; padding: 10px 15px; border-radius: 8px; font-size: 12px; max-width: 200px;">📝 <strong>How to Save as PDF:</strong><br>1. Click Print Report<br>2. Choose Save as PDF<br>3. Click Save</div>';
+              document.body.appendChild(printButton);
+              
+              // Auto-focus window for easy printing
+              window.focus();
+              
+              // Print styles
+              const printStyles = document.createElement('style');
+              printStyles.innerHTML = '@media print { [onclick] { display: none !important; } body { -webkit-print-color-adjust: exact; } .letterhead { -webkit-print-color-adjust: exact; } .score-card { -webkit-print-color-adjust: exact; } }';
+              document.head.appendChild(printStyles);
             };
+            
+            // Keyboard shortcut for printing
+            document.addEventListener('keydown', function(e) {
+              if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+                e.preventDefault();
+                window.print();
+              }
+            });
           </script>
         </body>
       </html>

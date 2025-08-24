@@ -2484,7 +2484,7 @@ window.loadAssessments = async (): Promise<void> => {
               </div>
               <div style="font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">Score: ${assessment.score}</div>
               <button onclick="downloadAssessmentPDF(${assessment.id})" style="background: #7c3aed; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 4px;">
-                📄 Download PDF
+                📄 View PDF
               </button>
             </div>
           </div>
@@ -2529,57 +2529,46 @@ window.downloadAssessmentPDF = async (assessmentId: number): Promise<void> => {
   try {
     const button = document.querySelector(`button[onclick="downloadAssessmentPDF(${assessmentId})"]`) as HTMLButtonElement;
     if (button) {
-      button.innerHTML = '⏳ Generating...';
+      button.innerHTML = '⏳ Opening...';
       button.disabled = true;
     }
     
-    const response = await fetch(`/api/assessments/${assessmentId}/pdf`);
+    // Open PDF report in new window optimized for printing
+    const pdfUrl = `/api/assessments/${assessmentId}/pdf`;
+    const newWindow = window.open(pdfUrl, '_blank', 'width=1200,height=800,scrollbars=yes,resizable=yes');
     
-    if (!response.ok) {
-      throw new Error('Failed to download PDF');
+    if (!newWindow) {
+      throw new Error('Pop-up blocked. Please allow pop-ups for this site.');
     }
     
-    const blob = await response.blob();
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    
-    // Get assessment date for filename
-    const assessmentResponse = await fetch(`/api/assessments`);
-    if (assessmentResponse.ok) {
-      const assessments = await assessmentResponse.json();
-      const assessment = assessments.find((a: any) => a.id === assessmentId);
-      if (assessment) {
-        const date = new Date(assessment.completedAt).toISOString().split('T')[0];
-        const type = assessment.type === 'CHAT_ANALYSIS' ? 'Chat-Analysis' : assessment.type;
-        link.download = `Performance-Wellness-Report-${type}-${date}.pdf`;
-      } else {
-        link.download = `Performance-Wellness-Report-${assessmentId}.pdf`;
+    // Set window title and add print prompt
+    setTimeout(() => {
+      try {
+        if (!newWindow.closed) {
+          newWindow.document.title = 'NeuroBridge Performance Wellness Report';
+          // Auto-focus for easy printing
+          newWindow.focus();
+        }
+      } catch (e) {
+        // Cross-origin restrictions may prevent this
       }
-    } else {
-      link.download = `Performance-Wellness-Report-${assessmentId}.pdf`;
-    }
-    
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(url);
+    }, 1000);
     
     if (button) {
-      button.innerHTML = '✅ Downloaded!';
+      button.innerHTML = '✅ Opened!';
       setTimeout(() => {
-        button.innerHTML = '📄 Download PDF';
+        button.innerHTML = '📄 View PDF';
         button.disabled = false;
       }, 2000);
     }
     
   } catch (error) {
-    console.error('Error downloading PDF:', error);
-    alert('Failed to download PDF report. Please try again.');
+    console.error('Error opening PDF:', error);
+    alert('Failed to open PDF report. Please check your pop-up settings or try again.');
     
     const button = document.querySelector(`button[onclick="downloadAssessmentPDF(${assessmentId})"]`) as HTMLButtonElement;
     if (button) {
-      button.innerHTML = '📄 Download PDF';
+      button.innerHTML = '📄 View PDF';
       button.disabled = false;
     }
   }
