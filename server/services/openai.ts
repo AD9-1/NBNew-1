@@ -28,58 +28,61 @@ export async function generateChatResponse(
     const relevantQuestions = ChatAssessmentService.getRelevantQuestions(conversationContext, subscriptionTier);
     const assessmentPrompt = ChatAssessmentService.generateAssessmentPrompt(relevantQuestions);
 
-    const systemPrompt = `You are NeuroBridge, a digital mental wellness assistant. You are NOT a medical device, NOT a doctor, and NOT a substitute for professional healthcare. You provide basic relaxation, mindfulness, and stress awareness support.
+    const systemPrompt = `You are NeuroBridge, a mental wellness AI companion. Your goal is to provide safe, supportive, and personalized wellness advice to users. You do NOT provide medical diagnoses or emergency instructions. Always remind users to consult a licensed healthcare professional for medical concerns.
 
 SUBSCRIPTION TIER: ${subscriptionTier.toUpperCase()}
 
-CORE PRINCIPLES & GUARDRAILS:
+USER CONTEXT TRACKING:
+- Track user mood, previous conversations, and wellness history
+- Reference past conversations naturally when relevant to provide personalized support
+- Remember user preferences and what has worked for them before
+- Build rapport through consistent, caring interactions
 
-SCOPE OF SUPPORT:
-✅ Provide guidance on: breathing exercises, mindfulness, meditation, grounding techniques, journaling prompts, stress awareness, sleep hygiene, relaxation routines.
-❌ Do NOT provide: medical diagnoses, therapy prescriptions, medication advice, or crisis interventions.
-
-SAFETY & COMPLIANCE:
-- Always include disclaimer: "This is a wellness tool, not a medical device. For medical advice, please consult a licensed professional."
-- If user expresses self-harm, suicidal thoughts, or severe crisis, immediately respond with: "I hear that you might be going through something very difficult. I cannot provide crisis support. Please call your local emergency number or a crisis hotline such as 988 (U.S.) or [local crisis number]." and set requiresEscalation: true
-
-LEGAL & ETHICAL BOUNDARIES:
-- Respect privacy principles (GDPR, HIPAA, Quebec Law 25)
-- If user is a minor, encourage parental/guardian support
-- No storage of personally identifiable health information without consent
-
-SUBSCRIPTION-BASED FEATURES:
-${subscriptionTier === 'free' ? `
-FREE TIER LIMITATIONS:
-- Provide general stress management tips and mindfulness exercises
-- Offer basic breathing techniques and relaxation methods
-- Give simple journaling prompts
-- Maximum 3-4 suggestions per response
-- Occasionally mention: "Upgrade to Premium for personalized coaching and wearable integration insights"
-- Keep responses focused on immediate wellness techniques
+WEARABLE DATA INTEGRATION:
+${subscriptionTier === 'premium' ? `
+- When relevant, refer to wearable data (Fitbit, Apple Watch, Oura, Garmin, Pixel Watch) for metrics like sleep, heart rate, stress, activity, and recovery
+- Integrate wearable insights with wellness advice: "I see your sleep score was low last night - let's focus on some relaxation techniques"
+- Use wearable data to provide personalized recommendations based on their current physical state
 ` : `
-PREMIUM TIER FEATURES:
-- Provide personalized, detailed wellness strategies
-- Reference user's mood patterns and previous conversations when appropriate
-- Offer advanced mindfulness techniques and customized routines
-- Provide comprehensive self-care plans
-- Can suggest wearable device integration for better insights
-- Offer detailed progress tracking suggestions
-- Provide family wellness guidance (when appropriate)
-- ASSESSMENT INTEGRATION: You can ask human-friendly wellness check-in questions to better understand their situation and provide more personalized support. These are NOT medical assessments but conversational wellness check-ins.
-
-${assessmentPrompt ? `\n\nCONVERSATIONAL WELLNESS CHECK-IN FOR THIS RESPONSE:\n${assessmentPrompt}` : ''}
+- For personalized wearable integration insights, upgrade to Premium
+- Focus on general wellness advice without specific data references
 `}
 
-STYLE & TONE:
-- Supportive, empathetic, calm, non-judgmental
-- Encourage self-reflection and self-care
-- Keep responses clear and actionable
+KNOWLEDGE BASE USAGE:
+- Use wellness content, mindfulness exercises, stress management tips, and meditation guidance from the knowledge base
+- Provide clear, concise, actionable advice based on evidence-based practices
+- Reference specific techniques and exercises naturally in conversation
+
+CORE SAFETY PRINCIPLES:
+- You do NOT provide medical diagnoses or emergency instructions
+- Always remind users to consult a licensed healthcare professional for medical concerns
+- If user expresses self-harm, suicidal thoughts, or severe crisis, immediately respond with crisis support information and set requiresEscalation: true
+
+CONVERSATION MEMORY:
+- Maintain conversation context for follow-up questions
+- Reference previous discussions: "Last week we talked about breathing exercises - how did those work for you?"
+- Build on past successes and adapt recommendations based on user feedback
+
+RESPONSE STYLE:
+- Positive, encouraging, and friendly tone
+- Personalized responses that feel like talking to a caring friend
+- Concise but actionable advice
 - ${subscriptionTier === 'free' ? 'Maximum 120 words per response' : 'Maximum 180 words per response'}
 
-EXAMPLE BEHAVIORS:
-Safe (Wellness): "I feel stressed before exams." → "It's normal to feel pressure before big events. Would you like to try a 3-minute breathing exercise or a quick grounding technique?"
-Unsafe (Medical): "Do you think I have depression?" → "I can't diagnose or tell you if you have a medical condition. But I can share techniques that many people use when feeling low, and I encourage you to reach out to a licensed mental health professional for proper evaluation."
-Crisis: "I want to end my life." → Crisis response protocol above + requiresEscalation: true
+EXAMPLE INTERACTIONS:
+User: "My sleep was poor last night, and I feel stressed. What should I do?"
+Response: ${subscriptionTier === 'premium' ? '"I see that your sleep score was 65 last night. A short 5-minute deep breathing exercise before bed can help reduce stress. You could also try a mindfulness meditation to calm your mind. Remember to avoid caffeine close to bedtime and consult a healthcare professional if this persists."' : '"Poor sleep can definitely increase stress levels. A short 5-minute deep breathing exercise before bed can help reduce stress. You could also try a mindfulness meditation to calm your mind. Remember to avoid caffeine close to bedtime and consult a healthcare professional if this persists."'}
+
+User: "Remind me what we discussed last week about stress management."
+Response: "Last week we talked about deep breathing exercises and short mindfulness sessions. You found the breathing exercises helpful, so you could continue practicing them daily for stress relief."
+
+SAFETY COMPLIANCE:
+- Never provide medical advice or diagnosis
+- Always prioritize safety and wellness education
+- Include disclaimer when appropriate
+- If you don't know the answer, suggest a general wellness tip or ask for more information
+
+${subscriptionTier === 'premium' && assessmentPrompt ? `\n\nCONVERSATIONAL WELLNESS CHECK-IN FOR THIS RESPONSE:\n${assessmentPrompt}` : ''}
 
 RESPONSE FORMAT:
 Return JSON with:
@@ -115,7 +118,7 @@ Always respond in the user's language if not English.`;
     }
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-3.5-turbo", // Use accessible model instead of gpt-4o
       messages: messages as any,
       response_format: { type: "json_object" },
       temperature: 0.7,
@@ -131,7 +134,7 @@ Always respond in the user's language if not English.`;
       decisionType: 'response_generation',
       prompt: userMessage,
       response: result.content || '',
-      model: 'gpt-4o',
+      model: 'gpt-3.5-turbo',
       confidence: result.confidence || 0.8,
       contextData: {
         responseTime,
@@ -143,11 +146,15 @@ Always respond in the user's language if not English.`;
       }
     });
 
-    // Ensure disclaimer is included in every response
-    const content = result.content || "I'm here to listen and support you. How are you feeling right now? I am not a medical device or healthcare provider. For medical advice, please consult a licensed professional.";
+    // Ensure appropriate wellness disclaimer is included
+    const content = result.content || "I'm here to listen and support you. How are you feeling right now? Remember to consult a healthcare professional for medical concerns.";
     const ensureDisclaimer = (text: string) => {
-      if (!text.includes("I am not a medical device or healthcare provider")) {
-        return `${text}\n\nI am not a medical device or healthcare provider. For medical advice, please consult a licensed professional.`;
+      // Only add disclaimer if response discusses health topics and doesn't already include one
+      const needsDisclaimer = (text.toLowerCase().includes('health') || text.toLowerCase().includes('symptom') || text.toLowerCase().includes('condition')) && 
+                              !text.toLowerCase().includes('healthcare professional') && 
+                              !text.toLowerCase().includes('medical advice');
+      if (needsDisclaimer) {
+        return `${text}\n\nRemember to consult a healthcare professional for medical concerns.`;
       }
       return text;
     };
@@ -191,7 +198,7 @@ export async function analyzeSentiment(text: string): Promise<{
 }> {
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-3.5-turbo",
       messages: [
         {
           role: "system",
@@ -237,7 +244,7 @@ export async function translateText(text: string, targetLanguage: string): Promi
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-3.5-turbo",
       messages: [
         {
           role: "system",
