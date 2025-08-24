@@ -30,19 +30,6 @@ export default function Landing() {
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <i className="fas fa-clipboard-list text-primary"></i>
-                <span>Mental Health Assessments</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-600">
-                Standardized screening tools including PHQ-9, GAD-7, and PC-PTSD-5
-              </p>
-            </CardContent>
-          </Card>
 
           <Card className="border-primary/20">
             <CardHeader>

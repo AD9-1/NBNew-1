@@ -2,9 +2,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import type { User } from "@shared/schema";
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user } = useAuth() as { user: User | null | undefined };
 
   return (
     <div className="p-6">
@@ -37,24 +38,6 @@ export default function Home() {
           </CardContent>
         </Card>
 
-        <Card className="border-secondary/20 hover:border-secondary/40 transition-colors">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <i className="fas fa-clipboard-list text-secondary"></i>
-              <span>Mental Health Assessment</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-gray-600 mb-4">
-              Take standardized assessments to track your mental health
-            </p>
-            <Button asChild variant="outline" className="w-full border-secondary text-secondary hover:bg-secondary/10">
-              <Link href="/assessments" data-testid="link-assessments">
-                Take Assessment
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
 
         <Card className="border-warning/20 hover:border-warning/40 transition-colors">
           <CardHeader>

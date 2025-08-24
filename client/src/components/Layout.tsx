@@ -23,9 +23,6 @@ export default function Layout({ children }: LayoutProps) {
                 <SidebarLink href="/chat" icon="fas fa-comments" active>
                   AI Chat Support
                 </SidebarLink>
-                <SidebarLink href="/assessments" icon="fas fa-clipboard-list">
-                  Mental Health Assessments
-                </SidebarLink>
                 <SidebarLink href="/stress-tracking" icon="fas fa-chart-line">
                   Stress Tracking
                 </SidebarLink>
@@ -65,7 +62,6 @@ export default function Layout({ children }: LayoutProps) {
         <div className="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 px-4 py-2">
           <nav className="flex justify-around">
             <MobileNavLink href="/chat" icon="fas fa-comments" label="Chat" />
-            <MobileNavLink href="/assessments" icon="fas fa-clipboard-list" label="Assess" />
             <MobileNavLink href="/stress-tracking" icon="fas fa-chart-line" label="Track" />
             <MobileNavLink href="/meditation" icon="fas fa-leaf" label="Meditate" />
             <MobileNavLink href="/clinician-dashboard" icon="fas fa-tachometer-alt" label="Dashboard" />
