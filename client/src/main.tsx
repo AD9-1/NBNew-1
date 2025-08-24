@@ -298,7 +298,6 @@ const tabManager = {
     const contentMap: Record<string, string> = {
       'home': this.renderHomeTab(),
       'chat': this.renderChatTab(),
-      'assessments': this.renderAssessmentsTab(),
       'tracking': this.renderTrackingTab(),
       'meditation': this.renderMeditationTab(),
       'wearables': this.renderWearablesTab()
@@ -431,32 +430,6 @@ const tabManager = {
             <p style="color: ${COLORS.textSecondary}; margin: 0; font-size: 14px; line-height: 1.5;">Share your thoughts and feelings in a judgment-free space</p>
           </div>
           
-          <div onclick="window.showTab('assessments')" style="
-            background: linear-gradient(135deg, rgba(134, 239, 172, 0.1), rgba(134, 239, 172, 0.05)); 
-            border: 2px solid ${COLORS.secondary}; 
-            border-radius: ${RADIUS.xl}; 
-            padding: ${SPACING.xl}; 
-            cursor: pointer; 
-            transition: all 0.3s ease;
-            text-align: center;
-            box-shadow: ${SHADOWS.soft};
-          " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='${SHADOWS.large}'" onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='${SHADOWS.soft}'">
-            <div style="
-              width: 60px; 
-              height: 60px; 
-              margin: 0 auto ${SPACING.md} auto; 
-              border-radius: 50%; 
-              background: ${COLORS.secondary}; 
-              display: flex; 
-              align-items: center; 
-              justify-content: center;
-              animation: pulse 2s ease-in-out infinite 0.5s;
-            ">
-              <span style="font-size: 28px; color: white;">📋</span>
-            </div>
-            <h3 style="margin: 0 0 ${SPACING.sm} 0; color: ${COLORS.text}; font-size: 18px; font-weight: 600;">Check Your Wellness</h3>
-            <p style="color: ${COLORS.textSecondary}; margin: 0; font-size: 14px; line-height: 1.5;">Gentle assessments to understand your current state</p>
-          </div>
 
           <!-- Daily Mood Check-in Card -->
           <div onclick="window.showDailyMoodCheckIn && window.showDailyMoodCheckIn()" style="
@@ -597,74 +570,6 @@ const tabManager = {
     `;
   },
 
-  renderAssessmentsTab(): string {
-    return `
-      <div>
-        <h2 style="color: ${COLORS.text}; margin-bottom: 1.5rem;">📋 Mental Health Assessments</h2>
-        <p style="color: ${COLORS.textSecondary}; margin-bottom: 2rem;">Take standardized questionnaires to track your mental wellness and get personalized insights.</p>
-        
-        <!-- Assessment Cards -->
-        <div style="display: grid; gap: 1.5rem;">
-          <!-- PHQ-9 Depression Assessment -->
-          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid #dc2626;">
-            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
-              <h3 style="color: #dc2626; margin: 0; font-size: 18px;">🧠 PHQ-9: Depression Screening</h3>
-              <span style="background: #fef2f2; color: #dc2626; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">9 Questions</span>
-            </div>
-            <p style="color: ${COLORS.textSecondary}; margin: 0 0 1rem 0; line-height: 1.6;">Patient Health Questionnaire - the gold standard for depression screening used by healthcare professionals worldwide.</p>
-            <div style="display: flex; gap: 1rem; align-items: center;">
-              <button style="background: #dc2626; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Start Assessment</button>
-              <span style="font-size: 14px; color: ${COLORS.textSecondary};">⏱️ Takes 3-5 minutes</span>
-            </div>
-          </div>
-          
-          <!-- GAD-7 Anxiety Assessment -->
-          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid #d97706;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-              <h3 style="color: #d97706; margin: 0; font-size: 18px;">😰 GAD-7: Anxiety Assessment</h3>
-              <span style="background: #fef3c7; color: #d97706; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">7 Questions</span>
-            </div>
-            <p style="color: ${COLORS.textSecondary}; margin: 0 0 1rem 0; line-height: 1.6;">Generalized Anxiety Disorder assessment - identify anxiety symptoms and their severity level.</p>
-            <div style="display: flex; gap: 1rem; align-items: center;">
-              <button style="background: #d97706; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Start Assessment</button>
-              <span style="font-size: 14px; color: ${COLORS.textSecondary};">⏱️ Takes 2-4 minutes</span>
-            </div>
-          </div>
-          
-          <!-- PC-PTSD-5 Trauma Screening -->
-          <div style="background: white; border-radius: 12px; padding: 1.5rem; border-left: 4px solid #7c3aed;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-              <h3 style="color: #7c3aed; margin: 0; font-size: 18px;">🛡️ PC-PTSD-5: Trauma Screening</h3>
-              <span style="background: #faf5ff; color: #7c3aed; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">5 Questions</span>
-            </div>
-            <p style="color: ${COLORS.textSecondary}; margin: 0 0 1rem 0; line-height: 1.6;">Primary Care PTSD Screen - assess for post-traumatic stress symptoms, especially valuable for veterans and first responders.</p>
-            <div style="display: flex; gap: 1rem; align-items: center;">
-              <button style="background: #7c3aed; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Start Assessment</button>
-              <span style="font-size: 14px; color: ${COLORS.textSecondary};">⏱️ Takes 2-3 minutes</span>
-            </div>
-          </div>
-          
-          <!-- Quick Stress Check -->
-          <div style="background: linear-gradient(135deg, #f0fdfa, #ecfeff); border-radius: 12px; padding: 1.5rem; border: 2px solid ${COLORS.primary};">
-            <h3 style="color: ${COLORS.primary}; margin: 0 0 1rem 0; font-size: 18px;">⚡ Quick Stress Check</h3>
-            <p style="color: ${COLORS.text}; margin: 0 0 1rem 0;">Rate your current stress level and get immediate coping recommendations.</p>
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
-              <button style="background: white; border: 2px solid ${COLORS.success}; color: ${COLORS.success}; padding: 8px 16px; border-radius: 6px; cursor: pointer;">1-3 Low</button>
-              <button style="background: white; border: 2px solid #f59e0b; color: #f59e0b; padding: 8px 16px; border-radius: 6px; cursor: pointer;">4-6 Moderate</button>
-              <button style="background: white; border: 2px solid #ef4444; color: #ef4444; padding: 8px 16px; border-radius: 6px; cursor: pointer;">7-10 High</button>
-            </div>
-            <button style="background: ${COLORS.primary}; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">Log Stress Level</button>
-          </div>
-        </div>
-        
-        <!-- Assessment History -->
-        <div style="background: white; border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem; border: 1px solid #e2e8f0;">
-          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0;">📈 Your Assessment History</h3>
-          <p style="color: ${COLORS.textSecondary}; margin: 0;">Complete your first assessment to start tracking your mental health journey over time.</p>
-        </div>
-      </div>
-    `;
-  },
 
   renderTrackingTab(): string {
     return `
@@ -699,8 +604,8 @@ const tabManager = {
             <div style="font-size: 48px; margin-bottom: 1rem;">📊</div>
             <div style="font-size: 16px; margin-bottom: 0.5rem;">Start tracking to see your progress</div>
             <div style="font-size: 14px;">Complete assessments and log your daily mood to generate personalized insights</div>
-            <button onclick="window.showTab('assessments')" style="background: ${COLORS.primary}; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; margin-top: 1rem; font-weight: 600;">
-              Take First Assessment
+            <button onclick="window.showTab('chat')" style="background: ${COLORS.primary}; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; margin-top: 1rem; font-weight: 600;">
+              Start AI Chat Session
             </button>
           </div>
         </div>
