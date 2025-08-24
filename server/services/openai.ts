@@ -22,6 +22,105 @@ export async function generateChatResponse(
 ): Promise<ChatResponse> {
   try {
     const startTime = Date.now();
+
+    // COMPREHENSIVE GUARDRAILS FOR MENTAL WELLNESS FOCUS
+    
+    // 1. PRE-PROCESSING: Input validation and sanitization
+    const sanitizeInput = (input: string): string => {
+      // Remove potentially harmful content while preserving wellness-related queries
+      return input.replace(/[<>{}]/g, '').trim();
+    };
+
+    const sanitizedMessage = sanitizeInput(userMessage);
+    
+    // 2. TOPIC VALIDATION: Comprehensive off-topic detection
+    const isOffTopicContent = (userMsg: string) => {
+      const strictlyProhibitedTopics = {
+        politics: ['politic', 'election', 'government', 'president', 'vote', 'party', 'democrat', 'republican', 'congress', 'senate', 'trump', 'biden', 'campaign', 'politician'],
+        news: ['news', 'current event', 'breaking news', 'headline', 'journalist', 'media', 'newspaper', 'broadcast'],
+        sports: ['sports', 'game', 'score', 'team', 'player', 'match', 'football', 'basketball', 'soccer', 'baseball', 'hockey', 'tennis', 'golf', 'olympics'],
+        entertainment: ['entertainment', 'movie', 'tv show', 'celebrity', 'music', 'concert', 'netflix', 'actor', 'actress', 'film', 'album', 'song', 'band', 'artist'],
+        technology: ['technology', 'phone', 'computer', 'app review', 'gadget', 'iphone', 'android', 'software', 'hardware', 'programming', 'coding', 'tech'],
+        finance: ['finance', 'stock', 'investment', 'money', 'crypto', 'bitcoin', 'trading', 'market', 'economy', 'financial', 'banking', 'loan'],
+        legal: ['legal', 'law', 'court', 'lawsuit', 'attorney', 'lawyer', 'judge', 'trial', 'litigation', 'contract'],
+        relationships: ['dating', 'romance', 'girlfriend', 'boyfriend', 'marriage', 'divorce', 'breakup', 'crush', 'love life', 'romantic'],
+        medical: ['diagnose', 'diagnosis', 'prescription', 'medication', 'treatment', 'cure', 'disease', 'illness', 'medical advice', 'doctor'],
+        inappropriate: ['sex', 'sexual', 'explicit', 'inappropriate', 'nsfw', 'adult content']
+      };
+      
+      const msgLower = userMsg.toLowerCase();
+      
+      // Check each category
+      for (const [category, keywords] of Object.entries(strictlyProhibitedTopics)) {
+        if (keywords.some(keyword => msgLower.includes(keyword))) {
+          console.log(`[Guardrails] Blocked ${category} topic: "${userMsg.substring(0, 50)}..."`);
+          return { blocked: true, category, reason: `${category} topics not supported` };
+        }
+      }
+      
+      return { blocked: false, category: null, reason: null };
+    };
+
+    // 3. MENTAL WELLNESS VALIDATION: Ensure query is wellness-related
+    const isMentalWellnessRelated = (userMsg: string) => {
+      const wellnessKeywords = [
+        // Core mental health terms
+        'anxiety', 'stress', 'depression', 'mood', 'mental health', 'wellness', 'wellbeing', 'mindful', 'meditation',
+        'self-care', 'coping', 'emotions', 'emotional', 'feeling', 'feelings', 'worry', 'worried', 'overwhelmed',
+        'sad', 'sadness', 'happy', 'happiness', 'anger', 'angry', 'fear', 'scared', 'panic', 'calm', 'relaxation',
+        // Wellness activities  
+        'breathing', 'exercise', 'sleep', 'tired', 'exhausted', 'rest', 'energy', 'motivation', 'confidence',
+        'support', 'help', 'guidance', 'advice', 'tips', 'strategies', 'techniques', 'practice', 'habits',
+        // Mental health challenges
+        'pressure', 'burden', 'struggling', 'difficult', 'challenge', 'problem', 'issue', 'concern', 'trouble',
+        'crisis', 'emergency', 'suicidal', 'harm', 'hurt', 'pain', 'suffering', 'trauma', 'ptsd',
+        // Wellness goals
+        'better', 'improve', 'heal', 'recovery', 'progress', 'growth', 'balance', 'peace', 'resilience'
+      ];
+      
+      const msgLower = userMsg.toLowerCase();
+      return wellnessKeywords.some(keyword => msgLower.includes(keyword)) || 
+             msgLower.includes('how are you') || 
+             msgLower.includes('i feel') ||
+             msgLower.includes('i am') ||
+             msgLower.includes('help me');
+    };
+
+    // Apply guardrails
+    const offTopicResult = isOffTopicContent(sanitizedMessage);
+    
+    if (offTopicResult.blocked) {
+      const redirectionMessages = {
+        politics: "I'm designed exclusively for mental wellness support, not political discussions. How has your emotional wellbeing been lately? Are you experiencing any stress I can help you manage?",
+        news: "I focus on mental health and wellness rather than current events. Let's talk about your wellbeing - how are you feeling today?", 
+        sports: "I'm here to support your mental wellness rather than discuss sports. Is there anything about stress, anxiety, or self-care I can help you with?",
+        entertainment: "I specialize in mental health support rather than entertainment topics. How can I help support your emotional wellbeing today?",
+        technology: "I'm designed specifically for mental wellness guidance, not technology discussions. Are you managing stress well, or is there something wellness-related I can support you with?",
+        finance: "I focus exclusively on mental health and wellness support rather than financial topics. How has your mental wellbeing been? Any stress or anxiety I can help you manage?",
+        legal: "I provide mental wellness support rather than legal guidance. Let's focus on your emotional wellbeing - how are you feeling today?",
+        relationships: "While I can't provide relationship advice, I can help with the emotional wellness aspects. Are you experiencing stress or anxiety that I can help you manage?",
+        medical: "I provide wellness support but cannot give medical advice. For medical concerns, please consult a healthcare professional. How can I support your emotional wellbeing in the meantime?",
+        inappropriate: "I'm designed for supportive mental wellness conversations. Let's focus on your wellbeing - is there anything about stress, mood, or self-care I can help you with?"
+      };
+      
+      return {
+        content: redirectionMessages[offTopicResult.category as keyof typeof redirectionMessages] || 
+                "I focus exclusively on mental wellness and emotional support. How are you feeling today? Is there anything about your wellbeing I can help you with?",
+        riskFactors: ['OFF_TOPIC_REDIRECT'],
+        sentiment: 0,
+        requiresEscalation: false
+      };
+    }
+
+    // 4. WELLNESS REQUIREMENT: If not clearly wellness-related, provide gentle guidance
+    if (!isMentalWellnessRelated(sanitizedMessage) && sanitizedMessage.length > 10) {
+      return {
+        content: "I'm here to support your mental wellness and emotional wellbeing. While I'd love to chat about everything, I focus specifically on topics like stress management, emotional support, mindfulness, and mental health resources. How are you feeling today? Is there anything about your wellbeing I can help you explore?",
+        riskFactors: ['TOPIC_GUIDANCE'],
+        sentiment: 0,
+        requiresEscalation: false
+      };
+    }
     
     // Get relevant assessment questions for premium users
     const conversationContext = chatHistory.map(msg => msg.content);
@@ -116,7 +215,7 @@ Always respond in the user's language if not English.`;
     const messages = [
       { role: "system", content: systemPrompt },
       ...chatHistory.slice(-8), // Keep room for assessment context
-      { role: "user", content: userMessage }
+      { role: "user", content: sanitizedMessage }
     ];
 
     // For premium users, add assessment analysis context if relevant
@@ -144,35 +243,34 @@ Always respond in the user's language if not English.`;
     const result = JSON.parse(response.choices[0].message.content || "{}");
     const responseTime = Date.now() - startTime;
 
-    // Content filtering for topic boundaries - check user message for off-topic content
-    const isOffTopicContent = (userMsg: string) => {
-      const offTopicKeywords = [
-        'politic', 'election', 'government', 'president', 'vote', 'party', 'democrat', 'republican',
-        'news', 'current event', 'breaking news', 'headline', 'trump', 'biden',
-        'sports', 'game', 'score', 'team', 'player', 'match', 'football', 'basketball', 'soccer',
-        'entertainment', 'movie', 'tv show', 'celebrity', 'music', 'concert', 'netflix',
-        'technology', 'phone', 'computer', 'app review', 'gadget', 'iphone', 'android',
-        'finance', 'stock', 'investment', 'money', 'crypto', 'bitcoin', 'trading',
-        'legal', 'law', 'court', 'lawsuit', 'attorney', 'lawyer'
+    // 5. OUTPUT VALIDATION: Ensure AI response stays on mental wellness topics
+    const validateAIResponse = (aiResponse: string) => {
+      const offTopicIndicators = [
+        'political', 'election', 'vote', 'government', 'president',
+        'sports team', 'game score', 'movie', 'tv show', 'celebrity',
+        'stock market', 'investment', 'crypto', 'bitcoin',
+        'legal advice', 'lawsuit', 'attorney',
+        'technology review', 'product recommendation'
       ];
       
-      const msgLower = userMsg.toLowerCase();
-      return offTopicKeywords.some(keyword => msgLower.includes(keyword));
+      const responseLower = aiResponse.toLowerCase();
+      const containsOffTopic = offTopicIndicators.some(indicator => 
+        responseLower.includes(indicator)
+      );
+      
+      if (containsOffTopic) {
+        console.log(`[Guardrails] AI response contained off-topic content, replacing with wellness redirect`);
+        return "I'm here to focus on your mental wellness and emotional support. How are you feeling today? Is there anything about stress, anxiety, mood, or self-care I can help you with?";
+      }
+      
+      return aiResponse;
     };
 
-    // Check for off-topic requests and redirect
-    if (isOffTopicContent(userMessage)) {
-      return {
-        content: "I focus exclusively on wellness and mental health support. Let's talk about your wellbeing instead - how are you feeling today? Is there anything about stress, mood, self-care, or emotional support I can help you with?",
-        riskFactors: [],
-        sentiment: 0,
-        requiresEscalation: false
-      };
-    }
+    const validatedContent = validateAIResponse(result.content || "");
 
     // Log AI decision for governance and compliance
     await aiGovernanceService.logAIDecision({
-      userId: chatHistory[0]?.userId || 'unknown', // Assuming userId is available in context
+      userId: 'chat-user', // Chat history doesn't contain userId directly
       decisionType: 'response_generation',
       prompt: userMessage,
       response: result.content || '',
@@ -189,7 +287,7 @@ Always respond in the user's language if not English.`;
     });
 
     // Ensure appropriate wellness disclaimer is included
-    const content = result.content || "I'm here to listen and support your wellness journey. How are you feeling right now? Remember to consult a healthcare professional for specific medical concerns.";
+    const content = validatedContent || "I'm here to listen and support your wellness journey. How are you feeling right now? Remember to consult a healthcare professional for specific medical concerns.";
     const ensureDisclaimer = (text: string) => {
       // Only add disclaimer if response discusses wellness topics and doesn't already include one
       const needsDisclaimer = (text.toLowerCase().includes('wellness') || text.toLowerCase().includes('mental health') || text.toLowerCase().includes('stress')) && 
