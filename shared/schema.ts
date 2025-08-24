@@ -488,6 +488,43 @@ export const musicRecommendations = pgTable("music_recommendations", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// 30-day interactive chat experience tracking
+export const dailyChatExperiences = pgTable("daily_chat_experiences", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  dayNumber: integer("day_number").notNull(),
+  completedAt: timestamp("completed_at").defaultNow(),
+  responses: jsonb("responses").default({}),
+  moodRating: varchar("mood_rating"),
+  stressLevel: integer("stress_level"),
+  energyLevel: varchar("energy_level"),
+  sleepHours: integer("sleep_hours"),
+  sleepQuality: varchar("sleep_quality"),
+  socialInteraction: boolean("social_interaction"),
+  physicalActivity: boolean("physical_activity"),
+  mindfulnessPractice: boolean("mindfulness_practice"),
+  biggestStressor: text("biggest_stressor"),
+  copingStrategy: varchar("coping_strategy"),
+  habitFocus: varchar("habit_focus"),
+  premiumNudgeShown: boolean("premium_nudge_shown").default(false),
+  premiumInterest: boolean("premium_interest"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const chatExperienceProgress = pgTable("chat_experience_progress", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  currentDay: integer("current_day").default(1),
+  startedAt: timestamp("started_at").defaultNow(),
+  lastInteraction: timestamp("last_interaction").defaultNow(),
+  totalDaysCompleted: integer("total_days_completed").default(0),
+  premiumNudgesShown: integer("premium_nudges_shown").default(0),
+  premiumClicks: integer("premium_clicks").default(0),
+  completionStatus: varchar("completion_status").default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   assessments: many(assessments),
@@ -512,6 +549,8 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   musicPreferences: one(musicPreferences),
   musicSessions: many(musicSessions),
   musicRecommendations: many(musicRecommendations),
+  dailyChatExperiences: many(dailyChatExperiences),
+  chatExperienceProgress: one(chatExperienceProgress),
 }));
 
 export const assessmentsRelations = relations(assessments, ({ one, many }) => ({
@@ -602,6 +641,14 @@ export const musicSessionsRelations = relations(musicSessions, ({ one }) => ({
 
 export const musicRecommendationsRelations = relations(musicRecommendations, ({ one }) => ({
   user: one(users, { fields: [musicRecommendations.userId], references: [users.id] }),
+}));
+
+export const dailyChatExperiencesRelations = relations(dailyChatExperiences, ({ one }) => ({
+  user: one(users, { fields: [dailyChatExperiences.userId], references: [users.id] }),
+}));
+
+export const chatExperienceProgressRelations = relations(chatExperienceProgress, ({ one }) => ({
+  user: one(users, { fields: [chatExperienceProgress.userId], references: [users.id] }),
 }));
 
 export const cognitiveScreeningRelations = relations(cognitiveScreening, ({ one }) => ({
@@ -872,6 +919,19 @@ export const insertMusicRecommendationSchema = createInsertSchema(musicRecommend
   updatedAt: true,
 });
 
+export const insertDailyChatExperienceSchema = createInsertSchema(dailyChatExperiences).omit({
+  id: true,
+  completedAt: true,
+  createdAt: true,
+});
+
+export const insertChatExperienceProgressSchema = createInsertSchema(chatExperienceProgress).omit({
+  id: true,
+  startedAt: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Music-related types
 export type MusicPreferences = typeof musicPreferences.$inferSelect;
 export type InsertMusicPreferences = z.infer<typeof insertMusicPreferencesSchema>;
@@ -879,6 +939,10 @@ export type MusicSession = typeof musicSessions.$inferSelect;
 export type InsertMusicSession = z.infer<typeof insertMusicSessionSchema>;
 export type MusicRecommendation = typeof musicRecommendations.$inferSelect;
 export type InsertMusicRecommendation = z.infer<typeof insertMusicRecommendationSchema>;
+export type DailyChatExperience = typeof dailyChatExperiences.$inferSelect;
+export type InsertDailyChatExperience = z.infer<typeof insertDailyChatExperienceSchema>;
+export type ChatExperienceProgress = typeof chatExperienceProgress.$inferSelect;
+export type InsertChatExperienceProgress = z.infer<typeof insertChatExperienceProgressSchema>;
 
 // New table types
 export type AiDecision = typeof aiDecisions.$inferSelect;

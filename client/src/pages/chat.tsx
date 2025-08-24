@@ -4,10 +4,11 @@ import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import type { ChatMessage } from "@shared/schema";
+import type { ChatMessage, User } from "@shared/schema";
+import ThirtyDayExperience from "@/components/chat/ThirtyDayExperience";
 
 export default function Chat() {
   const { user } = useAuth();
@@ -28,7 +29,7 @@ export default function Chat() {
     mutationFn: async (messageText: string) => {
       const response = await apiRequest('POST', '/api/chat/message', {
         message: messageText,
-        language: user?.language || 'en',
+        language: (user as User)?.language || 'en',
       });
       return response.json();
     },
@@ -77,7 +78,7 @@ export default function Chat() {
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = false;
-      recognition.lang = user?.language === 'fr' ? 'fr-FR' : 'en-US';
+      recognition.lang = (user as User)?.language === 'fr' ? 'fr-FR' : 'en-US';
 
       recognition.onresult = (event: any) => {
         const transcript = event.results[0][0].transcript;
@@ -113,6 +114,36 @@ export default function Chat() {
     );
   }
 
+  // Show 30-day experience for free tier users
+  const userTyped = user as User | null;
+  if (userTyped?.subscriptionTier === 'free') {
+    return (
+      <div className="h-full flex flex-col">
+        {/* Chat Header */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-xl font-semibold text-gray-900">Your Wellness Journey</h1>
+              <p className="text-sm text-gray-500">30-day interactive wellness experience</p>
+            </div>
+            <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-2 bg-success bg-opacity-10 text-success px-3 py-1 rounded-full">
+                <div className="w-2 h-2 bg-success rounded-full"></div>
+                <span className="text-sm font-medium">Free Tier</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 30-Day Experience */}
+        <div className="flex-1 overflow-y-auto bg-gray-50">
+          <ThirtyDayExperience />
+        </div>
+      </div>
+    );
+  }
+
+  // Show unlimited chat for premium users
   return (
     <div className="h-full flex flex-col">
       {/* Chat Header */}
@@ -149,7 +180,7 @@ export default function Chat() {
             </div>
           </div>
         ) : (
-          messages.map((msg: ChatMessage) => (
+          (messages as ChatMessage[]).map((msg: ChatMessage) => (
             <div
               key={msg.id}
               className={`flex items-start space-x-3 ${
@@ -174,7 +205,7 @@ export default function Chat() {
                 <p className={`text-xs mt-2 ${
                   msg.role === 'user' ? 'text-blue-200' : 'text-gray-500'
                 }`}>
-                  {new Date(msg.createdAt).toLocaleTimeString()}
+                  {new Date(msg.createdAt || Date.now()).toLocaleTimeString()}
                 </p>
               </div>
 

@@ -87,9 +87,9 @@ export default function ChatInterface({
           messages.map((msg) => (
             <MessageBubble
               key={msg.id}
-              role={msg.role}
+              role={msg.role as "user" | "assistant"}
               content={msg.content}
-              timestamp={new Date(msg.createdAt)}
+              timestamp={new Date(msg.createdAt || Date.now())}
             />
           ))
         )}

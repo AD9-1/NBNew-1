@@ -1,0 +1,95 @@
+Create a 30-day interactive chat experience for NeuroBridge free-tier users. The chatbot will:
+
+Track mood, stress, sleep, energy, social interaction, and habits.
+
+Provide short wellness tips, breathing exercises, and relaxation prompts.
+
+Include soft Premium upgrade nudges on select days.
+
+Use Yes/No or choice-based decision flows with appropriate bot responses.
+
+Instructions for Chatbot Developer / AI Platform:
+
+Daily Session Structure
+
+Each day: 2–3 questions max to avoid fatigue.
+
+Rotate questions daily for variety.
+
+Capture user responses in a database for tracking trends.
+
+Decision Logic
+
+Yes/No Questions:
+
+Yes → Trigger action (e.g., guided exercise, tip).
+
+No → Respond with encouragement or reassurance.
+
+Choice-Based Questions (Mood, Energy, Stress, Sleep):
+
+Respond with tailored tips or positive reinforcement.
+
+Upgrade Nudges:
+
+On designated days, present Premium upgrade option.
+
+Yes → Explain Premium benefits.
+
+No → Encourage continued free use.
+
+Example Daily Flow:
+
+Day 1:
+
+Q1: “How are you feeling today? (Happy, Calm, Tired, Stressed, Sad, Anxious, Other)”
+
+Response → Bot acknowledges.
+
+Q2: “On a scale of 1–10, how would you rate your stress level?”
+
+Response → Bot provides tip based on stress level.
+
+Q3: “Would you like a short wellness tip for today? (Yes / No)”
+
+Yes → “Great! Try taking 3 deep breaths now. 🧘‍♂️”
+
+No → “No worries! I’ll check in tomorrow.”
+
+Day 5 (Upgrade Nudge Example):
+
+Q1: Mood check → Bot acknowledges.
+
+Q2: “Would you like a small tip to boost your mood today?”
+
+Yes → Provide tip.
+
+No → Acknowledge.
+
+Upgrade Prompt: “Premium users get personalized weekly summaries and wearable insights. Would you like to learn more?”
+
+Yes → Explain Premium benefits.
+
+No → Continue free experience.
+
+General Bot Tone:
+
+Friendly, empathetic, encouraging, professional.
+
+Short sentences, clear actions.
+
+Use emojis sparingly to make conversation friendly.
+
+Data Capture & Tracking:
+
+Store daily responses for trend analysis.
+
+Track mood, stress, sleep, energy, social interaction, and habits.
+
+Allow generating monthly summary for Premium upgrade incentive.
+
+Deliverables:
+
+Full 30-day chat flow integrated with decision logic for Yes/No and choice questions.
+
+Optional: Exportable format for chatbot platform (JSON, CSV, or flowchart).

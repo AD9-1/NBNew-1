@@ -15,6 +15,7 @@ import { mfaService } from "./services/mfaService";
 import { accessibilityService } from "./services/accessibilityService";
 import { wearableIntegrationsService } from "./services/wearableIntegrationsService";
 import { adaptiveMusicService } from "./services/musicService";
+import { thirtyDayChatService } from "./services/thirtyDayChatService";
 import {
   PHQ9_QUESTIONS,
   GAD7_QUESTIONS,
@@ -573,6 +574,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching chat history:", error);
       res.status(500).json({ message: "Failed to fetch chat history" });
+    }
+  });
+
+  // 30-day chat experience endpoints
+  app.get('/api/chat/thirty-day/progress', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const progress = await thirtyDayChatService.getUserProgress(userId);
+      if (!progress) {
+        return res.json({ needsInitialization: true });
+      }
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching 30-day progress:", error);
+      res.status(500).json({ message: "Failed to fetch 30-day progress" });
+    }
+  });
+
+  app.post('/api/chat/thirty-day/initialize', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const progress = await thirtyDayChatService.initializeUserProgress(userId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error initializing 30-day experience:", error);
+      res.status(500).json({ message: "Failed to initialize 30-day experience" });
+    }
+  });
+
+  app.get('/api/chat/thirty-day/question', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const question = await thirtyDayChatService.getTodaysQuestion(userId);
+      if (!question) {
+        return res.json({ completed: true });
+      }
+      res.json(question);
+    } catch (error) {
+      console.error("Error fetching today's question:", error);
+      res.status(500).json({ message: "Failed to fetch today's question" });
+    }
+  });
+
+  app.post('/api/chat/thirty-day/response', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { type, value, question } = req.body;
+
+      if (!type || !value || !question) {
+        return res.status(400).json({ message: "Type, value, and question are required" });
+      }
+
+      const userResponse = { type, value, question };
+      const chatResponse = await thirtyDayChatService.processUserResponse(userId, userResponse);
+
+      res.json(chatResponse);
+    } catch (error) {
+      console.error("Error processing 30-day response:", error);
+      res.status(500).json({ message: "Failed to process response" });
+    }
+  });
+
+  app.get('/api/chat/thirty-day/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const history = await thirtyDayChatService.getUserHistory(userId);
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching 30-day history:", error);
+      res.status(500).json({ message: "Failed to fetch 30-day history" });
+    }
+  });
+
+  app.post('/api/chat/thirty-day/premium-interaction', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { day, clicked } = req.body;
+
+      if (!day || clicked === undefined) {
+        return res.status(400).json({ message: "Day and clicked status are required" });
+      }
+
+      await thirtyDayChatService.trackPremiumInteraction(userId, day, clicked);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking premium interaction:", error);
+      res.status(500).json({ message: "Failed to track premium interaction" });
     }
   });
 

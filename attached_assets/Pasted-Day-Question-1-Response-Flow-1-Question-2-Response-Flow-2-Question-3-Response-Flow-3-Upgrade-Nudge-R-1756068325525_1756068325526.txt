@@ -1,0 +1,61 @@
+Day	Question 1	Response Flow 1	Question 2	Response Flow 2	Question 3	Response Flow 3	Upgrade Nudge	Response Flow Upgrade
+1	How are you feeling today? (Happy, Calm, Tired, Stressed, Sad, Anxious, Other)	Bot responds with acknowledgment: “Thanks for sharing! Remember, noticing your mood is the first step.”	On a scale of 1–10, how would you rate your stress level?	Bot responds with tip based on level: Low/Medium/High	Would you like a short wellness tip for today? (Yes / No)	Yes → “Great! Try taking 3 deep breaths now. 🧘‍♂️”
+No → “No worries! I’ll check in tomorrow.”	–	–
+2	How many hours did you sleep last night?	Bot responds: “Thanks! Tracking sleep helps understand your mood and energy.”	Was your sleep restful or restless?	Restful → “Awesome! Keep it up.”
+Restless → “Try a short relaxation exercise tonight.”	How’s your energy level today? (Low / Medium / High)	Low → “A short walk might help!”
+Medium → “Keep listening to your body.”
+High → “Great! Sounds like a productive day!”	–	–
+3	What’s been your biggest source of stress recently?	Bot acknowledges and empathizes: “Thanks for sharing. Awareness is the first step.”	When you feel overwhelmed, what usually helps you cope? (Breathing, Talking, Journaling, Exercise, Other)	Bot gives encouragement and suggests: “Try that coping strategy today.”	Would you like a short guided relaxation exercise now? (Yes / No)	Yes → 2-minute guided breathing.
+No → “No worries! You can try it anytime you feel stressed.”	–	–
+4	Did you have meaningful social interaction today? (Yes / No)	Yes → “That’s great! Social connection supports mental wellness.”
+No → “Try reaching out to someone small today.”	Which small habit would you like to focus on this week?	Bot acknowledges: “Great! I’ll help you track it this week.”	–	–	–	–
+5	Over the past week, do you feel your mood has improved, stayed the same, or declined?	Bot responds with encouragement based on answer	Would you like a small tip to boost your mood today? (Yes / No)	Yes → “Try stepping outside for 5 minutes of fresh air. 🌳”
+No → “Okay! Keep tracking your mood.”	–	–	Premium users get personalized weekly summaries and wearable insights!	Yes → “Awesome! Learn more about Premium.”
+No → “No problem! Continue using the free version.”
+6	How stressed do you feel right now? (Low / Medium / High)	Bot gives mini tip based on stress level	Have you taken a moment for yourself today? (Yes / No)	Yes → “Great! Keep it up.”
+No → “Try a short pause for yourself today.”	–	–	–	–
+7	Did you sleep better, worse, or the same compared to last night?	Bot responds with tip based on answer	How motivated do you feel today? (Low / Medium / High)	Bot responds with encouragement or suggestion	–	–	–	–
+8	How are you feeling emotionally today?	Bot acknowledges	Would you like a 2-minute breathing exercise? (Yes / No)	Yes → Guided breathing
+No → “No problem! Try anytime.”	–	–	–	–
+9	Did you get any physical activity yesterday? (Yes / No)	Yes → “Great job! Keep moving.”
+No → “Even a short walk helps!”	How would you rate your mood today? (Happy, Calm, Tired, Stressed, Sad, Anxious)	Bot responds with encouragement	–	–	–	–
+10	What’s your biggest challenge today?	Bot acknowledges and empathizes	How are you planning to cope with it?	Bot responds: “Great plan! Small steps make a difference.”	–	–	–	–
+11	Did you connect with anyone meaningful today? (Yes / No)	Yes → “Awesome! Connection matters.”
+No → “Try reaching out today.”	Which positive habit are you tracking this week?	Bot acknowledges	–	–	–	–
+12	How has your mood been over the past 3 days? (Improved / Same / Declined)	Bot responds with encouragement	Would you like a tip to improve your mood? (Yes / No)	Yes → “Step outside for 5 minutes and notice nature. 🌳”
+No → “Okay! Keep tracking your mood.”	–	–	Premium users get AI-generated personalized tips every day!	Yes → “Learn more about Premium.”
+No → “No problem! Continue free tracking.”
+13	Did you take a moment to relax today? (Yes / No)	Yes → “Great! Keep it up.”
+No → “Try a brief pause now.”	How would you rate your energy? (Low / Medium / High)	Bot gives tip based on level	–	–	–	–
+14	How well did you sleep last night?	Bot gives encouragement	Did you feel refreshed this morning? (Yes / No)	Yes → “Awesome!”
+No → “Consider a short relaxation tonight.”	–	–	–	–
+15	What’s causing stress today?	Bot acknowledges	Which coping strategy works best for you?	Bot encourages	–	–	–	–
+16	How is your energy today? (Low / Medium / High)	Bot suggests mini tip based on level	Did you practice any mindfulness yesterday? (Yes / No)	Yes → “Great! Keep going.”
+No → “Try a short 2-min exercise today.”	–	–	–	–
+17	Over the past week, how would you rate your overall mood? (Improved / Same / Declined)	Bot responds based on choice	Which small action can make your day better today?	Bot acknowledges	–	–	–	–
+18	Did you exercise or move your body today? (Yes / No)	Yes → “Great!”
+No → “Try even a short walk.”	How motivated do you feel? (Low / Medium / High)	Bot responds with tip	–	–	–	–
+19	How stressed are you right now? (Low / Medium / High)	Bot responds with stress tip	Would you like a short stress-relief exercise? (Yes / No)	Yes → 3-min progressive muscle relaxation
+No → “No worries! Try later.”	–	–	Premium unlocks guided meditations tailored for you!	Yes → “Learn more about Premium.”
+No → “Continue free version.”
+20	Did you sleep well last night? (Yes / Somewhat / No)	Bot responds	How’s your energy this morning?	Bot responds	–	–	–	–
+21	Did you have meaningful social interaction today? (Yes / No)	Yes → “Great!”
+No → “Try connecting today.”	Which positive habit are you tracking this week?	Bot acknowledges	–	–	–	–
+22	How’s your mood today? (Happy, Calm, Tired, Stressed, Sad, Anxious)	Bot responds	Would you like a tip for mental clarity? (Yes / No)	Yes → “Try 3 deep breaths and focus.”
+No → “Okay! Maybe later.”	–	–	–	–
+23	What is the main source of stress for you today?	Bot acknowledges	How will you manage it?	Bot responds with encouragement	–	–	–	–
+24	Did you take a moment for mindfulness today? (Yes / No)	Yes → “Great job!”
+No → “Try a short breathing exercise now.”	How energized do you feel? (Low / Medium / High)	Bot responds with tip	–	–	–	–
+25	Over the past week, do you feel your mood has improved, stayed the same, or declined?	Bot responds with tip	Would you like a short wellness tip? (Yes / No)	Yes → “Step outside for a few minutes.”
+No → “Okay! Keep tracking.”	–	–	–	–
+26	Did you sleep better, worse, or the same as usual?	Bot responds	Did you engage in any stress-relief activity yesterday? (Yes / No)	Yes → “Great!”
+No → “Try a 2-min relaxation today.”	–	–	–	–
+27	How is your energy level today? (Low / Medium / High)	Bot responds with tip	Would you like a 2-minute relaxation exercise? (Yes / No)	Yes → Guided meditation
+No → “No worries! Try anytime.”	–	–	–	–
+28	Did you connect with anyone meaningful today? (Yes / No)	Yes → “Great!”
+No → “Try reaching out today.”	Which habit are you focusing on this week?	Bot acknowledges	–	–	–	–
+29	How would you rate your stress level today? (Low / Medium / High)	Bot responds with tip	Would you like a mood-boosting tip? (Yes / No)	Yes → Quick tip
+No → “Okay! Keep tracking.”	–	–	Premium users get daily personalized insights and wearable integration!	Yes → Learn more
+No → Continue free version
+30	Over the past month, how do you feel your mood has changed? (Improved / Same / Declined)	Bot responds with encouragement	What small habit made the biggest positive impact?	Bot acknowledges	–	–	Upgrade to Premium to track your progress and get personalized weekly reports!	Yes → Learn more
+No → Continue free version
