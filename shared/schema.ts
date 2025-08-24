@@ -37,6 +37,8 @@ export const users = pgTable("users", {
   subscriptionTier: varchar("subscription_tier").default("free"), // free, premium
   subscriptionStatus: varchar("subscription_status").default("active"), // active, cancelled, expired
   subscriptionExpiresAt: timestamp("subscription_expires_at"),
+  stripeCustomerId: varchar("stripe_customer_id").unique(),
+  stripeSubscriptionId: varchar("stripe_subscription_id").unique(),
   emergencyContactName: varchar("emergency_contact_name"),
   emergencyContactEmail: varchar("emergency_contact_email"),
   emergencyContactPhone: varchar("emergency_contact_phone"),

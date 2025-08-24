@@ -6,6 +6,7 @@ import { WearableService } from "./services/wearableService";
 import { EmailService } from "./services/emailService";
 import { authRateLimit } from "./middleware/security";
 import { csrfProtection, generateCSRFToken, provideCSRFToken } from "./middleware/csrf";
+import { StripeService } from "./services/stripeService";
 import { generateChatResponse, analyzeSentiment } from "./services/openai";
 import RagService from "./services/ragService";
 import RagDocumentService from "./services/ragDocumentService";
@@ -1647,6 +1648,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching patient data:", error);
       res.status(500).json({ message: "Failed to fetch patient data" });
+    }
+  });
+
+  // ==================== STRIPE PAYMENT ROUTES ====================
+  
+  // Get subscription status
+  app.get('/api/subscription/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const status = await StripeService.getSubscriptionStatus(userId);
+      res.json(status);
+    } catch (error) {
+      console.error("Error getting subscription status:", error);
+      res.status(500).json({ message: "Failed to get subscription status" });
+    }
+  });
+
+  // Create premium subscription
+  app.post('/api/subscription/create', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { priceId } = req.body;
+      
+      const subscription = await StripeService.createPremiumSubscription(userId, priceId);
+      res.json(subscription);
+    } catch (error) {
+      console.error("Error creating subscription:", error);
+      res.status(500).json({ message: "Failed to create subscription" });
+    }
+  });
+
+  // Cancel subscription
+  app.post('/api/subscription/cancel', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const success = await StripeService.cancelSubscription(userId);
+      res.json({ success });
+    } catch (error) {
+      console.error("Error cancelling subscription:", error);
+      res.status(500).json({ message: "Failed to cancel subscription" });
+    }
+  });
+
+  // Get pricing plans
+  app.get('/api/pricing', async (req, res) => {
+    try {
+      const plans = await StripeService.getPricingPlans();
+      res.json(plans);
+    } catch (error) {
+      console.error("Error getting pricing plans:", error);
+      res.status(500).json({ message: "Failed to get pricing plans" });
+    }
+  });
+
+  // Create billing portal session
+  app.post('/api/billing-portal', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { returnUrl } = req.body;
+      
+      const portalUrl = await StripeService.createBillingPortalSession(userId, returnUrl);
+      res.json({ url: portalUrl });
+    } catch (error) {
+      console.error("Error creating billing portal:", error);
+      res.status(500).json({ message: "Failed to create billing portal" });
+    }
+  });
+
+  // Stripe webhooks endpoint (public, no auth)
+  app.post('/api/webhooks/stripe', async (req, res) => {
+    const signature = req.headers['stripe-signature'] as string;
+    const body = req.body;
+
+    try {
+      await StripeService.handleWebhook(body, signature);
+      res.json({ received: true });
+    } catch (error) {
+      console.error("Webhook error:", error);
+      res.status(400).json({ error: "Webhook handler failed" });
     }
   });
 

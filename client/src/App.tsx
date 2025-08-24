@@ -1,5 +1,39 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
+import { Switch, Route } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import Navigation from "@/components/Navigation";
+import Home from "@/pages/home";
+import Chat from "@/pages/chat";
+import Pricing from "@/pages/pricing";
+import StressTracking from "@/pages/stress-tracking";
+import Meditation from "@/pages/meditation";
+import ClinicianDashboard from "@/pages/clinician-dashboard";
+import AdaptiveMusic from "@/pages/AdaptiveMusic";
+import NotFound from "@/pages/not-found";
+import Layout from "@/components/Layout";
+
+function AuthenticatedApp() {
+  const { user } = useAuth();
+  
+  return (
+    <Layout>
+      <Navigation />
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/chat" component={Chat} />
+        <Route path="/pricing" component={Pricing} />
+        <Route path="/stress" component={StressTracking} />
+        <Route path="/meditation" component={Meditation} />
+        <Route path="/music" component={AdaptiveMusic} />
+        {user?.role === 'clinician' && (
+          <Route path="/clinician" component={ClinicianDashboard} />
+        )}
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
+  );
+}
 
 function SimpleLanding() {
   const handleLogin = () => {
@@ -300,7 +334,22 @@ function SimpleLanding() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <SimpleLanding />
+      <AuthenticatedRouter />
     </QueryClientProvider>
   );
+}
+
+function AuthenticatedRouter() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  // Show authenticated app if user is logged in, otherwise show landing
+  return isAuthenticated ? <AuthenticatedApp /> : <SimpleLanding />;
 }
