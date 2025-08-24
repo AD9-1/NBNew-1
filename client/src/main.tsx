@@ -631,23 +631,23 @@ const tabManager = {
           <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0;">ℹ️ About These Assessments</h3>
           <div style="display: grid; gap: 1rem;">
             <div style="padding: 1rem; background: #fef2f2; border-radius: 8px; border-left: 4px solid #dc2626;">
-              <strong style="color: #dc2626;">PHQ-9:</strong> <span style="color: #7f1d1d;">Patient Health Questionnaire for depression screening (9 questions)</span>
+              <strong style="color: #dc2626;">Mood Assessment:</strong> <span style="color: #7f1d1d;">Questions about how you've been feeling (9 questions)</span>
             </div>
             <div style="padding: 1rem; background: #fffbeb; border-radius: 8px; border-left: 4px solid #f59e0b;">
-              <strong style="color: #f59e0b;">GAD-7:</strong> <span style="color: #92400e;">Generalized Anxiety Disorder assessment (7 questions)</span>
+              <strong style="color: #f59e0b;">Worry Assessment:</strong> <span style="color: #92400e;">Questions about anxiety and worry patterns (7 questions)</span>
             </div>
             <div style="padding: 1rem; background: #faf5ff; border-radius: 8px; border-left: 4px solid #7c3aed;">
-              <strong style="color: #7c3aed;">PC-PTSD-5:</strong> <span style="color: #581c87;">Primary Care PTSD Screen (5 questions)</span>
+              <strong style="color: #7c3aed;">Stress Response Assessment:</strong> <span style="color: #581c87;">Questions about reactions to stressful events (5 questions)</span>
             </div>
             <div style="padding: 1rem; background: #f0f9ff; border-radius: 8px; border-left: 4px solid #0ea5e9;">
-              <strong style="color: #0ea5e9;">BDI-II:</strong> <span style="color: #0c4a6e;">Beck Depression Inventory-II (21 questions)</span>
+              <strong style="color: #0ea5e9;">Detailed Mood Assessment:</strong> <span style="color: #0c4a6e;">Comprehensive questions about your emotional well-being (21 questions)</span>
             </div>
           </div>
           
           <div style="margin-top: 1.5rem; padding: 1rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
             <p style="margin: 0; font-size: 14px; color: ${COLORS.textSecondary}; line-height: 1.6;">
-              <strong>Privacy Notice:</strong> All assessment data is encrypted and stored securely. Only you and authorized mental health professionals (if you choose to share) can access your results. 
-              These tools are for screening purposes and do not replace professional medical diagnosis.
+              <strong>Privacy Notice:</strong> All assessment data is encrypted and stored securely. Only you and authorized wellness professionals (if you choose to share) can access your results. 
+              These tools are for wellness tracking purposes and do not replace professional support.
             </p>
           </div>
         </div>
@@ -2458,13 +2458,21 @@ window.loadAssessments = async (): Promise<void> => {
         'BDI-II': '#0ea5e9',
         'CHAT_ANALYSIS': '#a855f7'
       };
+
+      const formatDate = (dateStr: string) => {
+        const date = new Date(dateStr);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
       
       return `
         <div style="background: white; border-radius: 8px; padding: 1rem; border-left: 4px solid ${typeColors[assessment.type] || '#6b7280'}; margin-bottom: 1rem;">
           <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
             <div>
               <h4 style="margin: 0; color: ${typeColors[assessment.type] || '#6b7280'}; font-size: 16px;">
-                ${isChat ? '🤖 AI Chat Analysis' : `📋 ${assessment.type}`}
+                ${isChat ? '🤖 Assessment Report (' + formatDate(assessment.completedAt) + ')' : `📋 Assessment Report (${formatDate(assessment.completedAt)})`}
               </h4>
               <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">${date} at ${time}</div>
             </div>
@@ -2482,7 +2490,7 @@ window.loadAssessments = async (): Promise<void> => {
             </div>
           ` : `
             <div style="background: #f8fafc; border-radius: 6px; padding: 0.75rem; font-size: 13px; color: #4b5563;">
-              📝 Standardized clinical assessment with ${Object.keys(assessment.responses).length} questions answered
+              📝 Wellness assessment with ${Object.keys(assessment.responses).length} questions answered
             </div>
           `}
         </div>
