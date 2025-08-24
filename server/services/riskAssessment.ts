@@ -18,11 +18,11 @@ export interface RiskAssessmentResult {
   requiresEscalation: boolean;
 }
 
-const RISK_KEYWORDS = [
-  "suicide", "kill myself", "end it all", "want to die", "better off dead",
-  "can't go on", "no point", "hopeless", "worthless", "nobody cares",
-  "panic attack", "can't breathe", "nightmares", "flashbacks", "trauma",
-  "can't cope", "overwhelmed", "breaking down", "losing control"
+const ATTENTION_KEYWORDS = [
+  "giving up", "end my career", "no future", "worthless at work", "failure",
+  "can't go on", "no point", "unmotivated", "incompetent", "nobody values me",
+  "work crisis", "can't focus", "burnout", "stressed out", "work pressure",
+  "can't handle", "overwhelmed", "breaking down", "losing control"
 ];
 
 const WEARABLE_THRESHOLDS = {
@@ -56,9 +56,9 @@ export async function assessRisk(
     if (chatMessage) {
       riskFactors.textSentiment = parseFloat(chatMessage.sentiment || "0");
       
-      // Check for risk keywords
+      // Check for attention keywords
       const messageText = chatMessage.content.toLowerCase();
-      const foundKeywords = RISK_KEYWORDS.filter(keyword => 
+      const foundKeywords = ATTENTION_KEYWORDS.filter(keyword => 
         messageText.includes(keyword)
       );
       riskFactors.riskKeywords = foundKeywords;
@@ -70,7 +70,7 @@ export async function assessRisk(
         riskScore += 1;
       }
 
-      // Score based on risk keywords
+      // Score based on attention keywords
       riskScore += Math.min(foundKeywords.length, 3);
     }
 

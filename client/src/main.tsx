@@ -580,8 +580,8 @@ const tabManager = {
       <div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
           <div>
-            <h2 style="color: ${COLORS.text}; margin: 0;">📋 Mental Health Assessments</h2>
-            <p style="color: ${COLORS.textSecondary}; margin: 0.5rem 0 0 0;">Standardized tools and AI-powered analysis for comprehensive mental health evaluation</p>
+            <h2 style="color: ${COLORS.text}; margin: 0;">📋 Wellness Performance Assessments</h2>
+            <p style="color: ${COLORS.textSecondary}; margin: 0.5rem 0 0 0;">Professional tools and AI-powered analysis for comprehensive wellness performance evaluation</p>
           </div>
           <button id="generate-chat-report" onclick="window.generateChatReport && window.generateChatReport()" 
             style="background: ${COLORS.primary}; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap;">
@@ -592,7 +592,7 @@ const tabManager = {
         <!-- Recent Assessments -->
         <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0; margin-bottom: 2rem;">
           <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
-            <h3 style="color: ${COLORS.text}; margin: 0;">📈 Assessment History</h3>
+            <h3 style="color: ${COLORS.text}; margin: 0;">📈 Performance History</h3>
             <button onclick="window.loadAssessments && window.loadAssessments()" 
               style="background: ${COLORS.secondary}; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
               Refresh
@@ -610,15 +610,15 @@ const tabManager = {
 
         <!-- Chat-Based Analysis Section -->
         <div style="background: linear-gradient(135deg, #fef7ff, #fdf4ff); border-radius: 12px; padding: 1.5rem; border: 2px solid #a855f7;">
-          <h3 style="color: #7c3aed; margin: 0 0 1rem 0;">🤖 AI-Powered Chat Analysis</h3>
+          <h3 style="color: #7c3aed; margin: 0 0 1rem 0;">🤖 AI-Powered Performance Analysis</h3>
           <p style="color: #581c87; margin: 0 0 1rem 0; line-height: 1.6;">
-            Our AI analyzes your conversations with NeuroBuddy to generate insights about your mental health patterns, emotional trends, and provide personalized recommendations.
+            Our AI analyzes your conversations with NeuroBuddy to generate insights about your wellness performance patterns, productivity trends, and provide personalized recommendations.
           </p>
           
           <div id="chat-analysis-results" style="background: white; border-radius: 8px; padding: 1rem; border: 1px solid #d8b4fe;">
             <div style="text-align: center; color: #6b7280; padding: 2rem;">
               <div style="font-size: 32px; margin-bottom: 0.5rem;">💬</div>
-              <div style="font-size: 14px;">Start chatting with NeuroBuddy to generate your first conversation analysis report</div>
+              <div style="font-size: 14px;">Start chatting with NeuroBuddy to generate your first performance analysis report</div>
               <button onclick="window.showTab('chat')" style="background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 1rem; font-weight: 600;">
                 Start Conversation
               </button>
@@ -628,26 +628,26 @@ const tabManager = {
 
         <!-- Assessment Information -->
         <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0; margin-top: 2rem;">
-          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0;">ℹ️ About These Assessments</h3>
+          <h3 style="color: ${COLORS.text}; margin: 0 0 1rem 0;">ℹ️ About These Performance Assessments</h3>
           <div style="display: grid; gap: 1rem;">
             <div style="padding: 1rem; background: #fef2f2; border-radius: 8px; border-left: 4px solid #dc2626;">
-              <strong style="color: #dc2626;">Mood Assessment:</strong> <span style="color: #7f1d1d;">Questions about how you've been feeling (9 questions)</span>
+              <strong style="color: #dc2626;">Productivity Assessment:</strong> <span style="color: #7f1d1d;">Questions about your work engagement and motivation (9 questions)</span>
             </div>
             <div style="padding: 1rem; background: #fffbeb; border-radius: 8px; border-left: 4px solid #f59e0b;">
-              <strong style="color: #f59e0b;">Worry Assessment:</strong> <span style="color: #92400e;">Questions about anxiety and worry patterns (7 questions)</span>
+              <strong style="color: #f59e0b;">Focus Assessment:</strong> <span style="color: #92400e;">Questions about concentration and attention patterns (7 questions)</span>
             </div>
             <div style="padding: 1rem; background: #faf5ff; border-radius: 8px; border-left: 4px solid #7c3aed;">
-              <strong style="color: #7c3aed;">Stress Response Assessment:</strong> <span style="color: #581c87;">Questions about reactions to stressful events (5 questions)</span>
+              <strong style="color: #7c3aed;">Resilience Assessment:</strong> <span style="color: #581c87;">Questions about adaptability to challenging situations (5 questions)</span>
             </div>
             <div style="padding: 1rem; background: #f0f9ff; border-radius: 8px; border-left: 4px solid #0ea5e9;">
-              <strong style="color: #0ea5e9;">Detailed Mood Assessment:</strong> <span style="color: #0c4a6e;">Comprehensive questions about your emotional well-being (21 questions)</span>
+              <strong style="color: #0ea5e9;">Comprehensive Performance Assessment:</strong> <span style="color: #0c4a6e;">Detailed questions about your overall professional wellness (21 questions)</span>
             </div>
           </div>
           
           <div style="margin-top: 1.5rem; padding: 1rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
             <p style="margin: 0; font-size: 14px; color: ${COLORS.textSecondary}; line-height: 1.6;">
-              <strong>Privacy Notice:</strong> All assessment data is encrypted and stored securely. Only you and authorized wellness professionals (if you choose to share) can access your results. 
-              These tools are for wellness tracking purposes and do not replace professional support.
+              <strong>Privacy Notice:</strong> All assessment data is encrypted and stored securely. Only you and authorized performance consultants (if you choose to share) can access your results. 
+              These tools are for performance tracking purposes and do not replace professional consultation.
             </p>
           </div>
         </div>
@@ -2356,25 +2356,25 @@ window.generateChatReport = async (): Promise<void> => {
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
               <div style="text-align: center; padding: 0.75rem; background: #fef2f2; border-radius: 8px;">
                 <div style="font-size: 18px; font-weight: 600; color: #dc2626;">${analysis.emotionalPatterns.anxiety}/10</div>
-                <div style="font-size: 12px; color: #7f1d1d;">Anxiety</div>
+                <div style="font-size: 12px; color: #7f1d1d;">Focus Level</div>
               </div>
               <div style="text-align: center; padding: 0.75rem; background: #f0f9ff; border-radius: 8px;">
                 <div style="font-size: 18px; font-weight: 600; color: #0ea5e9;">${analysis.emotionalPatterns.depression}/10</div>
-                <div style="font-size: 12px; color: #0c4a6e;">Depression</div>
+                <div style="font-size: 12px; color: #0c4a6e;">Engagement</div>
               </div>
               <div style="text-align: center; padding: 0.75rem; background: #fffbeb; border-radius: 8px;">
                 <div style="font-size: 18px; font-weight: 600; color: #f59e0b;">${analysis.emotionalPatterns.stress}/10</div>
-                <div style="font-size: 12px; color: #92400e;">Stress</div>
+                <div style="font-size: 12px; color: #92400e;">Work Pressure</div>
               </div>
               <div style="text-align: center; padding: 0.75rem; background: #f0fdf4; border-radius: 8px;">
                 <div style="font-size: 18px; font-weight: 600; color: #10b981;">${analysis.emotionalPatterns.resilience}/10</div>
-                <div style="font-size: 12px; color: #14532d;">Resilience</div>
+                <div style="font-size: 12px; color: #14532d;">Adaptability</div>
               </div>
             </div>
           </div>
           
           <div style="background: #f8fafc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-            <h5 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 14px;">🔍 Key Insights:</h5>
+            <h5 style="color: #374151; margin: 0 0 0.5rem 0; font-size: 14px;">🔍 Performance Insights:</h5>
             <ul style="margin: 0; padding-left: 1.25rem; color: #6b7280; font-size: 13px; line-height: 1.6;">
               ${analysis.insights.map(insight => `<li>${insight}</li>`).join('')}
             </ul>
@@ -2389,7 +2389,7 @@ window.generateChatReport = async (): Promise<void> => {
           
           <div style="text-align: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
             <div style="font-size: 24px; font-weight: 600; color: #7c3aed; margin-bottom: 0.25rem;">${analysis.score}/100</div>
-            <div style="font-size: 12px; color: #6b7280;">Overall Wellness Score</div>
+            <div style="font-size: 12px; color: #6b7280;">Overall Performance Score</div>
           </div>
         </div>
       `;
@@ -2433,7 +2433,7 @@ window.loadAssessments = async (): Promise<void> => {
         <div style="text-align: center; padding: 3rem; color: #6b7280;">
           <div style="font-size: 48px; margin-bottom: 1rem;">📋</div>
           <div style="font-size: 16px; margin-bottom: 0.5rem;">No assessments completed yet</div>
-          <div style="font-size: 14px;">Start your first assessment above to begin tracking your mental health</div>
+          <div style="font-size: 14px;">Start your first assessment above to begin tracking your wellness performance</div>
         </div>
       `;
       return;
@@ -2486,11 +2486,11 @@ window.loadAssessments = async (): Promise<void> => {
           
           ${isChat ? `
             <div style="background: #faf5ff; border-radius: 6px; padding: 0.75rem; font-size: 13px; color: #581c87;">
-              💬 Analysis based on conversation patterns and emotional indicators from chat interactions
+              💬 Analysis based on conversation patterns and performance indicators from chat interactions
             </div>
           ` : `
             <div style="background: #f8fafc; border-radius: 6px; padding: 0.75rem; font-size: 13px; color: #4b5563;">
-              📝 Wellness assessment with ${Object.keys(assessment.responses).length} questions answered
+              📝 Performance assessment with ${Object.keys(assessment.responses).length} questions answered
             </div>
           `}
         </div>
