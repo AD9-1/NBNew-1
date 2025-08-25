@@ -73,6 +73,13 @@ app.use((req, res, next) => {
     res.sendFile('test-page.html', { root: '.' });
   });
 
+  // Fix Service Worker MIME type - serve with correct content type
+  app.get('/sw.js', (req, res) => {
+    res.setHeader('Content-Type', 'application/javascript');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile('sw.js', { root: './public' });
+  });
+
   // Secure error handling
   app.use(secureErrorHandler);
 
