@@ -1,0 +1,500 @@
+# AWS CloudWatch Monitoring and Alerting for NeuroBridge
+# HIPAA-compliant monitoring, alerting, and compliance dashboard
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'HIPAA-compliant monitoring and alerting for NeuroBridge'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: production
+    AllowedValues: [staging, production]
+  
+  AlertEmail:
+    Type: String
+    Description: Email address for security and compliance alerts
+  
+  SlackWebhookUrl:
+    Type: String
+    Description: Slack webhook URL for notifications (optional)
+    Default: ""
+
+Resources:
+  # ================================
+  # SNS TOPICS FOR ALERTS
+  # ================================
+  SecurityAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub 'neurobridge-security-alerts-${Environment}'
+      DisplayName: 'NeuroBridge Security Alerts'
+
+  ComplianceAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub 'neurobridge-compliance-alerts-${Environment}'
+      DisplayName: 'NeuroBridge HIPAA Compliance Alerts'
+
+  PerformanceAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub 'neurobridge-performance-alerts-${Environment}'
+      DisplayName: 'NeuroBridge Performance Alerts'
+
+  # Email subscriptions
+  SecurityAlertsEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: email
+      TopicArn: !Ref SecurityAlertsTopic
+      Endpoint: !Ref AlertEmail
+
+  ComplianceAlertsEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: email
+      TopicArn: !Ref ComplianceAlertsTopic
+      Endpoint: !Ref AlertEmail
+
+  PerformanceAlertsEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: email
+      TopicArn: !Ref PerformanceAlertsTopic
+      Endpoint: !Ref AlertEmail
+
+  # ================================
+  # CLOUDWATCH ALARMS - SECURITY
+  # ================================
+  # High Rate of Failed Authentication Attempts
+  FailedAuthenticationAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'NeuroBridge-FailedAuthentication-${Environment}'
+      AlarmDescription: 'High rate of failed authentication attempts detected'
+      MetricName: 'LOGIN_FAILURE'
+      Namespace: 'NeuroBridge/Security'
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 10
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions:
+        - !Ref SecurityAlertsTopic
+      TreatMissingData: notBreaching
+
+  # Suspicious Activity Detection
+  SuspiciousActivityAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'NeuroBridge-SuspiciousActivity-${Environment}'
+      AlarmDescription: 'Suspicious activity patterns detected'
+      MetricName: 'SUSPICIOUS_ACTIVITY'
+      Namespace: 'NeuroBridge/Security'
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions:
+        - !Ref SecurityAlertsTopic
+      TreatMissingData: notBreaching
+
+  # Rate Limit Exceeded
+  RateLimitExceededAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'NeuroBridge-RateLimitExceeded-${Environment}'
+      AlarmDescription: 'High rate of rate limit violations'
+      MetricName: 'RATE_LIMIT_EXCEEDED'
+      Namespace: 'NeuroBridge/Security'
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 20
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions:
+        - !Ref SecurityAlertsTopic
+      TreatMissingData: notBreaching
+
+  # ================================
+  # CLOUDWATCH ALARMS - COMPLIANCE
+  # ================================
+  # Emergency Access Monitoring
+  EmergencyAccessAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'NeuroBridge-EmergencyAccess-${Environment}'
+      AlarmDescription: 'Emergency access to PHI detected'
+      MetricName: 'EMERGENCY_ACCESS'
+      Namespace: 'NeuroBridge/Security'
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions:
+        - !Ref ComplianceAlertsTopic
+      TreatMissingData: notBreaching
+
+  # High Volume PHI Access
+  HighVolumeDataAccessAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'NeuroBridge-HighVolumeDataAccess-${Environment}'
+      AlarmDescription: 'Unusually high volume of PHI access detected'
+      MetricName: 'DATA_ACCESS'
+      Namespace: 'NeuroBridge/Security'
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1000
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions:
+        - !Ref ComplianceAlertsTopic
+      TreatMissingData: notBreaching
+
+  # ================================
+  # CLOUDWATCH ALARMS - PERFORMANCE
+  # ================================
+  # High CPU Utilization
+  HighCPUAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'NeuroBridge-HighCPU-${Environment}'
+      AlarmDescription: 'High CPU utilization on ECS tasks'
+      MetricName: 'CPUUtilization'
+      Namespace: 'AWS/ECS'
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      Dimensions:
+        - Name: ServiceName
+          Value: !Sub 'neurobridge-api-${Environment}'
+        - Name: ClusterName
+          Value: !Sub 'neurobridge-${Environment}'
+      AlarmActions:
+        - !Ref PerformanceAlertsTopic
+
+  # High Memory Utilization
+  HighMemoryAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'NeuroBridge-HighMemory-${Environment}'
+      AlarmDescription: 'High memory utilization on ECS tasks'
+      MetricName: 'MemoryUtilization'
+      Namespace: 'AWS/ECS'
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      Dimensions:
+        - Name: ServiceName
+          Value: !Sub 'neurobridge-api-${Environment}'
+        - Name: ClusterName
+          Value: !Sub 'neurobridge-${Environment}'
+      AlarmActions:
+        - !Ref PerformanceAlertsTopic
+
+  # Database Connection Issues
+  DatabaseConnectionAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'NeuroBridge-DatabaseConnections-${Environment}'
+      AlarmDescription: 'High database connection count'
+      MetricName: 'DatabaseConnections'
+      Namespace: 'AWS/RDS'
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 15
+      ComparisonOperator: GreaterThanThreshold
+      Dimensions:
+        - Name: DBInstanceIdentifier
+          Value: !Sub 'neurobridge-${Environment}'
+      AlarmActions:
+        - !Ref PerformanceAlertsTopic
+
+  # ================================
+  # CLOUDWATCH DASHBOARD
+  # ================================
+  HIPAAComplianceDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub 'NeuroBridge-HIPAA-Compliance-${Environment}'
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "metrics": [
+                  [ "NeuroBridge/Security", "DATA_ACCESS", { "stat": "Sum" } ],
+                  [ ".", "DATA_CREATION", { "stat": "Sum" } ],
+                  [ ".", "DATA_MODIFICATION", { "stat": "Sum" } ],
+                  [ ".", "DATA_DELETION", { "stat": "Sum" } ]
+                ],
+                "view": "timeSeries",
+                "stacked": false,
+                "region": "${AWS::Region}",
+                "title": "PHI Access Activity",
+                "period": 300
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "metrics": [
+                  [ "NeuroBridge/Security", "LOGIN_SUCCESS", { "stat": "Sum" } ],
+                  [ ".", "LOGIN_FAILURE", { "stat": "Sum" } ],
+                  [ ".", "LOGOUT", { "stat": "Sum" } ]
+                ],
+                "view": "timeSeries",
+                "stacked": false,
+                "region": "${AWS::Region}",
+                "title": "Authentication Activity",
+                "period": 300
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 6,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "metrics": [
+                  [ "NeuroBridge/Security", "SUSPICIOUS_ACTIVITY", { "stat": "Sum" } ],
+                  [ ".", "RATE_LIMIT_EXCEEDED", { "stat": "Sum" } ],
+                  [ ".", "EMERGENCY_ACCESS", { "stat": "Sum" } ]
+                ],
+                "view": "timeSeries",
+                "stacked": false,
+                "region": "${AWS::Region}",
+                "title": "Security Incidents",
+                "period": 300
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12,
+              "y": 6,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "metrics": [
+                  [ "AWS/ECS", "CPUUtilization", "ServiceName", "neurobridge-api-${Environment}", "ClusterName", "neurobridge-${Environment}" ],
+                  [ ".", "MemoryUtilization", ".", ".", ".", "." ]
+                ],
+                "view": "timeSeries",
+                "stacked": false,
+                "region": "${AWS::Region}",
+                "title": "Application Performance",
+                "period": 300
+              }
+            },
+            {
+              "type": "log",
+              "x": 0,
+              "y": 12,
+              "width": 24,
+              "height": 6,
+              "properties": {
+                "query": "SOURCE '/ecs/neurobridge-${Environment}'\n| fields @timestamp, eventType, userId, ipAddress, resource, result\n| filter eventType like /DATA_/\n| sort @timestamp desc\n| limit 100",
+                "region": "${AWS::Region}",
+                "title": "Recent PHI Access Log",
+                "view": "table"
+              }
+            }
+          ]
+        }
+
+  # ================================
+  # LOG GROUPS AND RETENTION
+  # ================================
+  HIPAAAuditLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/neurobridge/hipaa-audit-${Environment}'
+      RetentionInDays: 2555  # 7 years as required by HIPAA
+
+  SecurityLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/neurobridge/security-${Environment}'
+      RetentionInDays: 2555  # 7 years for security logs
+
+  # ================================
+  # COMPLIANCE AUTOMATION
+  # ================================
+  # Lambda function for automated compliance checks
+  ComplianceCheckFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub 'neurobridge-compliance-check-${Environment}'
+      Runtime: nodejs18.x
+      Handler: index.handler
+      Role: !GetAtt ComplianceLambdaRole.Arn
+      Timeout: 300
+      Code:
+        ZipFile: |
+          const AWS = require('aws-sdk');
+          const cloudwatch = new AWS.CloudWatch();
+          
+          exports.handler = async (event) => {
+              const checks = [
+                  {
+                      name: 'Database Encryption',
+                      check: async () => {
+                          // Check if RDS instance has encryption enabled
+                          const rds = new AWS.RDS();
+                          const instances = await rds.describeDBInstances().promise();
+                          return instances.DBInstances.every(instance => instance.StorageEncrypted);
+                      }
+                  },
+                  {
+                      name: 'Backup Retention',
+                      check: async () => {
+                          // Check if backup retention is >= 7 days
+                          const rds = new AWS.RDS();
+                          const instances = await rds.describeDBInstances().promise();
+                          return instances.DBInstances.every(instance => instance.BackupRetentionPeriod >= 7);
+                      }
+                  },
+                  {
+                      name: 'Log Retention',
+                      check: async () => {
+                          // Check if log retention is >= 7 years (2555 days)
+                          const logs = new AWS.CloudWatchLogs();
+                          const logGroups = await logs.describeLogGroups().promise();
+                          return logGroups.logGroups
+                              .filter(group => group.logGroupName.includes('neurobridge'))
+                              .every(group => group.retentionInDays >= 2555);
+                      }
+                  }
+              ];
+              
+              const results = [];
+              
+              for (const check of checks) {
+                  try {
+                      const result = await check.check();
+                      results.push({
+                          name: check.name,
+                          status: result ? 'PASS' : 'FAIL',
+                          timestamp: new Date().toISOString()
+                      });
+                      
+                      // Send metric to CloudWatch
+                      await cloudwatch.putMetricData({
+                          Namespace: 'NeuroBridge/Compliance',
+                          MetricData: [{
+                              MetricName: check.name.replace(/\s+/g, ''),
+                              Value: result ? 1 : 0,
+                              Unit: 'None',
+                              Timestamp: new Date()
+                          }]
+                      }).promise();
+                      
+                  } catch (error) {
+                      results.push({
+                          name: check.name,
+                          status: 'ERROR',
+                          error: error.message,
+                          timestamp: new Date().toISOString()
+                      });
+                  }
+              }
+              
+              return {
+                  statusCode: 200,
+                  body: JSON.stringify({
+                      environment: process.env.ENVIRONMENT,
+                      results: results,
+                      summary: {
+                          total: results.length,
+                          passed: results.filter(r => r.status === 'PASS').length,
+                          failed: results.filter(r => r.status === 'FAIL').length,
+                          errors: results.filter(r => r.status === 'ERROR').length
+                      }
+                  })
+              };
+          };
+      Environment:
+        Variables:
+          ENVIRONMENT: !Ref Environment
+
+  # IAM Role for Compliance Lambda
+  ComplianceLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'neurobridge-compliance-lambda-role-${Environment}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: ComplianceCheckPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - rds:DescribeDBInstances
+                  - logs:DescribeLogGroups
+                  - cloudwatch:PutMetricData
+                Resource: '*'
+
+  # EventBridge rule to run compliance checks daily
+  ComplianceCheckSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub 'neurobridge-compliance-check-schedule-${Environment}'
+      Description: 'Daily HIPAA compliance checks'
+      ScheduleExpression: 'cron(0 6 * * ? *)'  # Run at 6 AM UTC daily
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt ComplianceCheckFunction.Arn
+          Id: ComplianceCheckTarget
+
+  # Permission for EventBridge to invoke Lambda
+  ComplianceCheckPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ComplianceCheckFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt ComplianceCheckSchedule.Arn
+
+Outputs:
+  SecurityAlertsTopicArn:
+    Description: ARN of the security alerts topic
+    Value: !Ref SecurityAlertsTopic
+    Export:
+      Name: !Sub '${AWS::StackName}-SecurityAlertsTopic'
+
+  ComplianceAlertsTopicArn:
+    Description: ARN of the compliance alerts topic
+    Value: !Ref ComplianceAlertsTopic
+    Export:
+      Name: !Sub '${AWS::StackName}-ComplianceAlertsTopic'
+
+  DashboardURL:
+    Description: URL to the HIPAA compliance dashboard
+    Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=NeuroBridge-HIPAA-Compliance-${Environment}'
