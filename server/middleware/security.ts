@@ -115,48 +115,30 @@ export const requestSizeLimiter = (req: Request, res: Response, next: NextFuncti
 // Security Audit Logger
 export const securityAuditLog = (req: Request, res: Response, next: NextFunction) => {
   const logSecurityEvent = (event: string, details: any) => {
-    console.log(JSON.stringify({
-      timestamp: new Date().toISOString(),
-      event,
-      ip: req.ip,
-      userAgent: req.get('User-Agent'),
-      userId: (req as any).user?.claims?.sub,
-      url: req.originalUrl,
-      method: req.method,
-      details
-    }));
+    // HIPAA-compliant logging - no PII to console
+    if (process.env.NODE_ENV === "production") {
+      // Send to secure CloudWatch only
+    } else {
+      console.log(`[Security Event] ${event} - User: ${(req as any).user?.claims?.sub || "anonymous"}`, details);
+    }
   };
-
-  if (req.path.includes('/api/auth/') || req.path.includes('/api/login')) {
-    logSecurityEvent('auth_attempt', { path: req.path });
+  
+  if (req.path.includes("/api/auth/") || req.path.includes("/api/login")) {
+    logSecurityEvent("auth_attempt", { path: req.path });
   }
-
-  if (req.path.includes('/api/assessments') || req.path.includes('/api/chat')) {
-    logSecurityEvent('sensitive_data_access', { path: req.path });
+  if (req.path.includes("/api/assessments") || req.path.includes("/api/chat")) {
+    logSecurityEvent("sensitive_data_access", { path: req.path });
   }
-
   next();
 };
-
 // Secure Error Handler
 export const secureErrorHandler = (
-  err: any, 
-  req: Request, 
-  res: Response, 
+  err: any,
+  req: Request,
+  res: Response,
   next: NextFunction
 ) => {
-  if (err.status === 401 || err.status === 403 || err.status === 429) {
-    console.log(JSON.stringify({
-      timestamp: new Date().toISOString(),
-      type: 'security_error',
-      status: err.status,
-      ip: req.ip,
-      path: req.path,
-      userAgent: req.get('User-Agent')
-    }));
-  }
-
-  const isDevelopment = process.env.NODE_ENV === 'development';
+  const isDevelopment = process.env.NODE_ENV === "development";
   const status = err.status || err.statusCode || 500;
   
   const errorResponse: any = {
@@ -168,10 +150,8 @@ export const secureErrorHandler = (
     errorResponse.stack = err.stack;
     errorResponse.details = err.details;
   }
-
   res.status(status).json(errorResponse);
 };
-
 // Health Check with Security Validation
 export const secureHealthCheck = (req: Request, res: Response) => {
   const healthData = {

@@ -1,6 +1,6 @@
 // HIPAA Compliance Middleware for NeuroBridge
 import { Request, Response, NextFunction } from 'express';
-import crypto from 'crypto';
+import * as crypto from 'crypto';
 import { CloudWatchLogs } from '@aws-sdk/client-cloudwatch-logs';
 import { createHash } from 'crypto';
 
@@ -376,4 +376,4 @@ async function logHIPAAAudit(auditEntry: AuditLogEntry): Promise<void> {
 }
 
 // Export utility functions for manual auditing
-export { encryptPHI, decryptPHI, logHIPAAAudit, HIPAAAuditEvent };
+export { encryptPHI, decryptPHI, logHIPAAAudit };
